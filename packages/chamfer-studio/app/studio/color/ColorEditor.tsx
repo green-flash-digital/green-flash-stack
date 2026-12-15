@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 
 import { vibePresets, type VibeName } from "@chamfer-css/core/client";
 import { toHex } from "@chamfer-css/core/color";
-import { makeColor, makeFontWeight, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
+import { makeRem, makeSpace } from "@chamfer-css/studio-tokens";
+import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
@@ -16,6 +17,7 @@ import { InputHue } from "~/components/InputHue";
 import { InputSelect } from "~/components/InputSelect";
 import { InputText } from "~/components/InputText";
 
+import { editorStyles, NameInput, PreviewingNote, TOKEN_NAME } from "../editor/EditorUi";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio } from "../studio.context";
 import { colorTokens } from "./palette";
@@ -26,48 +28,11 @@ type Variants = PaletteEntry["variants"];
 type VariantKind = "none" | "count" | "names" | "hex";
 
 const VIBES = Object.keys(vibePresets) as VibeName[];
-const TOKEN_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const styles = css`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: ${makeSpace(24)};
-  font-size: ${makeRem(14)};
-  min-width: 0;
-
-  .field > *,
   .hex > *,
   .named > * {
     min-width: 0;
-  }
-
-  h2 {
-    margin: 0 0 ${makeSpace(8)};
-    font-size: ${makeRem(13)};
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.6;
-  }
-
-  .note {
-    margin: 0;
-    padding: ${makeSpace(8)} ${makeSpace(12)};
-    border-radius: ${makeRem(6)};
-    background: ${makeColor("warning", { opacity: 0.12 })};
-    font-size: ${makeRem(13)};
-  }
-
-  .field {
-    display: grid;
-    grid-template-columns: ${makeRem(80)} minmax(0, 1fr);
-    align-items: center;
-    gap: ${makeSpace(8)};
-    margin-bottom: ${makeSpace(8)};
-  }
-
-  .field-label {
-    font-weight: ${makeFontWeight("mulish-semi-bold")};
-    font-size: ${makeRem(13)};
   }
 
   .range {
@@ -76,32 +41,6 @@ const styles = css`
     gap: ${makeSpace(8)};
     align-items: center;
     font-variant-numeric: tabular-nums;
-  }
-
-  .hint {
-    margin: 0;
-    font-size: ${makeRem(12)};
-    opacity: 0.7;
-  }
-
-  .card {
-    padding: ${makeSpace(12)};
-    border: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
-    border-radius: ${makeRem(8)};
-    margin-bottom: ${makeSpace(8)};
-  }
-
-  .card-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: ${makeSpace(8)};
-    margin-bottom: ${makeSpace(8)};
-  }
-
-  .error {
-    color: ${makeColor("danger")};
-    font-size: ${makeRem(12)};
-    margin: ${makeSpace(4)} 0 0;
   }
 
   .hex {
@@ -226,46 +165,6 @@ function VibeEditor() {
         </>
       )}
     </section>
-  );
-}
-
-/** A name field that renames on blur or Enter, so half-typed names never reach the draft. */
-function NameInput({ name, taken }: { name: string; taken: string[] }) {
-  const { update } = useStudio();
-  const [value, setValue] = useState(name);
-  useEffect(() => setValue(name), [name]);
-
-  const error =
-    value === name
-      ? undefined
-      : !TOKEN_NAME.test(value)
-        ? "Lowercase letters, numbers and single dashes"
-        : taken.includes(value)
-          ? `"${value}" is taken`
-          : undefined;
-
-  function commit() {
-    if (value === name) return;
-    if (error) return setValue(name);
-    update((d) => renameColor(d, name, value));
-  }
-
-  return (
-    <div>
-      <InputText
-        dxSize="dense"
-        value={value}
-        aria-label="Color name"
-        aria-invalid={Boolean(error)}
-        onChange={(e) => setValue(e.target.value.trim())}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") commit();
-          if (e.key === "Escape") setValue(name);
-        }}
-      />
-      {error && <p className="error">{error}</p>}
-    </div>
   );
 }
 
@@ -477,7 +376,12 @@ function ColorCard({ name, entry, names }: { name: string; entry: PaletteEntry; 
   return (
     <div className="card">
       <div className="card-head">
-        <NameInput name={name} taken={names.filter((n) => n !== name)} />
+        <NameInput
+          name={name}
+          taken={names.filter((n) => n !== name)}
+          label="Color name"
+          onRename={(to) => update((d) => renameColor(d, name, to))}
+        />
         <ButtonRegular
           dxVariant="text"
           dxSize="dense"
@@ -528,19 +432,13 @@ function ColorCard({ name, entry, names }: { name: string; entry: PaletteEntry; 
 }
 
 export function ColorEditor() {
-  const { draft, update, theme, mode } = useStudio();
+  const { draft, update } = useStudio();
   const palette = draft.color?.palette ?? {};
   const names = Object.keys(palette);
 
   return (
-    <div className={styles}>
-      {(theme !== "default" || mode === "dark") && (
-        <p className="note">
-          You&apos;re previewing {theme !== "default" ? `the “${theme}” theme` : "dark mode"}. Edits
-          here change the default, light values; the preview shows them through the{" "}
-          {theme !== "default" ? "theme's" : "dark"} overrides.
-        </p>
-      )}
+    <div className={classes(editorStyles, styles)}>
+      <PreviewingNote />
       <VibeEditor />
       <section>
         <h2>Palette</h2>

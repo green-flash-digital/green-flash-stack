@@ -7,7 +7,7 @@ import { colorTokens, paletteColors, valueInMode } from "../color/palette";
 import { compileDraft, type TokensDraft } from "../studio.compile";
 
 const fixture = JSON.parse(
-  readFileSync(path.resolve(import.meta.dirname, "../../../.chamfer/tokens.json"), "utf8")
+  readFileSync(path.resolve(import.meta.dirname, "fixtures/tokens.json"), "utf8")
 ) as TokensDraft;
 
 describe("valueInMode", () => {

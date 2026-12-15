@@ -270,6 +270,17 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
 3. Sections one at a time: color → semantic → space & size → typography → breakpoints → base. Each preview should show whether the system is accessible, not just what it looks like.
    - **Color, done 2026-12-15:** the preview is a contrast grid. Every palette color and variant, in the selected theme and mode, is graded against a background you pick (any color token, or a custom hex), at a text size and weight you pick. The grades are AA, AAA, and UI (3:1, WCAG 1.4.11). Large text lowers the AA and AAA targets. Each swatch also shows whether black or white text reads best on it, and at what ratio. A summary counts the passes. The editor covers the vibe (type, lightness, chroma within the preset), the palette cards (name, hue or hex, variants as none / scale / named / exact hex), and add and remove. A rename carries through dark, theme and semantic references.
    - Core: `@chamfer-css/core/color` has `contrast.ts` (`contrastRatio`, `gradeContrast`, `isLargeText`, `bestTextColor`, `toHex`; it reads the build's `oklch()`). `accessibleTextColor` uses it; its 0.5-luminance cutoff was wrong. `ColorAccessibilityChecker` is deleted; its large-text test was wrong.
+   - **Semantic, done 2026-12-15:**
+     - Preview, for the selected theme:
+       - Each declared pair (role on role) in light and dark mode side by side, painted with the roles' real CSS variables. It shows text at the chosen size, a button outline and an icon, each graded AA / AAA / UI.
+       - Every role on every surface, so pairs nobody declared show up too.
+       - The roles nothing checks.
+     - Editor:
+       - Role cards: name, light and dark token (with swatches), On, and an inline ratio per mode.
+       - A rename carries through theme overrides and every `on` that names the role.
+     - Core: the build's `semantic-contrast` check now uses `gradeContrast`, so Studio and the build report the same ratio. `wcag-contrast.ts` is deleted.
+     - Shared: `contrast/ContrastUi` (toolbar, text size and weight, grade badges) and `editor/EditorUi` (layout, name field, theme note).
+     - Tests use their own copy of the dev fixture, because Studio edits the live one.
 4. Theme editing.
 5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).
 

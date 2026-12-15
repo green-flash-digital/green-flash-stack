@@ -1,4 +1,4 @@
-import { computeWcagContrast, wcagLevel } from "../../color/wcag-contrast.js";
+import { gradeContrast } from "../../color/contrast.js";
 import { defineUtil, type CSSVars, type TokenMap, type UtilProblem } from "../define.js";
 import { withOpacity, type OpacityOptions } from "./shared.js";
 
@@ -51,17 +51,16 @@ export const semanticColor = defineUtil({
         });
         continue;
       }
-      const ratio = computeWcagContrast(
+      // The same grading Studio's previews use, so they always agree.
+      const grade = gradeContrast(
         String(color[entry[mode]] ?? ""),
         String(color[surface[mode]] ?? "")
       );
-      if (ratio === null) continue;
-      const level = wcagLevel(ratio);
-      if (level === "Fail" || level === "AA Large") {
+      if (grade && !grade.aa) {
         diagnostics.push({
           level: "warning",
           code: "semantic-contrast",
-          message: `${mode} mode: ${role} (${entry[mode]}) on ${entry.on} (${surface[mode]}) is ${ratio}:1; text needs 4.5:1 (WCAG AA).`,
+          message: `${mode} mode: ${role} (${entry[mode]}) on ${entry.on} (${surface[mode]}) is ${grade.ratio}:1; text needs ${grade.aaTarget}:1 (WCAG AA).`,
           path: `semantic.${role}`
         });
       }

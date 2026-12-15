@@ -16,6 +16,14 @@ import {
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
+import {
+  ContrastGrades,
+  previewPageStyles,
+  PreviewToolbar,
+  TextSampleFields,
+  useTextSample,
+  type TextSample
+} from "../contrast/ContrastUi";
 import { useStudio } from "../studio.context";
 import { colorTokens, paletteColors, type Swatch } from "./palette";
 
@@ -30,62 +38,6 @@ function defaultBackground(tokens: Swatch[]): string {
 }
 
 const styles = css`
-  margin: -${makeSpace(32)};
-  min-height: calc(100% + ${makeSpace(32)} * 2);
-  padding: 0 ${makeSpace(32)} ${makeSpace(32)};
-  transition: background 0.15s ease-in-out;
-
-  .controls {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: ${makeSpace(16)};
-    margin: 0 -${makeSpace(32)} ${makeSpace(16)};
-    padding: ${makeSpace(12)} ${makeSpace(32)};
-    background: white;
-    color: ${makeColor("neutral-dark")};
-    border-bottom: 1px solid ${makeColor("neutral", { opacity: 0.12 })};
-    font-size: ${makeRem(13)};
-
-    label {
-      display: flex;
-      align-items: center;
-      gap: ${makeSpace(8)};
-    }
-
-    select,
-    input {
-      font: inherit;
-      padding: ${makeSpace(4)} ${makeSpace(8)};
-      border: 1px solid ${makeColor("neutral", { opacity: 0.25 })};
-      border-radius: ${makeRem(6)};
-      background: white;
-    }
-
-    input[type="number"] {
-      width: ${makeRem(64)};
-    }
-
-    input[type="color"] {
-      padding: 0;
-      width: ${makeRem(32)};
-      height: ${makeRem(28)};
-    }
-
-    .thresholds {
-      margin-left: auto;
-      opacity: 0.7;
-    }
-  }
-
-  .summary {
-    margin: 0 0 ${makeSpace(24)};
-    font-size: ${makeRem(14)};
-  }
-
   .row {
     display: grid;
     grid-template-columns: ${makeRem(120)} 1fr;
@@ -154,27 +106,7 @@ const cellStyles = css`
   }
 
   .grades {
-    display: flex;
-    gap: ${makeRem(2)};
     padding: 0 ${makeSpace(8)} ${makeSpace(8)};
-  }
-
-  .grade {
-    padding: ${makeRem(1)} ${makeRem(5)};
-    border-radius: ${makeRem(4)};
-    font-weight: ${makeFontWeight("mulish-bold")};
-    font-size: ${makeRem(10)};
-  }
-
-  .pass {
-    background: ${makeColor("success-100")};
-    color: ${makeColor("success-900")};
-  }
-
-  .fail {
-    background: ${makeColor("danger", { opacity: 0.15 })};
-    color: ${makeColor("danger")};
-    text-decoration: line-through;
   }
 
   &.base {
@@ -187,14 +119,6 @@ const cellStyles = css`
   }
 `;
 
-function Grade({ label, pass, title }: { label: string; pass: boolean; title: string }) {
-  return (
-    <span className={classes("grade", pass ? "pass" : "fail")} title={title}>
-      {label}
-    </span>
-  );
-}
-
 function Cell({
   swatch,
   background,
@@ -203,12 +127,11 @@ function Cell({
 }: {
   swatch: Swatch;
   background: string;
-  text: { px: number; weight: number };
+  text: TextSample;
   base: boolean;
 }) {
   const grade: ContrastGrade | null = gradeContrast(swatch.value, background, text);
   const onChip = bestTextColor(swatch.value);
-  const textLabel = grade?.large ? "large text" : "text";
   return (
     <div
       className={classes(cellStyles, { base, unreadable: grade ? !grade.nonText : false })}
@@ -242,23 +165,7 @@ function Cell({
               {grade.ratio}:1
             </span>
           </div>
-          <div className="grades">
-            <Grade
-              label="AA"
-              pass={grade.aa}
-              title={`AA ${textLabel} needs ${grade.aaTarget}:1 (WCAG 1.4.3)`}
-            />
-            <Grade
-              label="AAA"
-              pass={grade.aaa}
-              title={`AAA ${textLabel} needs ${grade.aaaTarget}:1 (WCAG 1.4.6)`}
-            />
-            <Grade
-              label="UI"
-              pass={grade.nonText}
-              title="Borders, icons and focus rings need 3:1 (WCAG 1.4.11)"
-            />
-          </div>
+          <ContrastGrades grade={grade} className="grades" />
         </>
       ) : (
         <div className="sample">Not a color</div>
@@ -274,13 +181,11 @@ export function ColorPreview() {
 
   const [backgroundChoice, setBackgroundChoice] = useState<string | undefined>(undefined);
   const [customBackground, setCustomBackground] = useState("#ffffff");
-  const [px, setPx] = useState(16);
-  const [weight, setWeight] = useState(400);
+  const [text, setText] = useTextSample();
 
   const choice = backgroundChoice ?? defaultBackground(tokens);
   const backgroundToken = tokens.find((t) => t.token === choice);
   const background = backgroundToken?.value ?? customBackground;
-  const text = { px, weight };
 
   const all = palette.flatMap((color) => [...(color.base ? [color.base] : []), ...color.variants]);
   const grades = all.map((swatch) => gradeContrast(swatch.value, background, text));
@@ -290,8 +195,11 @@ export function ColorPreview() {
   if (palette.length === 0) return <p>Add a color to see it here.</p>;
   if (tokens.length === 0) return <p>Building…</p>;
   return (
-    <div className={styles} style={{ background, color: bestTextColor(background)?.color }}>
-      <div className="controls">
+    <div
+      className={classes(previewPageStyles, styles)}
+      style={{ background, color: bestTextColor(background)?.color }}
+    >
+      <PreviewToolbar>
         <label>
           Background
           <select value={choice} onChange={(e) => setBackgroundChoice(e.target.value)}>
@@ -311,30 +219,12 @@ export function ColorPreview() {
             />
           )}
         </label>
-        <label>
-          Text
-          <input
-            type="number"
-            min={8}
-            max={96}
-            value={px}
-            onChange={(e) => setPx(Number(e.target.value) || 16)}
-            aria-label="Text size in px"
-          />
-          px
-          <select value={weight} onChange={(e) => setWeight(Number(e.target.value))}>
-            <option value={400}>Regular</option>
-            <option value={700}>Bold</option>
-          </select>
-        </label>
-        <span className="thresholds">
-          {large ? "Large text" : "Text"}: AA {large ? 3 : 4.5}:1 · AAA {large ? 4.5 : 7}:1 · UI 3:1
-        </span>
-      </div>
+        <TextSampleFields text={text} onChange={setText} />
+      </PreviewToolbar>
       <p className="summary">
         On {backgroundToken ? backgroundToken.token : customBackground}, {count((g) => g.aa)} of{" "}
-        {all.length} colors pass AA as {large ? "large " : ""}text at {px}px
-        {weight >= 700 ? " bold" : ""}, {count((g) => g.aaa)} pass AAA, and{" "}
+        {all.length} colors pass AA as {large ? "large " : ""}text at {text.px}px
+        {text.weight >= 700 ? " bold" : ""}, {count((g) => g.aaa)} pass AAA, and{" "}
         {count((g) => g.nonText)} are visible enough for borders and icons (3:1).
       </p>
       {palette.map((color) => (

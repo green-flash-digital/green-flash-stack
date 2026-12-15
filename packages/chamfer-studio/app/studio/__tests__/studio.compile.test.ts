@@ -6,9 +6,9 @@ import { describe, expect, it } from "vitest";
 import { varsForTheme } from "../css-vars";
 import { compileDraft, themesOf, type TokensDraft } from "../studio.compile";
 
-// Studio's dev fixture: a default dark override and a "glass" theme.
+// A copy of Studio's dev fixture (not the live one, which Studio edits): a default dark override and a "glass" theme.
 const fixture = JSON.parse(
-  readFileSync(path.resolve(import.meta.dirname, "../../../.chamfer/tokens.json"), "utf8")
+  readFileSync(path.resolve(import.meta.dirname, "fixtures/tokens.json"), "utf8")
 ) as TokensDraft;
 
 describe("compileDraft", () => {

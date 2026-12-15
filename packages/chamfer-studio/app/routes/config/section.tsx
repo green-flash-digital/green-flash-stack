@@ -8,13 +8,16 @@ import { data } from "react-router";
 import { ColorEditor } from "~/studio/color/ColorEditor";
 import { ColorPreview } from "~/studio/color/ColorPreview";
 import { sectionById } from "~/studio/sections";
+import { SemanticEditor } from "~/studio/semantic/SemanticEditor";
+import { SemanticPreview } from "~/studio/semantic/SemanticPreview";
 import { StudioSection } from "~/studio/StudioSection";
 import { TokenOverview } from "~/studio/TokenOverview";
 
 import type { Route } from "./+types/section";
 
 const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
-  color: { editor: <ColorEditor />, preview: <ColorPreview /> }
+  color: { editor: <ColorEditor />, preview: <ColorPreview /> },
+  semantic: { editor: <SemanticEditor />, preview: <SemanticPreview /> }
 };
 
 export function loader({ params }: Route.LoaderArgs) {
