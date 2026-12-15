@@ -18,6 +18,7 @@ import { css } from "@linaria/core";
 
 import type { Route } from "./+types/root";
 import { TokensPathContext } from "./context";
+import { IconSettings04 } from "./icons/IconSettings04";
 
 export const middleware: Route.MiddlewareFunction[] = [
   ({ context }) => {
@@ -180,6 +181,13 @@ function LayoutNav() {
           <img alt="logo" src="/images/chamfer-logo.png" />
         </Link>
       </div>
+      <ul>
+        <li>
+          <Link to={href("/config")} title="Edit tokens.json">
+            <IconSettings04 dxSize={20} />
+          </Link>
+        </li>
+      </ul>
     </nav>
   );
 }

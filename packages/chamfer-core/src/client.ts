@@ -1,8 +1,17 @@
 /**
  * Browser-safe entry for `@chamfer-css/core` (the `browser` export condition):
- * the build's pure parts, for Studio previews, with no Node dependencies (fs,
- * esbuild, oxfmt, ...). Utils themselves are `@chamfer-css/core/runtime`.
+ * the build's pure parts and the tokens.json schema, for Studio's live
+ * previews, with no Node dependencies (fs, esbuild, oxfmt, ...). Utils
+ * themselves are `@chamfer-css/core/runtime`.
  */
+export { TokensFileSchema, vibePresets } from "./schemas/schema.tokens-file.js";
+export type {
+  ChamferColorVibe,
+  ChamferTokensFile,
+  ChamferTokensFileInput,
+  VibeName
+} from "./schemas/schema.tokens-file.js";
+export { DEFAULT_THEME } from "./build/themes.js";
 export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
 export { formatDiagnostic } from "./build/build.3.report.js";
 export { compile, helpersFor, resolveBuiltInVars } from "./build/build.2.compile.js";

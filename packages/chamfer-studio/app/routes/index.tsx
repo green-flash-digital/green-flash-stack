@@ -1,4 +1,5 @@
 import type { MetaFunction } from "react-router";
+import { Link, href } from "react-router";
 
 import {
   makeSpace,
@@ -56,6 +57,17 @@ const styles = css`
     display: block;
     margin-top: 0;
   }
+
+  .open {
+    justify-self: center;
+    margin-top: ${makeSpace(16)};
+    padding: ${makeSpace(12)} ${makeSpace(24)};
+    border-radius: ${makeSpace(8)};
+    background: ${makeColor("primary")};
+    color: ${makeColor("neutral-dark")};
+    font-weight: ${makeFontWeight("mulish-bold")};
+    text-decoration: none;
+  }
 `;
 
 export default function Index() {
@@ -70,6 +82,9 @@ export default function Index() {
         turns it into CSS variables and framework agnostic TypeScript functions that reject anything
         that isn't real.
       </p>
+      <Link className="open" to={href("/config")}>
+        Edit tokens.json →
+      </Link>
     </div>
   );
 }

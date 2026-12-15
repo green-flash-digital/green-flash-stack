@@ -11,6 +11,7 @@ import { compile } from "./build/build.2.compile.js";
 import { reportDiagnostics } from "./build/build.3.report.js";
 import { writeCompiledFiles } from "./build/build.4.write.js";
 import { emitDist } from "./build/build.5.dist.js";
+import type { Diagnostic } from "./build/types.js";
 import { writeProject } from "./scaffold.js";
 
 export { TokensFileSchema } from "./schemas/schema.tokens-file.js";
@@ -33,6 +34,45 @@ export { writeCompiledFiles } from "./build/build.4.write.js";
 export { emitDist } from "./build/build.5.dist.js";
 
 export type LogLevel = IsoScribeLogLevel;
+
+export type BuildResult = {
+  /** True when everything was written; false when nothing was. */
+  ok: boolean;
+  /** Every warning and error, from loading through writing. */
+  diagnostics: Diagnostic[];
+  /** Local files the build read (tokens.json, util files and what they import). */
+  inputs: string[];
+};
+
+/**
+ * Builds one `.chamfer/` directory: load → compile → write. Writes nothing
+ * unless loading and compiling produce no errors. Logs nothing: the
+ * diagnostics are returned (the CLI prints them; Studio shows them).
+ */
+export async function buildProject(chamferDir: string): Promise<BuildResult> {
+  const loaded = await load(chamferDir);
+  const diagnostics: Diagnostic[] = [...loaded.diagnostics];
+  try {
+    const result = await compile(loaded);
+    diagnostics.push(...result.diagnostics);
+    if (!result.ok || diagnostics.some((d) => d.level === "error")) {
+      return { ok: false, diagnostics, inputs: loaded.inputs };
+    }
+    await writeCompiledFiles({
+      chamferDir,
+      files: result.files,
+      clean: ["_generated"],
+      onFormatError: (message) =>
+        diagnostics.push({ level: "warning", code: "format-failed", message })
+    });
+    return { ok: true, diagnostics, inputs: loaded.inputs };
+  } catch (error) {
+    diagnostics.push({ level: "error", code: "build-failed", message: (error as Error).message });
+    return { ok: false, diagnostics, inputs: loaded.inputs };
+  } finally {
+    await loaded.dispose();
+  }
+}
 
 /** Walks up from `startDir` looking for `.chamfer/tokens.json`. Returns the path or null. */
 export async function findChamferTokensFile(startDir: string): Promise<string | null> {
@@ -131,24 +171,14 @@ export class Chamfer {
     }
 
     this._log.info("Building chamfer-css tokens and utils");
-    const loaded = await load(chamferDir);
+    const result = await buildProject(chamferDir);
+    this._inputs = result.inputs;
+    const errorCount = reportDiagnostics(result.diagnostics, this._log);
+    if (!result.ok) {
+      this._log.error(`Build failed with ${errorCount} error(s). No files were written.`);
+      return false;
+    }
     try {
-      this._inputs = loaded.inputs;
-      const result = await compile(loaded);
-      const errorCount = reportDiagnostics(
-        [...loaded.diagnostics, ...result.diagnostics],
-        this._log
-      );
-      if (errorCount > 0 || !result.ok) {
-        this._log.error(`Build failed with ${errorCount} error(s). No files were written.`);
-        return false;
-      }
-      await writeCompiledFiles({
-        chamferDir,
-        files: result.files,
-        clean: ["_generated"],
-        onFormatError: (message) => this._log.warn(message)
-      });
       if (this._dist) {
         const outDir = path.resolve(path.dirname(chamferDir), this._dist);
         const distErrors = reportDiagnostics(await emitDist({ chamferDir, outDir }), this._log);
@@ -162,8 +192,6 @@ export class Chamfer {
     } catch (error) {
       this.printError(error);
       return false;
-    } finally {
-      await loaded.dispose();
     }
   }
 

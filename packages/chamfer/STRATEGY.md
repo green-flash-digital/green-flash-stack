@@ -263,7 +263,10 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
 **Steps, each ending with a check-in:**
 
 1. Strip everything on the remove list. **Done 2026-12-15 (e404cea):** Studio is a local-only shell (home page, nav, live-reload watcher) with one `vite.config.ts`; `@chamfer-css/core/schemas` is gone. Components and icons stay until step 3 shows which the new UI uses; then the rest go.
-2. New shell: load and save the new `tokens.json`, live `compile()`, diagnostics panel, theme and mode switchers.
+2. New shell: load and save the new `tokens.json`, live `compile()`, diagnostics panel, theme and mode switchers. **Done 2026-12-15:**
+   - `app/studio/`: `studio.context.tsx` (the draft is tokens.json, edited with immer `update()`; dirty tracking; reloads when the file changes on disk unless that would drop edits, then a banner offers to), `studio.compile.ts` (schema → core `compile()` in the browser, without util files, so `custom-unused` is filtered), `StudioPreview` (the live CSS with `:root` scoped to the preview, `data-theme` and `color-scheme` applied), `StudioSection` (editor + problems left, preview right), `StudioDiagnostics`, `StudioTopBar` (theme, mode, Save; Save is off while there are errors), `TokenOverview` (every token by util: the placeholder preview), `tokens.server.ts` (read; save writes the draft as edited, then `buildProject()` with util files, and returns its diagnostics).
+   - Core: `buildProject(chamferDir)` returns `{ ok, diagnostics, inputs }` (the CLI's `build` uses it); `@chamfer-css/core/client` exports `TokensFileSchema`, `vibePresets` and `DEFAULT_THEME`.
+   - Routes: `/config` (loader + save action) → `/config/:section` for the six sections. Studio's dev fixture is in the new shape, with a dark override and a `glass` theme.
 3. Sections one at a time: color → semantic → space & size → typography → breakpoints → base.
 4. Theme editing.
 5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).

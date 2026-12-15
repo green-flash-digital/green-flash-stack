@@ -26,6 +26,11 @@ export default defineConfig({
     ],
     exclude: ["globby"]
   },
+  ssr: {
+    // Core finds its tokens.schema.json next to its own files; bundling it
+    // into the server build would lose them.
+    external: ["@chamfer-css/core"]
+  },
   resolve: {
     tsconfigPaths: true
   },
