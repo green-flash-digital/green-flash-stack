@@ -14,5 +14,5 @@ export { formatDiagnostic } from "./build/build.3.report.js";
 
 // The theme build's pure parts (Studio previews). The theme API itself is
 // `@chamfer-css/core/theme`.
-export { checkScales, compile, resolveTokens } from "./build/build.2.compile.js";
+export { checkScales, checkSemantic, compile, resolveTokens } from "./build/build.2.compile.js";
 export type { EvaluateTheme, ResolvedTokens } from "./build/build.1.load.js";

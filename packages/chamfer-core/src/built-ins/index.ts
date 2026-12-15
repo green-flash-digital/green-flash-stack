@@ -1,7 +1,7 @@
 export { colorTemplate } from "./makeColor.js";
 export { lightDarkTemplate } from "./makeLightDark.js";
 export { semanticTemplate } from "./makeSemanticColor.js";
-export { computeWcagContrast, wcagLevel } from "./wcag-contrast.js";
+export { computeWcagContrast, wcagLevel } from "../utils/util.wcag-contrast.js";
 export { customTemplate } from "./makeCustom.js";
 export { fontFamilyTemplate } from "./makeFontFamily.js";
 export { fontWeightTemplate } from "./makeFontWeight.js";

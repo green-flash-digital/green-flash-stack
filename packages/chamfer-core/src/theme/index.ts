@@ -2,8 +2,9 @@
  * `@chamfer-css/core/theme`: everything a project's `.chamfer/theme.ts` and
  * a shareable util need. Safe to import anywhere (no Node dependencies).
  */
-export { createTheme, cssVar, toCss } from "./theme.js";
+export { BUILT_IN_NAMESPACES, createTheme, cssVar, toCss } from "./theme.js";
 export type {
+  BuiltInNamespace,
   BuiltInTokens,
   Extension,
   None,
@@ -11,6 +12,8 @@ export type {
   Theme,
   Tokens,
   UtilInput,
-  Vars
+  Vars,
+  WithBuiltIns
 } from "./theme.js";
-export { color, custom, responsive, space } from "./built-ins.js";
+export { builtIns } from "./built-ins/index.js";
+export type { ResetElement } from "./built-ins/makeReset.js";

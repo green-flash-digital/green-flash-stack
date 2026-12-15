@@ -1,6 +1,6 @@
+import { computeWcagContrast, wcagLevel } from "../utils/util.wcag-contrast.js";
 import { colorTemplate } from "./makeColor.js";
 import { defineTemplate } from "./types.js";
-import { computeWcagContrast, wcagLevel } from "./wcag-contrast.js";
 
 function makeSemanticColorUtil<
   T extends { prefix: string; semantic: Record<string, { light: string; dark: string }> }

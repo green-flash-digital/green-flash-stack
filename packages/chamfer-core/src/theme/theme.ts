@@ -8,7 +8,7 @@
  * Types come straight from the token objects. Nothing is generated except
  * the resolved token data itself (`_generated/tokens.ts`, written by the build).
  */
-import { builtIns } from "./built-ins.js";
+import { builtIns } from "./built-ins/index.js";
 
 /** An empty object type: no tokens added, no utils added. */
 export type None = Record<never, never>;
@@ -79,16 +79,39 @@ function build<T extends Tokens, U>(prefix: string, tokens: T, utils: U): Theme<
   };
 }
 
-/** Takes the resolved tokens (`_generated/tokens.ts`) and applies the built-in utils. */
-export function createTheme<const T extends Tokens & BuiltInTokens>(resolved: {
-  prefix: string;
-  tokens: T;
-}) {
-  return builtIns(build<T, None>(resolved.prefix, resolved.tokens, {}));
-}
+/** Namespaces the build fills from tokens.json's own sections, in CSS order. */
+export const BUILT_IN_NAMESPACES = [
+  "base",
+  "color",
+  "semantic",
+  "space",
+  "size",
+  "breakpoint",
+  "fontFamily",
+  "fontWeight",
+  "fontVariant",
+  "custom"
+] as const;
+export type BuiltInNamespace = (typeof BUILT_IN_NAMESPACES)[number];
 
-/** Namespaces every resolved token set has. */
-export type BuiltInTokens = { color: Scale; space: Scale; breakpoint: Scale; custom: Scale };
+/** The namespaces built-in utils read. */
+export type BuiltInTokens = { [NS in BuiltInNamespace]: Scale };
+
+/** `T`, plus an empty namespace for each built-in one it lacks. */
+export type WithBuiltIns<T extends Tokens> = {
+  [NS in BuiltInNamespace]: NS extends keyof T ? T[NS] : None;
+} & Omit<T, BuiltInNamespace>;
+
+/**
+ * Takes the resolved tokens (`_generated/tokens.ts`) and applies the built-in
+ * utils. Hand-written token sets can leave built-in namespaces out: they're
+ * empty, so their utils accept no token names.
+ */
+export function createTheme<const T extends Tokens>(resolved: { prefix: string; tokens: T }) {
+  const tokens = { ...resolved.tokens } as Tokens;
+  for (const ns of BUILT_IN_NAMESPACES) tokens[ns] ??= {};
+  return builtIns(build<WithBuiltIns<T>, None>(resolved.prefix, tokens as WithBuiltIns<T>, {}));
+}
 
 /** What the CLI does with a theme: write CSS. Pure. */
 export function toCss(theme: Theme<Tokens, unknown>): string {

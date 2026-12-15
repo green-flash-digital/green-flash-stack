@@ -10,7 +10,7 @@ import { createTheme } from "@chamfer-css/core/theme";
 import tokens from "./_generated/tokens.js";
 import { focusRing } from "./utils/makeFocusRing.js";
 
-export const theme = createTheme(tokens) // built-ins: makeColor, makeSpace, makeResponsive, makeCustom
+export const theme = createTheme(tokens) // built-ins: makeColor, makeSpace, makeFontVariant, … (see src/theme/built-ins)
   // A util for a scale whose values live in tokens.json (`scales.radius`)
   .use({
     utils: ({ vars }) => ({ makeRadius: vars.radius })
@@ -36,6 +36,16 @@ export const theme = createTheme(tokens) // built-ins: makeColor, makeSpace, mak
 
 export const {
   makeColor,
+  makeLightDark,
+  makeSemanticColor,
+  makeSize,
+  makeFontFamily,
+  makeFontWeight,
+  makeFontVariant,
+  makeRem,
+  makePx,
+  makeReset,
+  makeVisuallyHidden,
   makeSpace,
   makeResponsive,
   makeCustom,

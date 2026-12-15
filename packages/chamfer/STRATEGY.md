@@ -59,7 +59,7 @@ export const { makeColor, makeSpace, makeRadius, makeElevation, makeFocusRing } 
 
 **Why the build resolves tokens.json into `tokens.ts`:** a JSON import keeps key names but widens values (`space.variants: 10` becomes `number`). Derived names, such as `makeSpace(4 | 8 | … | 40)` and `primary-50 … primary-900`, can't be typed from JSON directly. The build writes every final value into `_generated/tokens.ts` as `as const`. That gives exact types, down to values (`theme.tokens.radius.sm` is `"4px"`), and color generation (chroma) never runs in an app.
 
-The working proposal lives in `packages/chamfer-core/proposal-v2/` (see its README).
+The API lives in `chamfer-core/src/theme/` (built-ins in `src/theme/built-ins/`); the build in `src/build/`. The test project `src/__tests__/theme/` exercises all of it.
 
 ## Theming
 
@@ -131,14 +131,14 @@ Each phase ends with a check-in.
 - Fixed `@chamfer-css/core` package metadata (browser entry, `sideEffects`).
 - Prettier replaced by the oxfmt API.
 
-### Phase 2: the theme API
+### Phase 2: the theme API (done)
 
-- **Settled with the proposal** in `chamfer-core/proposal-v2/`: `createTheme(tokens).use(…)`, `scales` in `tokens.json`, the resolved `tokens.ts`, and the four-step build. It's verified against documints' real `tokens.json`, with 13 type errors that must be caught and seven failure cases.
-- Port it into `src/`: the theme API, the four-step build, and the CLI (`chamfer build`, `chamfer dev`).
-- Add `scales` to the token schema.
-- Port every built-in to the public API, including the remaining ones (fonts, size, semantic colors, `makeLightDark`, `makePx`/`makeRem`, `makeReset`, `makeVisuallyHidden`).
-- `chamfer add util` scaffolds a util and adds its `.use` to `theme.ts`.
-- **Proofs:** `makeRadius` (a `tokens.json` scale), a util that adds tokens, and `makeFocusRing` or `makeBevel` (a shareable composed util).
+- `createTheme(tokens).use(…)` in `src/theme/`, exported as `@chamfer-css/core/theme` (no Node dependencies).
+- The four-step build in `src/build/`; `chamfer build` and `chamfer dev` use it for any `.chamfer/` with a `theme.ts`. Projects without one still use the legacy build (`src/build-legacy/`) until they migrate.
+- `scales` in the token schema. The build also writes `_generated/tokens.schema.json`, and `tokens.json` points `$schema` at it, so editors validate tokens.json offline with the installed version's schema.
+- All 14 built-ins ported as shareable utils: makeColor, makeSemanticColor, makeLightDark, makeSpace, makeSize, makeResponsive, makeFontFamily, makeFontWeight, makeFontVariant, makeCustom, makeRem, makePx, makeReset, makeVisuallyHidden.
+- CSS parity verified against both existing packages: documints-tokens matches all 89 variables; chamfer-studio-tokens matches all but its own custom `makeBorder` template (a `scales` entry once migrated).
+- `chamfer init` creates `tokens.json` + `theme.ts` and builds; `chamfer add util <name>` adds an empty `scales.<name>` and `make<Name>` to `theme.ts`. `chamfer add template` is gone.
 
 ### Phase 3: theming
 

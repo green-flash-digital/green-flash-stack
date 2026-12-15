@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { writeFileRecursive } from "@green-flash/ts-utils/node";
 import { input } from "@inquirer/prompts";
 import { watch } from "chokidar";
 import type { IsoScribeLogLevel } from "isoscribe";
@@ -15,14 +14,26 @@ import { reportDiagnostics } from "./build/build.3.report.js";
 import { writeCompiledFiles } from "./build/build.4.write.js";
 import { defineTemplate } from "./built-ins/types.js";
 import type { ChamferDefinition } from "./defineTokens.js";
-import { TokensSchema, type ChamferConfig } from "./schemas/schema.js";
+import { writeThemeProject } from "./scaffold.js";
+import { type ChamferConfig } from "./schemas/schema.js";
 
 export { defineTokens } from "./defineTokens.js";
 export type { ChamferConfigInput, ChamferDefinition } from "./defineTokens.js";
+// Scaffolding (chamfer init, chamfer add util)
+export {
+  addScaleUtil,
+  addUtilToThemeSource,
+  BUILT_IN_UTILS,
+  themeFileContents,
+  toNamespace,
+  tokensFileContents,
+  toUtilName,
+  writeThemeProject
+} from "./scaffold.js";
 // The theme build (projects with .chamfer/theme.ts)
 export { findChamferDir, hasTheme, load } from "./build/build.1.load.js";
 export type { EvaluateTheme, Loaded, ResolvedTokens } from "./build/build.1.load.js";
-export { checkScales, compile, resolveTokens } from "./build/build.2.compile.js";
+export { checkScales, checkSemantic, compile, resolveTokens } from "./build/build.2.compile.js";
 export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
 // The legacy build (template API v1)
 export { loadChamferDefinition } from "./build-legacy/load.js";
@@ -74,15 +85,13 @@ export async function findChamferTokensFile(startDir: string): Promise<string | 
 }
 
 /**
- * Scaffolds a new chamfer-css project in `cwd` (defaults to `process.cwd()`).
- * Creates:
- *   .chamfer/tokens.json  — token data with $schema reference for VS Code IntelliSense
- *   .chamfer/config.ts    — entry point that imports tokens.json
+ * Scaffolds a new chamfer-css project in `cwd` (defaults to `process.cwd()`):
+ *   .chamfer/tokens.json  — token values (Studio edits them), with `$schema` for editors
+ *   .chamfer/theme.ts     — the utils, starting with every built-in
+ * Existing files are never overwritten.
  */
 export async function bootstrap(options?: { cwd?: string; prefix?: string }) {
   const rootDir = options?.cwd ?? process.cwd();
-  const chamferDir = path.resolve(rootDir, ".chamfer");
-
   const prefix =
     options?.prefix ??
     (await input({
@@ -90,29 +99,7 @@ export async function bootstrap(options?: { cwd?: string; prefix?: string }) {
         "What prefix would you like to use for your CSS tokens? (https://chamfer-css/concepts/token-prefixing)",
       default: path.basename(rootDir)
     }));
-
-  const defaultTokens = TokensSchema.parse({ runtime: { prefix } } as ChamferConfig);
-
-  const tokensPath = path.resolve(chamferDir, "tokens.json");
-  await writeFileRecursive(
-    tokensPath,
-    JSON.stringify(
-      {
-        $schema: "https://schemas.greenflash.digital/chamfer-tokens.json",
-        ...defaultTokens
-      },
-      null,
-      2
-    ) + "\n"
-  );
-
-  const configPath = path.resolve(chamferDir, "config.ts");
-  await writeFileRecursive(
-    configPath,
-    `import tokens from "./tokens.json";\nexport default tokens;\n`
-  );
-
-  return { chamferDir, tokensPath, configPath };
+  return writeThemeProject(rootDir, prefix);
 }
 
 export class Chamfer {
@@ -179,7 +166,7 @@ export class Chamfer {
       if (!foundDir) {
         if (!this._configAutoInit) {
           throw new Error(
-            'Could not locate ".chamfer/config.ts" or ".chamfer/tokens.json". Run `chamfer init` to create one.'
+            'Could not locate ".chamfer/tokens.json". Run `chamfer init` to create one.'
           );
         }
         this._log.warn("Unable to locate a .chamfer/ directory — bootstrapping a new project");
@@ -229,7 +216,11 @@ export class Chamfer {
    */
   async build(options?: GetConfigOptions & { extraTemplates?: TokenTemplate[] }): Promise<boolean> {
     if (!this._inlineDefinition) {
-      const chamferDir = findChamferDir(process.cwd());
+      let chamferDir = findChamferDir(process.cwd());
+      if (!chamferDir && this._configAutoInit) {
+        this._log.warn("Unable to locate a .chamfer/ directory — bootstrapping a new project");
+        chamferDir = (await bootstrap()).chamferDir;
+      }
       if (chamferDir && hasTheme(chamferDir)) return this._buildTheme(chamferDir);
     }
     try {
