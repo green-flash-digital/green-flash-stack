@@ -105,7 +105,7 @@ const itemStyles = css`
   .title {
     grid-area: title;
     margin-bottom: ${makeSpace(4)};
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
   }
   .description {
     grid-area: description;

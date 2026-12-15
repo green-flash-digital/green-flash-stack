@@ -27,7 +27,7 @@ const tableStyles = css`
 
   thead tr th {
     text-align: left;
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
     font-size: ${makeRem(11)};
     text-transform: uppercase;
     letter-spacing: 0.05em;

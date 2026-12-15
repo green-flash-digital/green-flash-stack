@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
-import { makeSpace, makeCustom, makeRem } from "@chamfer-css/studio-tokens";
+import { makeSpace, makeLayout, makeRem } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
@@ -15,7 +15,7 @@ const styles = css`
   align-items: center;
   gap: ${makeSpace(16)};
   height: ${makeRem(80)};
-  padding: 0 ${makeCustom("modal-gutters")};
+  padding: 0 ${makeLayout("modal-gutters")};
   justify-content: flex-end;
 `;
 

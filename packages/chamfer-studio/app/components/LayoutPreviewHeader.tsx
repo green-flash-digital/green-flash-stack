@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { makeCustom } from "@chamfer-css/studio-tokens";
+import { makeLayout } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
 const styles = css`
@@ -10,12 +10,12 @@ const styles = css`
   top: 0;
   position: sticky;
   background: inherit;
-  height: ${makeCustom("layout-section-title-height")};
+  height: ${makeLayout("section-title-height")};
   z-index: 10;
   justify-content: flex-end;
   background: inherit;
   border-bottom: 1px solid #e8e8e8;
-  padding: 0 ${makeCustom("layout-gutters")};
+  padding: 0 ${makeLayout("gutters")};
 `;
 
 export function LayoutPreviewHeader({ children }: { children: ReactNode }) {

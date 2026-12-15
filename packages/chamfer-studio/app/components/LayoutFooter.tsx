@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
-import { makeColor, makeCustom, makeRem } from "@chamfer-css/studio-tokens";
+import { makeColor, makeLayout, makeRem } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
@@ -10,7 +10,7 @@ export type LayoutFooterProps = LayoutFooterPropsNative;
 
 const styles = css`
   height: ${makeRem(400)};
-  padding: ${makeCustom("layout-gutters")};
+  padding: ${makeLayout("gutters")};
   background: ${makeColor("neutral-dark")};
 `;
 

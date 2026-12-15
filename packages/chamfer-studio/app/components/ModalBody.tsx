@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
-import { makeCustom } from "@chamfer-css/studio-tokens";
+import { makeLayout } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
@@ -14,7 +14,7 @@ export type ModalBodyProps = ModalBodyPropsNative & ModalBodyPropsCustom;
 export const modalBodyClassName = "modal-body";
 
 const styles = css`
-  padding: 0 ${makeCustom("modal-gutters")};
+  padding: 0 ${makeLayout("modal-gutters")};
 `;
 
 export const ModalBody = forwardRef<HTMLDivElement, ModalBodyProps>(function ModalBody(

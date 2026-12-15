@@ -37,7 +37,7 @@ const styles = css`
   .label {
     font-size: ${makeSpace(16)};
     font-family: ${makeFontFamily("mulish")};
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
     color: ${makeSemanticColor("on-surface")};
     margin-bottom: ${makeSpace(8)};
 

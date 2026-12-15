@@ -32,7 +32,7 @@ const styles = css`
   font-family: ${makeFontFamily("mulish")};
   background: var(--bg-color);
   line-height: 1;
-  font-weight: ${makeFontWeight("mulish-semiBold")};
+  font-weight: ${makeFontWeight("mulish-semi-bold")};
   white-space: nowrap;
   border-radius: ${makeSpace(4)};
 

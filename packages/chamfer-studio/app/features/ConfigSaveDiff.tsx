@@ -14,7 +14,7 @@ const styles = css`
 
   .title {
     font-size: ${makeSpace(16)};
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
     margin-bottom: ${makeSpace(4)};
   }
   .help {

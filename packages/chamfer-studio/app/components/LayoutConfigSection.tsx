@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
-import { makeCustom, makeRem } from "@chamfer-css/studio-tokens";
+import { makeLayout, makeRem } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
@@ -10,7 +10,7 @@ export type LayoutConfigSectionProps = JSX.IntrinsicElements["div"];
 const styles = css`
   display: grid;
   grid-template-columns: ${makeRem(480)} 1fr;
-  max-width: ${makeCustom("layout-max-width")};
+  max-width: ${makeLayout("max-width")};
   margin: 0 auto;
 `;
 

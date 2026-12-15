@@ -54,7 +54,7 @@ const rowStyles = css`
     h4 {
       margin: 0 0 ${makeSpace(8)} 0;
       font-size: ${makeRem(14)};
-      font-weight: ${makeFontWeight("mulish-semiBold")};
+      font-weight: ${makeFontWeight("mulish-semi-bold")};
       color: ${makeColor("neutral-dark")};
     }
 

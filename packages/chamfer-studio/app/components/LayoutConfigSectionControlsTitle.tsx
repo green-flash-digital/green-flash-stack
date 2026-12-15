@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
-import { makeSpace, makeCustom, makeReset, makeFontWeight } from "@chamfer-css/studio-tokens";
+import { makeSpace, makeLayout, makeReset, makeFontWeight } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
@@ -20,7 +20,7 @@ const styles = css`
   top: 0;
   position: sticky;
   background: inherit;
-  height: ${makeCustom("layout-section-title-height")};
+  height: ${makeLayout("section-title-height")};
   z-index: 10;
   gap: ${makeSpace(8)};
 

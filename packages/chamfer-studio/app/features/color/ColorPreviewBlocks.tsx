@@ -52,7 +52,7 @@ const blockStyles = css`
 
     .ratio {
       text-decoration: underline;
-      font-weight: ${makeFontWeight("mulish-semiBold")};
+      font-weight: ${makeFontWeight("mulish-semi-bold")};
     }
 
     .level {

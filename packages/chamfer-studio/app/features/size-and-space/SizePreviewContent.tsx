@@ -53,7 +53,7 @@ const rowStyles = css`
 
   .name {
     font-size: ${makeRem(12)};
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
     color: #374151;
     padding: 0 ${makeSpace(12)};
   }

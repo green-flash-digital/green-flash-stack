@@ -19,7 +19,10 @@ export default defineConfig({
       },
       {
         find: "@chamfer-css/studio-tokens",
-        replacement: path.resolve(root, "packages/chamfer-studio-tokens/.chamfer/index.ts")
+        replacement: path.resolve(
+          root,
+          "packages/chamfer-studio-tokens/.chamfer/_generated/index.ts"
+        )
       },
       {
         find: "@chamfer-css/core/schemas",

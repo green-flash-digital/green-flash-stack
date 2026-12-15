@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-import { makeCustom, makeRem } from "@chamfer-css/studio-tokens";
+import { makeLayout, makeRem } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
 const styles = css`
-  padding: ${makeCustom("layout-gutters")};
+  padding: ${makeLayout("gutters")};
 
   h4 {
     font-size: ${makeRem(14)};

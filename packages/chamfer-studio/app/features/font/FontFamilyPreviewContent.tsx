@@ -42,7 +42,7 @@ const familyHeadingStyles = css`
   h4 {
     margin: 0;
     font-size: ${makeRem(15)};
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
     color: ${makeColor("neutral-light", { opacity: 0.9 })};
   }
 

@@ -1,4 +1,4 @@
-import { makeCustom } from "@chamfer-css/studio-tokens";
+import { makeLayout } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
 import { Button } from "~/components/Button";
@@ -14,7 +14,7 @@ const codeStyles = css`
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  padding: ${makeCustom("modal-gutters")};
+  padding: ${makeLayout("modal-gutters")};
 `;
 
 const styles = css`

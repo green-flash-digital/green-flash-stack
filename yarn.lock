@@ -903,9 +903,7 @@ __metadata:
   resolution: "@chamfer-css/studio-tokens@workspace:packages/chamfer-studio-tokens"
   dependencies:
     "@chamfer-css/core": "npm:0.3.6"
-    "@gfdigital/tsconfig": "npm:0.3.1"
-    isoscribe: "npm:0.2.0"
-    tsx: "npm:4.23.0"
+    chamfer: "workspace:*"
     typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft

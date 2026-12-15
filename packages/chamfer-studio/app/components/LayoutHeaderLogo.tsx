@@ -3,7 +3,7 @@ import { forwardRef } from "react";
 
 import {
   makeSpace,
-  makeCustom,
+  makeLayout,
   makeFontFamily,
   makeFontWeight,
   makeRem
@@ -20,7 +20,7 @@ export type LayoutHeaderLogoPropsCustom = {
 export type LayoutHeaderLogoProps = LayoutHeaderLogoPropsNative & LayoutHeaderLogoPropsCustom;
 
 const styles = css`
-  height: ${makeCustom("layout-header-height")};
+  height: ${makeLayout("header-height")};
   display: flex;
   align-items: center;
   gap: ${makeSpace(16)};

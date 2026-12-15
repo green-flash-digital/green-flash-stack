@@ -4,7 +4,7 @@ import { forwardRef } from "react";
 import {
   makeSpace,
   makeColor,
-  makeCustom,
+  makeLayout,
   makeFontFamily,
   makeFontWeight,
   makeRem,
@@ -26,7 +26,7 @@ export type ModalHeaderPropsCustom = {
 export type ModalHeaderProps = ModalHeaderPropsNative & ModalHeaderPropsCustom;
 
 const styles = css`
-  padding: ${makeCustom("modal-gutters")};
+  padding: ${makeLayout("modal-gutters")};
   display: flex;
   gap: ${makeSpace(24)};
   width: 100%;

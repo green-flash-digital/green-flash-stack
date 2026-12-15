@@ -43,7 +43,7 @@ const rowStyles = css`
   .role-name {
     font-family: ${makeFontFamily("consolas")};
     font-size: ${makeRem(11)};
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: ${makeColor("neutral", { opacity: 0.7 })};
@@ -86,7 +86,7 @@ const swatchStyles = css`
     align-items: center;
     gap: ${makeSpace(4)};
     font-size: ${makeRem(10)};
-    font-weight: ${makeFontWeight("mulish-semiBold")};
+    font-weight: ${makeFontWeight("mulish-semi-bold")};
     padding: ${makeSpace(4)} ${makeSpace(8)};
     border-radius: ${makeSpace(4)};
 

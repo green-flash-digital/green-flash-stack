@@ -14,25 +14,22 @@
   },
   "type": "module",
   "exports": {
-    ".": "./.chamfer/index.ts",
-    "./ts": "./.chamfer/index.ts",
-    "./scss": "./dist/scss/_index.scss",
+    ".": "./.chamfer/_generated/index.ts",
+    "./ts": "./.chamfer/_generated/index.ts",
     "./root.css": "./.chamfer/_generated/root.css"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "yarn tsx ./scripts/build-studio-tokens.ts",
-    "dev": "yarn tsx ./scripts/dev-studio-tokens.ts"
+    "build": "chamfer build",
+    "dev": "chamfer dev"
   },
   "dependencies": {
-    "@gfdigital/tsconfig": "0.3.1",
-    "typescript": "6.0.3"
+    "@chamfer-css/core": "0.3.6"
   },
   "devDependencies": {
-    "@chamfer-css/core": "0.3.6",
-    "isoscribe": "0.2.0",
-    "tsx": "4.23.0"
+    "chamfer": "workspace:*",
+    "typescript": "6.0.3"
   }
 }
