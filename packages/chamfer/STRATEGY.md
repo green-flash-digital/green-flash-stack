@@ -262,7 +262,7 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
 
 **Steps, each ending with a check-in:**
 
-1. Strip everything on the remove list.
+1. Strip everything on the remove list. **Done 2026-12-15 (e404cea):** Studio is a local-only shell (home page, nav, live-reload watcher) with one `vite.config.ts`; `@chamfer-css/core/schemas` is gone. Components and icons stay until step 3 shows which the new UI uses; then the rest go.
 2. New shell: load and save the new `tokens.json`, live `compile()`, diagnostics panel, theme and mode switchers.
 3. Sections one at a time: color → semantic → space & size → typography → breakpoints → base.
 4. Theme editing.
