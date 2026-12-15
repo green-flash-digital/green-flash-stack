@@ -148,10 +148,7 @@ Plus `index.ts`, which re-exports every `make<Name>`, and `root.css`.
 - Studio never writes TypeScript. The old `wrapConfig` / `defineTokensConfig` output goes away.
 - After saving, Studio runs the build (or `chamfer dev` does), so the app's types update.
 - **Live previews without the CLI:** the built-ins' `toVars` are pure, so Studio can run them in the browser.
-- Hosted SaaS stays an open option but isn't being built.
-  - The idea of one SQLite schema used locally and on Cloudflare D1 is noted, not planned.
-  - The existing hosted code is frozen as it is.
-- Pricing thoughts live in `packages/chamfer-studio/BUSINESS-PLAN.md`.
+- Hosted SaaS stays an open option but isn't being built. Its code (auth, D1 database, projects, the Cloudflare worker) and `BUSINESS-PLAN.md` are removed in Phase 5; git history keeps them.
 
 ### SaaS stance
 
@@ -236,9 +233,40 @@ Each phase ends with a check-in.
   - Verified: CSS parity for both packages (documints-tokens 89/89, studio-tokens 136/136 variables; the only additions are `base-font-size` and `base-grid`); Studio typechecks, its 27 tests pass, and both its builds succeed; rebuilding both packages after the legacy removal changes nothing.
   - Publishing (done after Phase 3): `chamfer build --dist <dir>` (and `dev`) compiles `_generated/` + `utils/` to JS + `.d.ts` with the TypeScript API and copies the CSS (`src/build/build.5.dist.ts`); type errors fail the build and keep the previous output. documints-tokens' `build` is now just `chamfer build --dist dist`, with no tsconfig of its own for it. Both token packages depend on `@chamfer-css/core` via `workspace:*`, so a release pins them to the new core instead of npm's old 0.3.6.
 
-### Phase 5: Studio alignment
+### Phase 5: Studio, rebuilt
 
-- Studio edits the built-in sections and theme values in the new layout, runs the build on save, and previews with the pure core.
+Studio edits the built-in sections and theme values in the new layout, runs the build on save, and previews with the pure core. Decided 2026-12-15: **rebuild it simpler** rather than migrate it. Today it keeps its own state model (`studio.state.ts`: generated ids, separate hue/hex maps, auto and manual space copies, converted back on save), splits every section into config + preview + context + controls + content + help, and still reads the old `tokens.json` shape, so it can't open either migrated token package.
+
+**The idea: Studio edits `tokens.json` directly, and the preview is the real build.**
+
+- State is the file itself, validated with `TokensFileSchema`. No conversion layer.
+- Every edit runs core's browser-safe `compile()`; its CSS is injected into the preview, so the preview is exactly what `chamfer build` makes (themes and dark mode included). Its diagnostics show live (off-grid values, contrast).
+- Save writes `tokens.json` and runs the build.
+- Layout: a config pane on the left, one preview per section on the right; a top bar with the theme switcher, a light/dark toggle and Save.
+
+| Section      | Edits                               | Preview                                                         |
+| ------------ | ----------------------------------- | --------------------------------------------------------------- |
+| Color        | vibe, palette, variants             | color cards: variants, values, text contrast                    |
+| Semantic     | roles: light, dark, on              | text-on-surface cards, light and dark side by side, with ratios |
+| Space & size | grid, steps or values, sizes        | rulers and boxes at real size                                   |
+| Typography   | families, weights, variants         | type specimens                                                  |
+| Breakpoints  | widths                              | width bars                                                      |
+| Base         | prefix, font size, grid, grid check | settings                                                        |
+| Themes       | the active theme's overrides        | the same previews, in that theme                                |
+
+`custom` is left out entirely (it belongs to util code).
+
+**Keep:** the local React Router app, `StudioServer`, `chamfer studio`, Linaria and chamfer-studio-tokens, the input/button/layout components the new UI uses, `@chamfer-css/core/color`.
+
+**Remove:** the SaaS code (auth, database, projects, account routes, worker, wrangler, drizzle and migrations, better-auth, `BUSINESS-PLAN.md`); Storybook; the Monaco JSON editor, shiki and the save diff; the style-guide modal and download; the `_versions/` archive; `studio.state.ts`; the old schema (`@chamfer-css/core/schemas`) and its space-variant helpers; the per-section preview contexts, controls and help panels; unused icons and components.
+
+**Steps, each ending with a check-in:**
+
+1. Strip everything on the remove list.
+2. New shell: load and save the new `tokens.json`, live `compile()`, diagnostics panel, theme and mode switchers.
+3. Sections one at a time: color → semantic → space & size → typography → breakpoints → base.
+4. Theme editing.
+5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).
 
 ### Cleanup along the way
 
