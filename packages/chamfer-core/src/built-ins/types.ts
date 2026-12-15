@@ -1,5 +1,16 @@
-import type { TokensConfig } from "../Chamfer.js";
+import type { ChamferConfig } from "../schemas/schema.js";
 import type { TokenManifest } from "../TokenManifest.js";
+
+/**
+ * What a template's build functions (`tokens`, `cssProperties`) receive: the
+ * parsed token config and a way to report non-fatal problems. Deliberately
+ * no file paths or other I/O, so the build stays pure (see `compileTokens`).
+ */
+export type TemplateInput = {
+  config: ChamferConfig;
+  /** Reports a non-fatal problem; it's surfaced as a build warning. */
+  warn(message: string, path?: string): void;
+};
 
 /**
  * `util` is a generic *method* (not a fixed field) so that each call site
@@ -16,8 +27,8 @@ export type TokenTemplate<TTokens extends Record<string, unknown> = Record<strin
   name: string;
   description?: string;
   namespace: string;
-  tokens(config: TokensConfig): TTokens;
-  cssProperties(config: TokensConfig): string[];
+  tokens(config: TemplateInput): TTokens;
+  cssProperties(config: TemplateInput): string[];
   util<T extends TokenManifest & TTokens>(tokens: T): object;
 };
 
@@ -41,8 +52,8 @@ export function defineTemplate<
   name: string;
   description?: string;
   namespace: string;
-  tokens(config: TokensConfig): TTokens;
-  cssProperties(config: TokensConfig): string[];
+  tokens(config: TemplateInput): TTokens;
+  cssProperties(config: TemplateInput): string[];
   util: TUtilFn;
 }): Omit<typeof def, "util"> & { util: TUtilFn } {
   return def as Omit<typeof def, "util"> & { util: TUtilFn };

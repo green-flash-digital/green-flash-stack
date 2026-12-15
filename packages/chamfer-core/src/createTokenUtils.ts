@@ -1,14 +1,14 @@
-import { colorTemplate } from "./templates/Template.make-color.js";
-import { customTemplate } from "./templates/Template.make-custom.js";
-import { fontFamilyTemplate } from "./templates/Template.make-font-family.js";
-import { fontVariantTemplate } from "./templates/Template.make-font-variant.js";
-import { fontWeightTemplate } from "./templates/Template.make-font-weight.js";
-import { pxTemplate } from "./templates/Template.make-px.js";
-import { remTemplate } from "./templates/Template.make-rem.js";
-import { resetTemplate } from "./templates/Template.make-reset.js";
-import { responsiveTemplate } from "./templates/Template.make-responsive.js";
-import { sizeTemplate } from "./templates/Template.make-size.js";
-import { spaceTemplate } from "./templates/Template.make-space.js";
+import { colorTemplate } from "./built-ins/makeColor.js";
+import { customTemplate } from "./built-ins/makeCustom.js";
+import { fontFamilyTemplate } from "./built-ins/makeFontFamily.js";
+import { fontVariantTemplate } from "./built-ins/makeFontVariant.js";
+import { fontWeightTemplate } from "./built-ins/makeFontWeight.js";
+import { pxTemplate } from "./built-ins/makePx.js";
+import { remTemplate } from "./built-ins/makeRem.js";
+import { resetTemplate } from "./built-ins/makeReset.js";
+import { responsiveTemplate } from "./built-ins/makeResponsive.js";
+import { sizeTemplate } from "./built-ins/makeSize.js";
+import { spaceTemplate } from "./built-ins/makeSpace.js";
 import type { TokenManifest } from "./TokenManifest.js";
 
 export type { TokenManifest };

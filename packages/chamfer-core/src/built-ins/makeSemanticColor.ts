@@ -1,4 +1,4 @@
-import { colorTemplate } from "./Template.make-color.js";
+import { colorTemplate } from "./makeColor.js";
 import { defineTemplate } from "./types.js";
 import { computeWcagContrast, wcagLevel } from "./wcag-contrast.js";
 
@@ -46,8 +46,9 @@ export const semanticTemplate = defineTemplate({
         if (ratio !== null) {
           const level = wcagLevel(ratio);
           if (level === "Fail" || level === "AA Large") {
-            console.warn(
-              `[chamfer] ⚠ semantic.${role}: light(${entry.light}) vs dark(${entry.dark}) contrast ${ratio}:1 — ${level}`
+            config.warn(
+              `light(${entry.light}) vs dark(${entry.dark}) contrast ${ratio}:1 — ${level}`,
+              `semantic.${role}`
             );
           }
         }

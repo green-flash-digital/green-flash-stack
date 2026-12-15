@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { TokensConfig } from "./Chamfer.js";
+import type { TemplateInput } from "./built-ins/types.js";
 import { ConfigSchema, type ChamferConfig } from "./schemas/schema.js";
 
 export type ChamferConfigInput = z.input<typeof ConfigSchema>;
@@ -20,8 +20,8 @@ type AnyTemplate = {
   name: string;
   description?: string;
   namespace: string;
-  tokens(config: TokensConfig): Record<string, unknown>;
-  cssProperties(config: TokensConfig): string[];
+  tokens(config: TemplateInput): Record<string, unknown>;
+  cssProperties(config: TemplateInput): string[];
   util(tokens: never): object;
 };
 

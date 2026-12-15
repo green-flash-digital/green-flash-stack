@@ -1,8 +1,7 @@
-import type { TokensConfig } from "../Chamfer.js";
 import { createCSSProperty } from "../utils/index.js";
-import { defineTemplate } from "./types.js";
+import { defineTemplate, type TemplateInput } from "./types.js";
 
-function getSpaceSteps(config: TokensConfig): readonly number[] {
+function getSpaceSteps(config: TemplateInput): readonly number[] {
   const { baselineGrid, space } = config.config.sizeAndSpace;
   if (space.mode === "manual") return space.variants;
   return Array.from({ length: space.variants }, (_, i) => baselineGrid * (i + 1));

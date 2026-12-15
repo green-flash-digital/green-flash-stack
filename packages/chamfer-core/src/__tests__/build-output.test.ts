@@ -38,7 +38,8 @@ import {
   makeResponsive,
   makeSemanticColor,
   makeSize,
-  makeSpace
+  makeSpace,
+  makeVisuallyHidden
 } from "./.chamfer/index.js";
 
 function checkMakeColor() {
@@ -150,6 +151,13 @@ function checkMakeReset() {
   makeReset("table");
 }
 
+function checkMakeVisuallyHidden() {
+  makeVisuallyHidden();
+  makeVisuallyHidden({ focusable: true });
+  // @ts-expect-error - focusable must be a boolean
+  makeVisuallyHidden({ focusable: "yes" });
+}
+
 function checkMakeResponsive() {
   makeResponsive({ from: "tablet" });
   makeResponsive({ from: "mobile", to: "desktop" });
@@ -177,5 +185,6 @@ void checkMakeSpace;
 void checkMakeSize;
 void checkMakePxAndMakeRem;
 void checkMakeReset;
+void checkMakeVisuallyHidden;
 void checkMakeResponsive;
 void checkMakeBorder;

@@ -1,4 +1,4 @@
-import { makeColorUtil } from "./Template.make-color.js";
+import { makeColorUtil } from "./makeColor.js";
 import { defineTemplate } from "./types.js";
 
 function makeLightDarkUtil<T extends { prefix: string; color: Record<string, string> }>(tokens: T) {

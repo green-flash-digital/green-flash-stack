@@ -14,6 +14,7 @@
     "directory": "packages/core"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "browser": "./dist/client.js",
@@ -22,7 +23,7 @@
     "./client": "./dist/client.js",
     "./bootstrap": "./dist/Chamfer.js",
     "./token-utils": "./dist/createTokenUtils.js",
-    "./templates": "./dist/templates/index.js",
+    "./built-ins": "./dist/built-ins/index.js",
     "./utils": "./dist/utils/index.js",
     "./schemas": "./dist/schemas/index.js",
     "./schema": "./dist/schemas/tokens.schema.json"
@@ -32,7 +33,7 @@
   },
   "scripts": {
     "build": "yarn generate:schema && yarn build:lib && yarn copy:schema && yarn test",
-    "build:lib": "tsc --project tsconfig.build.json",
+    "build:lib": "rm -rf dist && tsc --project tsconfig.build.json",
     "generate:schema": "tsx scripts/generate-tokens-schema.ts",
     "copy:schema": "cp src/schemas/tokens.schema.json dist/schemas/tokens.schema.json",
     "test": "tsx scripts/generate-test-fixtures.ts && tsc -p tsconfig.test.json",
@@ -44,10 +45,11 @@
     "@inquirer/prompts": "8.5.2",
     "chokidar": "5.0.0",
     "chroma-js": "3.2.0",
+    "esbuild": "0.28.1",
     "express": "5.2.1",
     "globby": "16.2.1",
     "isoscribe": "0.2.0",
-    "prettier": "3.9.5",
+    "oxfmt": "0.58.0",
     "ts-pattern": "5.9.0",
     "typescript": "6.0.3",
     "zod": "4.4.3"

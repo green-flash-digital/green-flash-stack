@@ -19,6 +19,7 @@ export default defineCommand({
       env: "production",
       autoInit: true
     });
-    await tokens.build();
+    const ok = await tokens.build();
+    if (!ok) process.exitCode = 1;
   }
 });

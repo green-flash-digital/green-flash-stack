@@ -1,5 +1,5 @@
+import { defineTemplate } from "../../built-ins/types.js";
 import { defineTokens } from "../../defineTokens.js";
-import { defineTemplate } from "../../templates/types.js";
 
 /**
  * A representative custom (user-provided) template, mirroring the

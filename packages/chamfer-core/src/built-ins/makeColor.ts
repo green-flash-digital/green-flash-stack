@@ -1,8 +1,7 @@
-import type { TokensConfig } from "../Chamfer.js";
 import { createCSSProperty, createColorVariants } from "../utils/index.js";
-import { defineTemplate } from "./types.js";
+import { defineTemplate, type TemplateInput } from "./types.js";
 
-function createColorManifest(config: TokensConfig): Record<string, string> {
+function createColorManifest(config: TemplateInput): Record<string, string> {
   const variantManifest = createColorVariants(config.config.color);
   const flatManifest: Record<string, string> = {};
   for (const colorKey in variantManifest) {

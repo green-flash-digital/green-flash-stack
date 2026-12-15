@@ -1,37 +1,31 @@
-import { existsSync, watch } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { writeFileRecursive } from "@green-flash/ts-utils/node";
 import { input } from "@inquirer/prompts";
-import { globby } from "globby";
+import { watch } from "chokidar";
 import type { IsoScribeLogLevel } from "isoscribe";
 import { Isoscribe, printAsBullets } from "isoscribe";
-import prettier from "prettier";
 
+import { findChamferDir, loadChamferDefinition } from "./build/build.1.load.js";
+import { compileTokens } from "./build/build.2.compile.js";
+import { reportDiagnostics } from "./build/build.3.report.js";
+import { writeCompiledFiles } from "./build/build.4.write.js";
+import { defineTemplate } from "./built-ins/types.js";
 import type { ChamferDefinition } from "./defineTokens.js";
 import { TokensSchema, type ChamferConfig } from "./schemas/schema.js";
-import { defineTemplate } from "./templates/types.js";
-import type { TokenManifest } from "./TokenManifest.js";
 
 export { defineTokens } from "./defineTokens.js";
 export type { ChamferConfigInput, ChamferDefinition } from "./defineTokens.js";
-import { colorTemplate } from "./templates/Template.make-color.js";
-import { customTemplate } from "./templates/Template.make-custom.js";
-import { fontFamilyTemplate } from "./templates/Template.make-font-family.js";
-import { fontVariantTemplate } from "./templates/Template.make-font-variant.js";
-import { fontWeightTemplate } from "./templates/Template.make-font-weight.js";
-import { lightDarkTemplate } from "./templates/Template.make-light-dark.js";
-import { pxTemplate } from "./templates/Template.make-px.js";
-import { remTemplate } from "./templates/Template.make-rem.js";
-import { resetTemplate } from "./templates/Template.make-reset.js";
-import { responsiveTemplate } from "./templates/Template.make-responsive.js";
-import { semanticTemplate } from "./templates/Template.make-semantic-color.js";
-import { sizeTemplate } from "./templates/Template.make-size.js";
-import { spaceTemplate } from "./templates/Template.make-space.js";
-import type { TokenTemplate } from "./templates/types.js";
+export { findChamferDir, loadChamferDefinition } from "./build/build.1.load.js";
+export type { LoadedChamferDefinition } from "./build/build.1.load.js";
+export { compileTokens } from "./build/build.2.compile.js";
+export type { CompileResult, CompiledFile, Diagnostic } from "./build/build.2.compile.js";
+export { formatDiagnostic, reportDiagnostics } from "./build/build.3.report.js";
+export { writeCompiledFiles } from "./build/build.4.write.js";
+import type { TemplateInput, TokenTemplate } from "./built-ins/types.js";
 
-export type { TokenTemplate };
+export type { TemplateInput, TokenTemplate };
 export { defineTemplate };
 
 export type TokensConfigDirectories = {
@@ -114,31 +108,16 @@ export async function bootstrap(options?: { cwd?: string; prefix?: string }) {
   return { chamferDir, tokensPath, configPath };
 }
 
-function deepMerge(target: Record<string, unknown>, source: Record<string, unknown>): void {
-  for (const key of Object.keys(source)) {
-    const srcVal = source[key];
-    const tgtVal = target[key];
-    if (
-      srcVal !== null &&
-      typeof srcVal === "object" &&
-      !Array.isArray(srcVal) &&
-      tgtVal !== null &&
-      typeof tgtVal === "object" &&
-      !Array.isArray(tgtVal)
-    ) {
-      deepMerge(tgtVal as Record<string, unknown>, srcVal as Record<string, unknown>);
-    } else {
-      target[key] = srcVal;
-    }
-  }
-}
-
 export class Chamfer {
   private _log: Isoscribe;
   private _config: TokensConfig | undefined = undefined;
   private _configAutoInit: boolean;
   private _inlineDefinition: ChamferDefinition | undefined;
   private _inlineCwd: string | undefined;
+  /** The definition the current config was resolved from (inline or loaded from disk). */
+  private _definition: ChamferDefinition | undefined;
+  /** Local files the loaded definition depends on; watched by `dev()`. */
+  private _inputs: string[] = [];
 
   constructor(options: {
     logLevel?: IsoScribeLogLevel;
@@ -146,7 +125,7 @@ export class Chamfer {
     autoInit?: boolean;
     /** Definition produced by `defineTokens()`. When provided, file lookup is skipped. */
     definition?: ChamferDefinition;
-    /** Directory that contains the `.chamfer/` folder. Defaults to `process.cwd()`. Required when `definition` is provided. */
+    /** Directory that contains the `.chamfer/` folder. Defaults to `process.cwd()`. Used when `definition` is provided. */
     cwd?: string;
   }) {
     const logLevel =
@@ -170,61 +149,51 @@ export class Chamfer {
     };
   }
 
+  /**
+   * Resolves the token configuration, in this order:
+   *   1. an inline `definition` passed to the constructor
+   *   2. `.chamfer/config.ts` (found by walking up from `process.cwd()`)
+   *   3. `.chamfer/tokens.json`
+   *   4. bootstrapping a new `.chamfer/` directory, when `autoInit` is set
+   */
   async getConfig(options?: GetConfigOptions): Promise<TokensConfig> {
     const shouldGetNew = options?.noCache ?? false;
     if (this._config && !shouldGetNew) return this._config;
 
-    // Inline definition path (programmatic use, e.g. tests or monorepo setups)
+    let chamferDir: string;
+    let definition: ChamferDefinition;
+
     if (this._inlineDefinition) {
-      const cwd = this._inlineCwd ?? process.cwd();
-      const chamferDir = path.resolve(cwd, ".chamfer");
-      const meta: TokensConfigMeta = {
-        dirPath: chamferDir,
-        dirName: cwd,
-        filePath: path.resolve(chamferDir, "tokens.json")
-      };
-      this._config = {
-        config: this._inlineDefinition.config,
-        meta,
-        dirs: this._getDirsFromMeta(meta)
-      };
-      return this._config;
+      chamferDir = path.resolve(this._inlineCwd ?? process.cwd(), ".chamfer");
+      definition = this._inlineDefinition;
+      this._inputs = [];
+    } else {
+      let foundDir = findChamferDir(process.cwd());
+      if (!foundDir) {
+        if (!this._configAutoInit) {
+          throw new Error(
+            'Could not locate ".chamfer/config.ts" or ".chamfer/tokens.json". Run `chamfer init` to create one.'
+          );
+        }
+        this._log.warn("Unable to locate a .chamfer/ directory — bootstrapping a new project");
+        foundDir = (await bootstrap()).chamferDir;
+      }
+      const loaded = await loadChamferDefinition(foundDir);
+      this._log.debug(
+        `Loaded token definition from .chamfer/${loaded.source} (${loaded.definition.templates.length} custom templates)`
+      );
+      chamferDir = foundDir;
+      definition = loaded.definition;
+      this._inputs = loaded.inputs;
     }
 
-    // tokens.json discovery path
-    const tokensFilePath = await findChamferTokensFile(process.cwd());
-
-    if (tokensFilePath) {
-      const raw = JSON.parse(await readFile(tokensFilePath, "utf8"));
-      const config = TokensSchema.parse(raw);
-      const chamferDir = path.dirname(tokensFilePath);
-      const meta: TokensConfigMeta = {
-        dirPath: chamferDir,
-        dirName: path.dirname(chamferDir),
-        filePath: tokensFilePath
-      };
-      this._config = { config, meta, dirs: this._getDirsFromMeta(meta) };
-      return this._config;
-    }
-
-    // No tokens.json found — bootstrap if autoInit, otherwise throw
-    if (!this._configAutoInit) {
-      throw new Error('Could not locate ".chamfer/tokens.json". Run `chamfer init` to create one.');
-    }
-
-    this._log.warn("Unable to locate .chamfer/tokens.json — bootstrapping a new project");
-    const { tokensPath } = await bootstrap();
-
-    // Re-read the freshly created file
-    const raw = JSON.parse(await readFile(tokensPath, "utf8"));
-    const config = TokensSchema.parse(raw);
-    const chamferDir = path.dirname(tokensPath);
+    this._definition = definition;
     const meta: TokensConfigMeta = {
       dirPath: chamferDir,
       dirName: path.dirname(chamferDir),
-      filePath: tokensPath
+      filePath: path.resolve(chamferDir, "tokens.json")
     };
-    this._config = { config, meta, dirs: this._getDirsFromMeta(meta) };
+    this._config = { config: definition.config, meta, dirs: this._getDirsFromMeta(meta) };
     return this._config;
   }
 
@@ -240,217 +209,96 @@ export class Chamfer {
     this._log.fatal(new Error(String(`Unknown error: ${error}`)));
   }
 
-  async build(options?: GetConfigOptions & { extraTemplates?: TokenTemplate[] }) {
+  /**
+   * Builds the tokens in four steps:
+   *   1. load    — resolve the definition (inline, config.ts or tokens.json)
+   *   2. compile — `compileTokens()`, pure: files + diagnostics, no I/O
+   *   3. report  — log warnings and errors; stop on any error
+   *   4. write   — format with Prettier, then write every file
+   *
+   * Nothing is written unless compiling succeeded, so a failed build never
+   * leaves half-updated output. Returns `true` on success and `false` on
+   * failure; the CLI uses the result to exit non-zero.
+   */
+  async build(options?: GetConfigOptions & { extraTemplates?: TokenTemplate[] }): Promise<boolean> {
     try {
+      // 1. Load
       const config = await this.getConfig(options);
+      if (!this._definition) throw new Error("No token definition was loaded.");
       this._log.info("Building chamfer-css tokens");
 
-      const builtinTemplates: TokenTemplate[] = [
-        colorTemplate,
-        lightDarkTemplate,
-        semanticTemplate,
-        customTemplate,
-        fontFamilyTemplate,
-        fontWeightTemplate,
-        fontVariantTemplate,
-        spaceTemplate,
-        sizeTemplate,
-        pxTemplate,
-        remTemplate,
-        resetTemplate,
-        responsiveTemplate
-      ];
+      // 2. Compile
+      const result = compileTokens(this._definition, { extraTemplates: options?.extraTemplates });
 
-      const templates: TokenTemplate[] = [
-        ...builtinTemplates,
-        ...(this._inlineDefinition?.templates ?? []),
-        ...(options?.extraTemplates ?? [])
-      ];
-
-      // 1. Collect token data from all templates into a single manifest
-      this._log.debug("Collecting token manifest...");
-      const manifest: Record<string, unknown> = {
-        prefix: config.config.runtime.prefix
-      };
-      for (const template of templates) {
-        deepMerge(manifest, template.tokens(config));
+      // 3. Report
+      const errorCount = reportDiagnostics(result.diagnostics, this._log);
+      if (errorCount > 0) {
+        throw new Error(`Build failed with ${errorCount} error(s). No files were written.`);
       }
 
-      // 2. Write _tokens.ts — the single generated TypeScript file
-      this._log.debug("Writing _tokens.ts manifest...");
-      const tokensContent =
-        `// auto-generated by chamfer-css — do not edit\n` +
-        `export const tokens = ${JSON.stringify(manifest, null, 2)} as const;\n`;
-      await writeFileRecursive(path.resolve(config.dirs.generated, "_tokens.ts"), tokensContent);
-      this._log.debug("Writing _tokens.ts manifest... done.");
-
-      // 3. Collect CSS properties and write root.css
-      this._log.debug("Generating css :root...");
-      let cssProperties: string[] = [];
-      for (const template of templates) {
-        cssProperties = cssProperties.concat(template.cssProperties(config));
-      }
-      const rootCSSContent = `:root { ${cssProperties.join(";")} }`;
-      await writeFileRecursive(path.resolve(config.dirs.generated, "./root.css"), rootCSSContent);
-      this._log.debug("Generating css :root... done.");
-
-      // 4. Generate makeUtils.ts — one export block per template
-      this._log.debug("Generating makeUtils.ts...");
-
-      const builtinVarMap = new Map<TokenTemplate, string>([
-        [colorTemplate, "colorTemplate"],
-        [lightDarkTemplate, "lightDarkTemplate"],
-        [semanticTemplate, "semanticTemplate"],
-        [customTemplate, "customTemplate"],
-        [fontFamilyTemplate, "fontFamilyTemplate"],
-        [fontWeightTemplate, "fontWeightTemplate"],
-        [fontVariantTemplate, "fontVariantTemplate"],
-        [spaceTemplate, "spaceTemplate"],
-        [sizeTemplate, "sizeTemplate"],
-        [pxTemplate, "pxTemplate"],
-        [remTemplate, "remTemplate"],
-        [resetTemplate, "resetTemplate"],
-        [responsiveTemplate, "responsiveTemplate"]
-      ]);
-
-      const importLines: string[] = [
-        `import {`,
-        `  colorTemplate,`,
-        `  lightDarkTemplate,`,
-        `  semanticTemplate,`,
-        `  customTemplate,`,
-        `  fontFamilyTemplate,`,
-        `  fontWeightTemplate,`,
-        `  fontVariantTemplate,`,
-        `  spaceTemplate,`,
-        `  sizeTemplate,`,
-        `  pxTemplate,`,
-        `  remTemplate,`,
-        `  resetTemplate,`,
-        `  responsiveTemplate,`,
-        `} from "@chamfer-css/core/templates";`,
-        `import { tokens } from "./_tokens.js";`
-      ];
-
-      const exportLines: string[] = [];
-
-      for (const template of builtinTemplates) {
-        const varName = builtinVarMap.get(template)!;
-        // Each built-in template's `util` keeps its own precise generic
-        // signature (that's what makes `makeColor`/`makeSpace`/etc. narrow
-        // correctly for real consumers) — but that means a *union* of them
-        // (this array) collapses `util`'s parameter type toward `never`,
-        // since TS combines differently-constrained generic methods
-        // contravariantly. This call only needs the resulting keys, so cast
-        // through a plain non-generic signature to sidestep that collapse.
-        const util = template.util as (tokens: TokenManifest) => object;
-        const keys = Object.keys(util(manifest as unknown as TokenManifest));
-        if (keys.length > 0) {
-          exportLines.push(`export const { ${keys.join(", ")} } = ${varName}.util(tokens);`);
-        }
-      }
-
-      const inlineTemplates = this._inlineDefinition?.templates ?? [];
-      if (inlineTemplates.length > 0) {
-        importLines.push(`import _def from "../config.js";`);
-        for (let i = 0; i < inlineTemplates.length; i++) {
-          const util = inlineTemplates[i].util as (tokens: TokenManifest) => object;
-          const keys = Object.keys(util(manifest as unknown as TokenManifest));
-          if (keys.length > 0) {
-            exportLines.push(
-              `export const { ${keys.join(", ")} } = _def.templates[${i}].util(tokens);`
-            );
-          }
-        }
-      }
-
-      const makeUtilsContent = [
-        `// auto-generated by chamfer-css — do not edit`,
-        ...importLines,
-        ``,
-        ...exportLines
-      ].join("\n");
-
-      await writeFileRecursive(
-        path.resolve(config.dirs.generated, "./makeUtils.ts"),
-        makeUtilsContent
-      );
-      this._log.debug("Generating makeUtils.ts... done.");
-
-      // 5. Generate .chamfer/index.ts barrel
-      this._log.debug("Generating index.ts barrel...");
-      const barrelContent = [
-        `// auto-generated by chamfer-css — do not edit`,
-        `export * from "./_generated/makeUtils.js";`
-      ].join("\n");
-      await writeFileRecursive(path.resolve(config.meta.dirPath, "./index.ts"), barrelContent);
-      this._log.debug("Generating index.ts barrel... done.");
-
-      // 6. Generate .chamfer/.gitignore — a nested .gitignore scoped to this
-      // directory means the generated output is ignored automatically,
-      // without the user needing to remember to add it to their project's
-      // own .gitignore. `tokens.json`/`config.ts` (and any custom
-      // `templates/`) are the hand-authored source of truth and stay
-      // tracked; only the derived output is ignored here.
-      this._log.debug("Generating .gitignore...");
-      const gitignoreContent = ["_generated/", "index.ts"].join("\n") + "\n";
-      await writeFileRecursive(path.resolve(config.meta.dirPath, "./.gitignore"), gitignoreContent);
-      this._log.debug("Generating .gitignore... done.");
-
-      await this._formatGeneratedFiles();
+      // 4. Write
+      this._log.debug("Formatting and writing generated files...");
+      await writeCompiledFiles({
+        chamferDir: config.meta.dirPath,
+        files: result.files,
+        onFormatError: (message) => this._log.warn(message)
+      });
 
       this._log.success(
-        `Alright, alright alright! Successfully built the "${this._config?.config.runtime.prefix}" tokens & utilities`
+        `Alright, alright alright! Successfully built the "${config.config.runtime.prefix}" tokens & utilities`
       );
+      return true;
     } catch (error) {
       this.printError(error);
+      return false;
     }
   }
 
-  private async _formatGeneratedFiles() {
-    this._log.debug("Formatting generated files...");
-    const config = await this.getConfig();
-
-    const prettierConfig = await prettier.resolveConfig(config.dirs.generated);
-    const files = await globby(
-      [
-        `${config.dirs.generated}/**/*.{js,ts,jsx,tsx,json,css,md}`,
-        path.resolve(config.meta.dirPath, "index.ts")
-      ],
-      { absolute: true, gitignore: true }
-    );
-
-    for (const file of files) {
-      const content = await readFile(file, "utf8");
-      const formatted = await prettier.format(content, {
-        ...prettierConfig,
-        filepath: file
-      });
-      if (formatted !== content) {
-        await writeFile(file, formatted, "utf8");
-      }
-    }
-
-    this._log.debug("Formatting generated files... done.");
-    this._log.debug(`Successfully formatted ${files.length} files.`);
-  }
-
+  /**
+   * Builds, then rebuilds whenever `config.ts`, `tokens.json` or any local
+   * file `config.ts` imports (e.g. custom template files) changes. Rebuilds
+   * never overlap: changes made during a build trigger one more build after it.
+   */
   async dev() {
-    await this.build({ noCache: true });
-    let counter = 1;
+    let ok = await this.build({ noCache: true });
+    if (!ok && !this._config) return;
 
-    const config = await this.getConfig();
-    const watcher = watch(config.meta.filePath);
-    const watchedFile = path.relative(process.cwd(), config.meta.filePath);
+    let counter = 1;
+    const watched = new Set(this._inputs);
+    const watcher = watch([...watched], { ignoreInitial: true });
+
+    const relative = (file: string) => path.relative(process.cwd(), file);
     this._log.watch(`Running subsequent builds in watch mode
 
-Watching for changes in the following files:${printAsBullets([watchedFile])}
+Watching for changes in the following files:${printAsBullets([...watched].map(relative))}
 `);
-    watcher.on("change", async (file) => {
-      const relPath = path.relative(process.cwd(), file);
+
+    let building = false;
+    let pendingFile: string | undefined;
+    const rebuild = async (file: string) => {
+      if (building) {
+        pendingFile = file;
+        return;
+      }
+      building = true;
       counter++;
-      this._log.watch(`"${relPath}" changed. Rebuilding.... (${counter}x)`);
-      this.build({ noCache: true });
-    });
+      this._log.watch(`"${relative(file)}" changed. Rebuilding.... (${counter}x)`);
+      ok = await this.build({ noCache: true });
+      // config.ts may now import files it didn't before.
+      for (const input of this._inputs) {
+        if (!watched.has(input)) {
+          watched.add(input);
+          watcher.add(input);
+        }
+      }
+      building = false;
+      if (pendingFile) {
+        const next = pendingFile;
+        pendingFile = undefined;
+        await rebuild(next);
+      }
+    };
+
+    watcher.on("change", rebuild);
   }
 }

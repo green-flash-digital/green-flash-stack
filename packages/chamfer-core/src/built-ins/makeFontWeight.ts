@@ -1,11 +1,10 @@
-import type { TokensConfig } from "../Chamfer.js";
 import { toKebabCase } from "../schemas/schema.font.js";
 import { createCSSProperty } from "../utils/index.js";
-import { defineTemplate } from "./types.js";
+import { defineTemplate, type TemplateInput } from "./types.js";
 
 type FamilyWeightPair = { raw: string; tokenKey: string; weightPart: string };
 
-function getFamilyWeightPairs(config: TokensConfig): FamilyWeightPair[] {
+function getFamilyWeightPairs(config: TemplateInput): FamilyWeightPair[] {
   return Object.entries(config.config.font.families).reduce<FamilyWeightPair[]>(
     (accum, [familyName, familyDef]) => {
       for (const style of familyDef.styles) {

@@ -1,7 +1,6 @@
-import type { TokensConfig } from "../Chamfer.js";
 import { toKebabCase } from "../schemas/schema.font.js";
 import { createCSSProperty } from "../utils/index.js";
-import { defineTemplate } from "./types.js";
+import { defineTemplate, type TemplateInput } from "./types.js";
 
 type FontVariantManifestEntry = {
   family: string;
@@ -14,9 +13,11 @@ type FontVariantManifestEntry = {
 /**
  * Shared by `tokens()` and `cssProperties()` so the size/weight/family
  * derivation only happens in one place — mirrors the pattern
- * `createColorManifest` uses in Template.make-color.ts.
+ * `createColorManifest` uses in makeColor.ts.
  */
-function createFontVariantManifest(config: TokensConfig): Record<string, FontVariantManifestEntry> {
+function createFontVariantManifest(
+  config: TemplateInput
+): Record<string, FontVariantManifestEntry> {
   const { baseFontSize } = config.config.sizeAndSpace;
   const variants: Record<string, FontVariantManifestEntry> = {};
 

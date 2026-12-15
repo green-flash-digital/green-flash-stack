@@ -8,4 +8,5 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cwd = path.resolve(__dirname, "../src/__tests__");
 
 const chamfer = new Chamfer({ logLevel: "warn", env: "development", definition, cwd });
-await chamfer.build();
+const ok = await chamfer.build();
+if (!ok) process.exit(1);

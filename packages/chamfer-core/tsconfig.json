@@ -1,3 +1,6 @@
 {
-  "extends": "@gfdigital/tsconfig/library"
+  "extends": "@gfdigital/tsconfig/library",
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

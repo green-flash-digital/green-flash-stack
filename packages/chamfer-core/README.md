@@ -84,19 +84,20 @@ export default defineTokens({
 
 ### Built-in token types
 
-| Category     | Utility function  | Example output                       |
-| ------------ | ----------------- | ------------------------------------ |
-| Color        | `makeColor`       | `var(--ds-color-brand-600)`          |
-| Space        | `makeSpace`       | `var(--ds-space-16-rem)`             |
-| Font family  | `makeFontFamily`  | `var(--ds-font-family-sans)`         |
-| Font weight  | `makeFontWeight`  | `var(--ds-font-weight-bold)`         |
-| Font variant | `makeFontVariant` | `var(--ds-font-variant-heading-lg)`  |
-| Size         | `makeSize`        | `var(--ds-size-md)`                  |
-| Rem          | `makeRem`         | converts `px` → `rem` string         |
-| Px           | `makePx`          | appends `px` unit string             |
-| Responsive   | `makeResponsive`  | generates `@media` query string      |
-| Reset        | `makeReset`       | CSS reset string for a given element |
-| Custom       | `makeCustom`      | `var(--ds-custom-<key>)`             |
+| Category        | Utility function     | Example output                                      |
+| --------------- | -------------------- | --------------------------------------------------- |
+| Color           | `makeColor`          | `var(--ds-color-brand-600)`                         |
+| Space           | `makeSpace`          | `var(--ds-space-16-rem)`                            |
+| Font family     | `makeFontFamily`     | `var(--ds-font-family-sans)`                        |
+| Font weight     | `makeFontWeight`     | `var(--ds-font-weight-bold)`                        |
+| Font variant    | `makeFontVariant`    | `var(--ds-font-variant-heading-lg)`                 |
+| Size            | `makeSize`           | `var(--ds-size-md)`                                 |
+| Rem             | `makeRem`            | converts `px` → `rem` string                        |
+| Px              | `makePx`             | appends `px` unit string                            |
+| Responsive      | `makeResponsive`     | generates `@media` query string                     |
+| Reset           | `makeReset`          | CSS reset string for a given element                |
+| Visually hidden | `makeVisuallyHidden` | hides content visually, keeps it for screen readers |
+| Custom          | `makeCustom`         | `var(--ds-custom-<key>)`                            |
 
 ### Custom templates
 
@@ -192,7 +193,7 @@ And one file at `.chamfer/index.ts` that re-exports everything from `makeUtils.t
 ```json
 {
   ".": "@chamfer-css/core  — Chamfer class, defineTokens, defineTemplate",
-  "./templates": "all built-in template objects",
+  "./built-ins": "all built-in template objects",
   "./schemas": "Zod schemas and inferred TypeScript types",
   "./utils": "internal utility helpers"
 }
