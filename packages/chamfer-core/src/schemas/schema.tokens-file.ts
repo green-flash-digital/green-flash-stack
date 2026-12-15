@@ -4,14 +4,10 @@
  *
  * Built-in sections are what Studio edits. `custom.<name>` holds the values
  * of the util in `.chamfer/utils/<name>.ts`; Studio leaves it alone.
- *
- * (The older shape in ./schema.ts stays until Studio moves to this one.)
  */
 import { z } from "zod";
 
 import { FONT_WEIGHTS, type FontWeightName } from "../runtime/built-ins/fontWeights.js";
-import { VibeSchema } from "./schema.color.js";
-import { fontFamilyFallback } from "./schema.font.js";
 
 // ---- names ------------------------------------------------------------------
 
@@ -61,6 +57,40 @@ const BaseSchema = z
   .prefault({});
 
 // ---- color ------------------------------------------------------------------
+
+/** Each vibe's allowed lightness and chroma; every `hue` color shares one. */
+export const vibePresets = {
+  jewel: { minL: 0.4, maxL: 0.65, minC: 0.14, maxC: 0.22 },
+  pastel: { minL: 0.8, maxL: 0.92, minC: 0.04, maxC: 0.1 },
+  earth: { minL: 0.4, maxL: 0.65, minC: 0.05, maxC: 0.1 },
+  neutral: { minL: 0.5, maxL: 0.9, minC: 0.0, maxC: 0.02 },
+  fluorescent: { minL: 0.75, maxL: 0.9, minC: 0.22, maxC: 0.28 }
+} as const;
+export type VibeName = keyof typeof vibePresets;
+
+function makeVibeTypeSchema<T extends VibeName>(type: T) {
+  const p = vibePresets[type];
+  return z.object({
+    type: z.literal(type),
+    lightness: z.number().min(p.minL).max(p.maxL),
+    chroma: z.number().min(p.minC).max(p.maxC)
+  });
+}
+
+export const VibeJewelSchema = makeVibeTypeSchema("jewel");
+export const VibePastelSchema = makeVibeTypeSchema("pastel");
+export const VibeEarthSchema = makeVibeTypeSchema("earth");
+export const VibeNeutralSchema = makeVibeTypeSchema("neutral");
+export const VibeFluorescentSchema = makeVibeTypeSchema("fluorescent");
+
+export const VibeSchema = z.discriminatedUnion("type", [
+  VibeJewelSchema,
+  VibePastelSchema,
+  VibeEarthSchema,
+  VibeNeutralSchema,
+  VibeFluorescentSchema
+]);
+export type ChamferColorVibe = z.infer<typeof VibeSchema>;
 
 const VariantCountSchema = z
   .number()
@@ -155,6 +185,9 @@ export const DEFAULT_BREAKPOINTS = {
 };
 
 // ---- font -------------------------------------------------------------------
+
+export const fontFamilyFallback =
+  'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"';
 
 export { FONT_WEIGHTS, type FontWeightName };
 

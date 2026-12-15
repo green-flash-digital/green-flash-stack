@@ -270,7 +270,7 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
 
 ### Cleanup along the way
 
-- ~~Retire the old template API (`defineTemplate`, `_generated/makeUtils.ts`), `chamfer-core/TEMPLATE_REFACTOR_SESSION.md`, `chamfer-core/REFACTOR.md` and `createTokenUtils`.~~ Done in Phase 4. The old schema (`@chamfer-css/core/schemas`) goes in Phase 5.
+- ~~Retire the old template API (`defineTemplate`, `_generated/makeUtils.ts`), `chamfer-core/TEMPLATE_REFACTOR_SESSION.md`, `chamfer-core/REFACTOR.md` and `createTokenUtils`.~~ Done in Phase 4; the old schema (`@chamfer-css/core/schemas`) went in Phase 5, step 1.
 - Fix package metadata: the license mismatch, repository URLs, author emails, and the broken README link.
 
 ## Definition of done (v1)

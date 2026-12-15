@@ -10,19 +10,14 @@ import express from "express";
 import { createServer } from "vite";
 
 const tokensPath = path.resolve(import.meta.dirname, "../.chamfer/tokens.json");
-const versionsDir = path.resolve(import.meta.dirname, "../.chamfer/versions");
 
 process.env.STUDIO_TOKENS_PATH = tokensPath;
-process.env.STUDIO_VERSIONS_DIR = versionsDir;
-process.env.STUDIO_IS_LOCAL = "true";
 
 const app = express();
 const sseClients = new Set<Response>();
 
 const viteServer = await createServer({
-  // vite.config.ts (default) is the SaaS/Cloudflare config now — this local dev
-  // server needs the plain, no-Cloudflare-plugin config explicitly.
-  configFile: path.resolve(import.meta.dirname, "../vite.config.local.ts"),
+  configFile: path.resolve(import.meta.dirname, "../vite.config.ts"),
   server: { middlewareMode: true },
   // Required for correct middleware mode — tells Vite this app handles its own HTML/routing
   appType: "custom"

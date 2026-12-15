@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { findChamferTokensFile } from "@chamfer-css/core";
 import { StudioServer } from "@chamfer-css/studio/server";
 import { defineCommand } from "fizmoo";
@@ -20,12 +18,7 @@ export default defineCommand({
     if (!tokensPath) {
       throw new Error('Could not locate ".chamfer/tokens.json". Run `chamfer init` to create one.');
     }
-    const chamferDir = path.dirname(tokensPath);
-    const server = new StudioServer({
-      port: options.port,
-      configPath: tokensPath,
-      versionsDir: path.resolve(chamferDir, "_versions")
-    });
+    const server = new StudioServer({ port: options.port, configPath: tokensPath });
     server.listen();
   }
 });

@@ -10,7 +10,6 @@ import express from "express";
 export type StudioServerOptions = {
   port?: number;
   configPath: string;
-  versionsDir: string;
 };
 
 export class StudioServer {
@@ -26,8 +25,6 @@ export class StudioServer {
 
   #init() {
     process.env.STUDIO_TOKENS_PATH = this.#options.configPath;
-    process.env.STUDIO_VERSIONS_DIR = this.#options.versionsDir;
-    process.env.STUDIO_IS_LOCAL = "true";
 
     // react-router.config.ts's `buildDirectory: "build-local"` is resolved
     // relative to the package root, not this file's own directory.

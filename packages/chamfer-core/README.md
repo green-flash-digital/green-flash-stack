@@ -255,8 +255,6 @@ The pure parts (`compile`, `resolveBuiltInVars`) are exported for tools such as 
 | `@chamfer-css/core/schema`  | The JSON Schema for `tokens.json`                                                                                     |
 | `@chamfer-css/core/color`   | Color math: palette variants, conversions, accessible text color and contrast checks (used by `makeColor` and Studio) |
 
-`@chamfer-css/core/schemas` is the older tokens shape (plus its space-variant helpers) that Studio still reads and writes; it goes away when Studio moves to `tokens.json`'s current shape.
-
 ## License
 
 MIT

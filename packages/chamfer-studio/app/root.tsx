@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import {
   Link,
   Links,
@@ -7,10 +7,6 @@ import {
   Scripts,
   ScrollRestoration,
   href,
-  redirect,
-  useFetcher,
-  useLoaderData,
-  useLocation,
   useRevalidator
 } from "react-router";
 
@@ -18,84 +14,15 @@ import "@chamfer-css/studio-tokens/root.css";
 import type { LinksFunction } from "react-router";
 
 import { makeColor, makeFontFamily, makeRem, makeReset } from "@chamfer-css/studio-tokens";
-import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import type { Route } from "./+types/root";
-import { AdapterContext, IsLocalContext, TokensPathContext, VersionsDirContext } from "./context";
-import { IconGridView } from "./icons/IconGridView";
-import { IconPlusSign } from "./icons/IconPlusSign";
-import { IconSettings04 } from "./icons/IconSettings04";
-import { IconUserCircle } from "./icons/IconUserCircle";
-import type { StudioUser } from "./saas/auth/auth.context";
-import { UserContext } from "./saas/auth/auth.context";
-import { ActiveProjectContext } from "./saas/projects/projects.context";
-import { saasMiddlewares } from "./saas/saas.middleware";
-import { FileSystemAdapter } from "./utils/StorageAdapter";
-
-const AUTH_PATHS = ["/login", "/signup", "/forgot-password", "/reset-password"];
+import { TokensPathContext } from "./context";
 
 export const middleware: Route.MiddlewareFunction[] = [
   ({ context }) => {
-    const tokensPath = process.env.STUDIO_TOKENS_PATH ?? "";
-    const versionsDir = process.env.STUDIO_VERSIONS_DIR ?? "";
-    context.set(TokensPathContext, tokensPath);
-    context.set(VersionsDirContext, versionsDir);
-    context.set(IsLocalContext, process.env.STUDIO_IS_LOCAL === "true");
-
-    // Local path: create FileSystemAdapter from env vars.
-    // SaaS path: saasMiddleware (below) sets AdapterContext instead, from the
-    // active project resolved via the Cloudflare env workers/app.ts seeds.
-    if (tokensPath) {
-      context.set(AdapterContext, new FileSystemAdapter(tokensPath, versionsDir));
-    }
-  },
-  ...saasMiddlewares,
-  ({ context, request }) => {
-    const url = new URL(request.url);
-    // React Router's single-fetch protocol requests route data via
-    // `<path>.data` (e.g. /projects.data) instead of the bare pathname —
-    // strip that suffix before comparing, or every data-only fetch to one of
-    // these paths fails the checks below and gets redirected right back to
-    // itself, forming an infinite client-side redirect loop.
-    const pathname = url.pathname.replace(/\.data$/, "");
-    const isProjectsPath = pathname === "/projects";
-    const isAccountPath = pathname === "/account" || pathname.startsWith("/account/");
-    const isSaasPagePath =
-      pathname === "/login" ||
-      pathname === "/signup" ||
-      pathname === "/forgot-password" ||
-      pathname === "/reset-password" ||
-      isProjectsPath ||
-      isAccountPath;
-
-    // Local CLI mode has no accounts/projects concept — send any of these SaaS
-    // pages straight to /config instead of each route guarding for IsLocalContext
-    // individually.
-    if (context.get(IsLocalContext)) {
-      if (isSaasPagePath) throw redirect("/config");
-      return;
-    }
-
-    const isAuthPath =
-      pathname === "/login" ||
-      pathname === "/signup" ||
-      pathname === "/forgot-password" ||
-      pathname === "/reset-password" ||
-      pathname.startsWith("/api/auth");
-
-    const user = context.get(UserContext);
-    if (!user && !isAuthPath) throw redirect("/login");
-    if (user && pathname === "/login") throw redirect("/config");
-    if (
-      user &&
-      !isAuthPath &&
-      !isProjectsPath &&
-      !isAccountPath &&
-      !context.get(ActiveProjectContext)
-    ) {
-      throw redirect("/projects");
-    }
+    // Set by StudioServer (and scripts/dev.ts) before the app starts.
+    context.set(TokensPathContext, process.env.STUDIO_TOKENS_PATH ?? "");
   }
 ];
 
@@ -131,10 +58,6 @@ const bodyStyles = css`
   display: grid;
   grid-template-columns: auto 1fr;
 
-  &.no-nav {
-    grid-template-columns: 1fr;
-  }
-
   :global() {
     html,
     body {
@@ -160,9 +83,6 @@ const bodyStyles = css`
 `;
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { pathname } = useLocation();
-  const isAuthPage = AUTH_PATHS.includes(pathname);
-
   return (
     <html lang="en">
       <head>
@@ -171,20 +91,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className={classes(bodyStyles, { "no-nav": isAuthPage })}>
+      <body className={bodyStyles}>
         {children}
         <ScrollRestoration />
         <Scripts />
       </body>
     </html>
   );
-}
-
-export async function loader({ context }: Route.LoaderArgs) {
-  return {
-    isLocal: context.get(IsLocalContext),
-    user: context.get(UserContext)
-  };
 }
 
 const navStyles = css`
@@ -257,20 +170,9 @@ const navStyles = css`
       }
     }
   }
-
-  .account {
-    border-top: 1px solid #e7e7e7;
-    align-self: end;
-  }
 `;
 
-function LayoutNav({ isLocal, user }: { isLocal: boolean; user: StudioUser | null }) {
-  const fetcher = useFetcher();
-
-  const handleCreateProject = useCallback(() => {
-    fetcher.submit({ intent: "create" }, { method: "post", action: "/projects" });
-  }, [fetcher]);
-
+function LayoutNav() {
   return (
     <nav className={navStyles}>
       <div className="root">
@@ -278,36 +180,6 @@ function LayoutNav({ isLocal, user }: { isLocal: boolean; user: StudioUser | nul
           <img alt="logo" src="/images/chamfer-logo.png" />
         </Link>
       </div>
-      <div>
-        <ul>
-          <li>
-            <Link to={href("/config")}>
-              <IconSettings04 dxSize={20} />
-            </Link>
-          </li>
-          {!isLocal && (
-            <>
-              <li>
-                <Link to={href("/projects")}>
-                  <IconGridView dxSize={20} />
-                </Link>
-              </li>
-              <li>
-                <button type="button" title="New design system" onClick={handleCreateProject}>
-                  <IconPlusSign dxSize={20} />
-                </button>
-              </li>
-            </>
-          )}
-        </ul>
-      </div>
-      {!isLocal && user && (
-        <div className="account">
-          <Link to={href("/account")} title={user.name || user.email}>
-            <IconUserCircle dxSize={20} />
-          </Link>
-        </div>
-      )}
     </nav>
   );
 }
@@ -318,21 +190,18 @@ const mainStyles = css`
 `;
 
 export default function App() {
-  const { isLocal, user } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
-  const location = useLocation();
-  const isAuthPage = AUTH_PATHS.includes(location.pathname);
 
+  // StudioServer pings this whenever tokens.json changes on disk.
   useEffect(() => {
-    if (!isLocal) return;
     const es = new EventSource("/api/tokens-watch");
     es.onmessage = () => revalidator.revalidate();
     return () => es.close();
-  }, [isLocal, revalidator]);
+  }, [revalidator]);
 
   return (
     <>
-      {!isAuthPage && <LayoutNav isLocal={isLocal} user={user} />}
+      <LayoutNav />
       <main className={mainStyles}>
         <Outlet />
       </main>

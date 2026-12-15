@@ -1,6 +1,9 @@
 import chroma from "chroma-js";
 
-import type { ChamferColor, ChamferColorVariant } from "../schemas/schema.color.js";
+import type { ChamferTokensFile } from "../schemas/schema.tokens-file.js";
+
+type ChamferColor = ChamferTokensFile["color"];
+type ChamferColorVariant = ChamferColor["palette"][string]["variants"];
 
 export type HEXValue = string;
 export type VariantMap = {
@@ -59,8 +62,8 @@ export function createVariantsFromBaseHex(
 }
 
 export function createColorVariants(colorConfig: ChamferColor): VariantManifest {
-  const { vibe, colors } = colorConfig;
-  return Object.entries(colors).reduce<VariantManifest>((accum, [name, entry]) => {
+  const { vibe, palette } = colorConfig;
+  return Object.entries(palette).reduce<VariantManifest>((accum, [name, entry]) => {
     if ("hue" in entry) {
       if (!vibe) return accum;
       const baseHex = chroma(vibe.lightness, vibe.chroma, entry.hue, "oklch").hex();

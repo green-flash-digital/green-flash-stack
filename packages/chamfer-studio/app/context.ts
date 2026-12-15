@@ -1,8 +1,4 @@
 import { createContext } from "react-router";
 
-import type { StorageAdapter } from "./utils/StorageAdapter";
-
+/** Absolute path of the `.chamfer/tokens.json` Studio edits. */
 export const TokensPathContext = createContext<string>();
-export const VersionsDirContext = createContext<string>();
-export const IsLocalContext = createContext<boolean>(false);
-export const AdapterContext = createContext<StorageAdapter | null>(null);

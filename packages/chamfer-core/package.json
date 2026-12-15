@@ -23,7 +23,6 @@
     "./client": "./dist/client.js",
     "./runtime": "./dist/runtime/index.js",
     "./color": "./dist/color/index.js",
-    "./schemas": "./dist/schemas/index.js",
     "./schema": "./dist/schemas/tokens.schema.json"
   },
   "publishConfig": {

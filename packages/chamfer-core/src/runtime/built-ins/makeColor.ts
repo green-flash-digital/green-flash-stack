@@ -14,7 +14,7 @@ export const color = defineUtil({
     // Lazy: chroma-js only loads at build time, never in an app.
     const { createColorVariants } = await import("../../color/variants.js");
     const vars: CSSVars = {};
-    const manifest = createColorVariants({ vibe: color.vibe, colors: color.palette });
+    const manifest = createColorVariants(color);
     for (const [name, variants] of Object.entries(manifest)) {
       for (const [variant, value] of Object.entries(variants)) {
         vars[variant === "base" ? name : `${name}-${variant}`] = value;

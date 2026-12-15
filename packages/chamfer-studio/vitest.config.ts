@@ -25,10 +25,6 @@ export default defineConfig({
         )
       },
       {
-        find: "@chamfer-css/core/schemas",
-        replacement: path.resolve(root, "packages/chamfer-core/src/schemas/index.ts")
-      },
-      {
         find: "@chamfer-css/core/color",
         replacement: path.resolve(root, "packages/chamfer-core/src/color/index.ts")
       },
