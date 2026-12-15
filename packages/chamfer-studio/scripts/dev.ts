@@ -48,7 +48,7 @@ app.use(
   })
 );
 
-const port = 5700;
+const port = Number(process.env.PORT) || 5700;
 app.listen(port, () => {
   console.log(`🎨 Studio dev server running at http://localhost:${port}`);
 });

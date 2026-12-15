@@ -12,8 +12,11 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
-    // Scan only the app entry so dep discovery is deterministic across lockfile changes
-    entries: ["./app/root.tsx"],
+    // Scan all of app/ up front. Scanning only root.tsx left deps imported from
+    // routes (chroma-js, zod, immer…) to be found on first request; the
+    // re-optimize that triggers splits react-router into a new chunk, the page
+    // loads two copies, and hydration fails ("render inside a <HydratedRouter>").
+    entries: ["./app/**/*.tsx"],
     // Explicit include list prevents mid-request discovery that causes 504s in middleware mode
     include: [
       "react",

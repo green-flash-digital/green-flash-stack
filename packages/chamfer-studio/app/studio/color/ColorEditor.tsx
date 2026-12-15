@@ -30,8 +30,16 @@ const TOKEN_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const styles = css`
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: ${makeSpace(24)};
   font-size: ${makeRem(14)};
+  min-width: 0;
+
+  .field > *,
+  .hex > *,
+  .named > * {
+    min-width: 0;
+  }
 
   h2 {
     margin: 0 0 ${makeSpace(8)};
@@ -51,7 +59,7 @@ const styles = css`
 
   .field {
     display: grid;
-    grid-template-columns: ${makeRem(80)} 1fr;
+    grid-template-columns: ${makeRem(80)} minmax(0, 1fr);
     align-items: center;
     gap: ${makeSpace(8)};
     margin-bottom: ${makeSpace(8)};
@@ -64,7 +72,7 @@ const styles = css`
 
   .range {
     display: grid;
-    grid-template-columns: 1fr ${makeRem(44)};
+    grid-template-columns: minmax(0, 1fr) ${makeRem(44)};
     gap: ${makeSpace(8)};
     align-items: center;
     font-variant-numeric: tabular-nums;
@@ -85,7 +93,7 @@ const styles = css`
 
   .card-head {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: ${makeSpace(8)};
     margin-bottom: ${makeSpace(8)};
   }
@@ -104,7 +112,7 @@ const styles = css`
 
   .named {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: ${makeSpace(4)} ${makeSpace(8)};
     align-items: center;
   }
