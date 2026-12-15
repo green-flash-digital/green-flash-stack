@@ -316,6 +316,32 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
        - Text style cards: the font, and only that font's weights; size, line height, tracking (em), with inline grades.
        - Renaming carries through themes and references.
      - `NumberInput` is shared (from Space & size).
+   - **Step 3b, Studio IA (planned 2026-12-15, before Breakpoints and Base).** After Color, Semantic, Space & size and Typography were built one at a time, the seams showed:
+     - The navigation mirrored tokens.json: Base came last, Semantic was split from Color, Space & size bundled two things, and there was no overview.
+     - The editors were walls of open cards.
+     - The editor and the preview weren't linked.
+     - The mode toggle meant different things per page.
+     - Problems were listed by path at the bottom, far from their fields.
+     - There was too much always-on prose.
+
+     The user picked all four of the problem areas offered, the Overview-first navigation, and list + detail editing. Steps, with a check-in after each:
+     1. Navigation and routes:
+        - Overview → Foundations → Color (Palette | Roles tabs) → Type → Space → Sizes → Breakpoints.
+        - Semantic becomes Color › Roles, and Space & size splits in two.
+        - Old URLs redirect, and `/config` lands on Overview (a placeholder at first).
+     2. List + detail editing:
+        - A shared list (status dot, name, summary, Add) where the selected item opens its form.
+        - The selection lives in the URL (`?item=primary`), so the Overview, previews and Back can point at items.
+        - Port Palette, Roles, Fonts, Text styles and Sizes.
+     3. Editor ↔ preview: clicking in a preview selects the item, and the selected item is highlighted and scrolled into view.
+     4. Modes: previews follow the top bar's mode; comparing both modes side by side is an explicit toggle (Roles, Type).
+     5. Problems at the field:
+        - Diagnostics are mapped to fields by path and shown inline.
+        - The top bar shows a problem count that opens the full list; the bottom panel goes.
+        - Hints and legends move behind info icons.
+     6. Overview: each section exposes its checks, and the Overview lists them all for the current theme, in both modes, each linking to its item.
+
+     Then Breakpoints and Base (in Foundations), built in the new pattern.
 4. Theme editing.
 5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).
 
