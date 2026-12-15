@@ -139,7 +139,7 @@ const layoutBodyMainStyles = css`
         })};
         color: ${makeColor("secondary-700")} !important;
         padding: 0 ${makeRem(4)};
-        font-weight: ${makeFontWeight("source-sans-3-bold")};
+        font-weight: ${makeFontWeight("bold")};
         text-decoration: underline;
 
         &:hover {

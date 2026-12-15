@@ -55,7 +55,7 @@ const styles = css`
       display: grid;
       place-content: center;
       text-transform: uppercase;
-      font-weight: ${makeFontWeight("mulish-bold")};
+      font-weight: ${makeFontWeight("bold")};
       transition: all 0.15s ease-in-out;
     }
   }

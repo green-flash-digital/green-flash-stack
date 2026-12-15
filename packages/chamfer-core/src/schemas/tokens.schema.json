@@ -372,109 +372,116 @@
     },
     "font": {
       "default": {},
+      "description": "Fonts by the job they do (sans, mono, display), for makeFontFamily and makeFontWeight.",
       "type": "object",
-      "properties": {
-        "family": {
-          "default": {},
-          "type": "object",
-          "propertyNames": {
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
             "type": "string",
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            "minLength": 1,
+            "description": "The typeface, as CSS knows it: \"Source Sans 3\"."
           },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "description": "The font-family name, e.g. \"Source Sans 3\"."
-              },
-              "fallback": {
-                "default": "system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"",
-                "type": "string"
-              },
-              "weights": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "thin",
-                    "extra-light",
-                    "light",
-                    "regular",
-                    "medium",
-                    "semi-bold",
-                    "bold",
-                    "extra-bold",
-                    "black"
-                  ]
-                },
-                "description": "The weights this family is loaded with."
-              }
+          "fallback": {
+            "default": "sans-serif",
+            "description": "Used until (or unless) the typeface loads: \"sans-serif\", \"serif\" or \"monospace\" for a good system stack, or your own CSS list.",
+            "type": "string",
+            "minLength": 1
+          },
+          "weights": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "thin",
+                "extra-light",
+                "light",
+                "regular",
+                "medium",
+                "semi-bold",
+                "bold",
+                "extra-bold",
+                "black"
+              ]
             },
-            "required": [
-              "name",
-              "weights"
-            ],
-            "additionalProperties": false
+            "description": "The weights your app loads this typeface in. Text styles may only use these."
           }
         },
-        "variant": {
-          "default": {},
-          "type": "object",
-          "propertyNames": {
-            "type": "string",
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-          },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "family": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                "description": "A key of font.family."
-              },
-              "weight": {
-                "type": "string",
-                "enum": [
-                  "thin",
-                  "extra-light",
-                  "light",
-                  "regular",
-                  "medium",
-                  "semi-bold",
-                  "bold",
-                  "extra-bold",
-                  "black"
-                ]
-              },
-              "size": {
-                "type": "number",
-                "exclusiveMinimum": 0,
-                "description": "px"
-              },
-              "lineHeight": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "letterSpacing": {
-                "default": 0,
-                "description": "em",
-                "type": "number"
-              }
-            },
-            "required": [
-              "family",
-              "weight",
-              "size",
-              "lineHeight"
-            ],
-            "additionalProperties": false
-          }
-        }
+        "required": [
+          "name",
+          "weights"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "text": {
+      "default": {},
+      "description": "Text styles (body, heading, caption): font, weight, size, line height, letter spacing. For makeText.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
       },
-      "additionalProperties": false
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "font": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Which font (a key of `font`): sans, mono…"
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "thin",
+              "extra-light",
+              "light",
+              "regular",
+              "medium",
+              "semi-bold",
+              "bold",
+              "extra-bold",
+              "black"
+            ],
+            "description": "One of that font's weights."
+          },
+          "size": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "In px."
+          },
+          "lineHeight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "A multiple of the size: 1.5 is one and a half lines."
+          },
+          "letterSpacing": {
+            "default": 0,
+            "description": "In em, so it scales with the size: \"-0.02em\" (a bare number is em too).",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?(\\d+(\\.\\d*)?|\\.\\d+)em$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "font",
+          "weight",
+          "size",
+          "lineHeight"
+        ],
+        "additionalProperties": false
+      }
     },
     "custom": {
       "default": {},
@@ -562,6 +569,12 @@
           },
           "font": {
             "description": "Overrides for font; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "text": {
+            "description": "Overrides for text; anything left out is inherited.",
             "type": "object",
             "properties": {},
             "additionalProperties": {}

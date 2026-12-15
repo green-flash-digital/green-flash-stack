@@ -24,13 +24,13 @@ const styles = css`
   display: grid;
   place-content: center;
   width: 100%;
-  font-family: ${makeFontFamily("mulish")};
+  font-family: ${makeFontFamily("sans")};
   text-align: center;
   z-index: 2;
 
   &:has(input:checked) {
     .r-label {
-      font-weight: ${makeFontWeight("mulish-bold")};
+      font-weight: ${makeFontWeight("bold")};
     }
   }
 

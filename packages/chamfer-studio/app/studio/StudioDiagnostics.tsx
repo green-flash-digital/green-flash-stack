@@ -47,7 +47,7 @@ const styles = css`
   }
 
   .path {
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     opacity: 0.7;
   }
 

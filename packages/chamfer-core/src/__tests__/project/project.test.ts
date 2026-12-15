@@ -15,8 +15,8 @@ import {
   makeElevation,
   makeFocusRing,
   makeFontFamily,
-  makeFontVariant,
   makeFontWeight,
+  makeText,
   makeLayout,
   makeLightDark,
   makePx,
@@ -47,9 +47,9 @@ export const button = `
 `;
 
 export const typography = `
-  ${makeFontVariant("heading")};
-  font-family: ${makeFontFamily("source-sans-3")};
-  font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+  ${makeText("heading")};
+  font-family: ${makeFontFamily("mono")};
+  font-weight: ${makeFontWeight("semi-bold")};
   height: ${makeSize("button")};
   min-height: ${makeSize("input", { unit: "px" })};
   color: ${makeSemanticColor("text")};
@@ -87,14 +87,14 @@ makeFocusRing("tertiary", "md");
 makeFocusRing("primary", "xl");
 // @ts-expect-error: makeTruncate takes a line count
 makeTruncate("2");
-// @ts-expect-error: no "caption" font variant
-makeFontVariant("caption");
-// @ts-expect-error: letter-spacing companions aren't variants
-makeFontVariant("body-letter-spacing");
-// @ts-expect-error: no such family
+// @ts-expect-error: no "caption" text style
+makeText("caption");
+// @ts-expect-error: letter-spacing companions aren't text styles
+makeText("body-letter-spacing");
+// @ts-expect-error: fonts are named by role (sans | mono), not typeface
 makeFontFamily("inter");
-// @ts-expect-error: source-sans-3 isn't loaded with thin
-makeFontWeight("source-sans-3-thin");
+// @ts-expect-error: no font is loaded in thin
+makeFontWeight("thin");
 // @ts-expect-error: sizes are button | input
 makeSize("card");
 // @ts-expect-error: no "danger" semantic role
@@ -136,7 +136,7 @@ makeAcmeColor("primary");
 // @ts-expect-error: documints has no "brand-50"
 makeColor("brand-50");
 // @ts-expect-error: acme has no fonts, so makeFontFamily accepts nothing
-makeAcmeFontFamily("source-sans-3");
+makeAcmeFontFamily("sans");
 
 // ---- themes -------------------------------------------------------------------
 export const glass: Theme = "glass";

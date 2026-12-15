@@ -4,11 +4,19 @@
  * previews, with no Node dependencies (fs, esbuild, oxfmt, ...). Utils
  * themselves are `@chamfer-css/core/runtime`.
  */
-export { TokensFileSchema, vibePresets } from "./schemas/schema.tokens-file.js";
+export {
+  FONT_FALLBACKS,
+  FONT_WEIGHTS,
+  letterSpacingEm,
+  TokensFileSchema,
+  vibePresets
+} from "./schemas/schema.tokens-file.js";
 export type {
   ChamferColorVibe,
   ChamferTokensFile,
   ChamferTokensFileInput,
+  FontFallback,
+  FontWeightName,
   VibeName
 } from "./schemas/schema.tokens-file.js";
 export { DEFAULT_THEME } from "./build/themes.js";

@@ -52,7 +52,7 @@ const styles = css`
 
   code,
   .mono {
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     font-size: 0.95em;
   }
 
@@ -64,7 +64,7 @@ const styles = css`
     span {
       padding: ${makeRem(1)} ${makeRem(5)};
       border-radius: ${makeRem(4)};
-      font-weight: ${makeFontWeight("mulish-bold")};
+      font-weight: ${makeFontWeight("bold")};
       font-size: ${makeRem(10)};
     }
 
@@ -105,7 +105,7 @@ const styles = css`
     font-size: ${makeRem(12)};
 
     strong {
-      font-family: ${makeFontFamily("consolas")};
+      font-family: ${makeFontFamily("mono")};
       font-size: ${makeRem(14)};
     }
   }

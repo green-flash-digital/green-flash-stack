@@ -184,53 +184,58 @@ export const DEFAULT_BREAKPOINTS = {
   "ultra-wide": 1536
 };
 
-// ---- font -------------------------------------------------------------------
+// ---- font & text -------------------------------------------------------------
 
-export const fontFamilyFallback =
-  'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"';
+/** Generic fallbacks a font can name, and the stacks they expand to. */
+export const FONT_FALLBACKS = {
+  "sans-serif":
+    'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"',
+  serif: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+  monospace: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace'
+} as const;
+export type FontFallback = keyof typeof FONT_FALLBACKS;
 
 export { FONT_WEIGHTS, type FontWeightName };
 
 const FontWeightSchema = z.enum(Object.keys(FONT_WEIGHTS) as [FontWeightName, ...FontWeightName[]]);
 
-const FontFamilySchema = z.strictObject({
-  name: z.string().min(1).describe('The font-family name, e.g. "Source Sans 3".'),
-  fallback: z.string().default(fontFamilyFallback),
-  weights: z.array(FontWeightSchema).min(1).describe("The weights this family is loaded with.")
+/** A font, named by the job it does (sans, mono, display), so a theme can swap the typeface behind it. */
+const FontSchema = z.strictObject({
+  name: z.string().min(1).describe('The typeface, as CSS knows it: "Source Sans 3".'),
+  fallback: z
+    .string()
+    .min(1)
+    .default("sans-serif")
+    .describe(
+      'Used until (or unless) the typeface loads: "sans-serif", "serif" or "monospace" for a good system stack, or your own CSS list.'
+    ),
+  weights: z
+    .array(FontWeightSchema)
+    .min(1)
+    .describe("The weights your app loads this typeface in. Text styles may only use these.")
 });
 
-const FontVariantSchema = z.strictObject({
-  family: TokenNameSchema.describe("A key of font.family."),
-  weight: FontWeightSchema,
-  size: z.number().positive().describe("px"),
-  lineHeight: z.number().positive(),
-  letterSpacing: z.number().default(0).describe("em")
+/** "-0.02em" or -0.02 (em). */
+const LetterSpacingSchema = z
+  .union([
+    z.number(),
+    z.string().regex(/^-?(\d+(\.\d*)?|\.\d+)em$/, { error: 'Use em, e.g. "-0.02em"' })
+  ])
+  .default(0)
+  .describe('In em, so it scales with the size: "-0.02em" (a bare number is em too).');
+
+/** A text style: makeText("heading") sets all of it at once. */
+const TextSchema = z.strictObject({
+  font: TokenNameSchema.describe("Which font (a key of `font`): sans, mono…"),
+  weight: FontWeightSchema.describe("One of that font's weights."),
+  size: z.number().positive().describe("In px."),
+  lineHeight: z.number().positive().describe("A multiple of the size: 1.5 is one and a half lines."),
+  letterSpacing: LetterSpacingSchema
 });
 
-const FontSchema = z
-  .strictObject({
-    family: z.record(TokenNameSchema, FontFamilySchema).default({}),
-    variant: z.record(TokenNameSchema, FontVariantSchema).default({})
-  })
-  .prefault({})
-  .superRefine((font, ctx) => {
-    for (const [name, variant] of Object.entries(font.variant)) {
-      const family = font.family[variant.family];
-      if (!family) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["variant", name, "family"],
-          message: `"${variant.family}" isn't in font.family (${Object.keys(font.family).join(", ") || "none"}).`
-        });
-      } else if (!family.weights.includes(variant.weight)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["variant", name, "weight"],
-          message: `${variant.family} isn't loaded with "${variant.weight}" (${family.weights.join(", ")}).`
-        });
-      }
-    }
-  });
+/** letterSpacing in em, from either form. */
+export const letterSpacingEm = (value: number | string): number =>
+  typeof value === "number" ? value : parseFloat(value);
 
 // ---- custom -----------------------------------------------------------------
 
@@ -271,6 +276,7 @@ const ThemeSchema = z
     size: override("size"),
     breakpoint: override("breakpoint"),
     font: override("font"),
+    text: override("text"),
     custom: override("custom"),
     dark: DarkSchema.optional()
   })
@@ -297,7 +303,14 @@ export const TokensFileSchema = z.strictObject({
     .record(TokenNameSchema, z.number().positive())
     .default(DEFAULT_BREAKPOINTS)
     .describe("Viewport widths in px, for makeResponsive."),
-  font: FontSchema,
+  font: z
+    .record(TokenNameSchema, FontSchema)
+    .default({})
+    .describe("Fonts by the job they do (sans, mono, display), for makeFontFamily and makeFontWeight."),
+  text: z
+    .record(TokenNameSchema, TextSchema)
+    .default({})
+    .describe("Text styles (body, heading, caption): font, weight, size, line height, letter spacing. For makeText."),
   custom: CustomSchema,
   dark: DarkSchema.optional(),
   themes: z
@@ -316,6 +329,25 @@ export const TokensFileSchema = z.strictObject({
     .describe(
       'Named themes, switched at runtime with data-theme="<name>". The top-level values are the "default" theme.'
     )
+}).superRefine((file, ctx) => {
+  // Text styles must use a real font, in a weight that font is loaded with.
+  const fonts = Object.keys(file.font);
+  for (const [name, text] of Object.entries(file.text)) {
+    const font = file.font[text.font];
+    if (!font) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["text", name, "font"],
+        message: `"${text.font}" isn't a font (${fonts.join(", ") || "add one under font"}).`
+      });
+    } else if (!font.weights.includes(text.weight)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["text", name, "weight"],
+        message: `${text.font} (${font.name}) isn't loaded in "${text.weight}"; it has ${font.weights.join(", ")}.`
+      });
+    }
+  }
 });
 
 /** tokens.json after validation, with every default filled in. */

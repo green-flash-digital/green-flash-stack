@@ -60,7 +60,7 @@ const styles = css`
     grid-template-columns: minmax(0, 1fr) auto;
     gap: ${makeSpace(8)};
     align-items: center;
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     font-size: ${makeRem(12)};
   }
 

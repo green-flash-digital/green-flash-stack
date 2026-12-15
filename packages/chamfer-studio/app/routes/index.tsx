@@ -41,8 +41,8 @@ const styles = css`
 
     span {
       position: relative;
-      font-family: ${makeFontFamily("geist")};
-      font-weight: ${makeFontWeight("geist-bold")};
+      font-family: ${makeFontFamily("display")};
+      font-weight: ${makeFontWeight("bold")};
       font-size: ${makeRem(64)};
       letter-spacing: -0.02em;
       color: ${makeColor("neutral-dark")};
@@ -65,7 +65,7 @@ const styles = css`
     border-radius: ${makeSpace(8)};
     background: ${makeColor("primary")};
     color: ${makeColor("neutral-dark")};
-    font-weight: ${makeFontWeight("mulish-bold")};
+    font-weight: ${makeFontWeight("bold")};
     text-decoration: none;
   }
 `;

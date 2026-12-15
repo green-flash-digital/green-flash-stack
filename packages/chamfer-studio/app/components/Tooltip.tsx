@@ -23,7 +23,7 @@ const styles = css`
   border-radius: ${makeSpace(4)};
   padding: ${makeSpace(16)};
   font-size: ${makeSpace(12)};
-  font-family: ${makeFontFamily("mulish")};
+  font-family: ${makeFontFamily("sans")};
   max-width: ${makeRem(300)};
   border: 0;
   filter: drop-shadow(1px 2px 3px var(--tooltip-bg-filter-color))

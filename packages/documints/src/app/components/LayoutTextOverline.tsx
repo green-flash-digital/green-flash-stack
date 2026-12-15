@@ -13,7 +13,7 @@ export const layoutNavOverlineCSS = css`
   ${makeReset("anchor")};
   font-size: ${makeRem(12)};
   text-transform: uppercase;
-  font-weight: ${makeFontWeight("source-sans-3-bold")};
+  font-weight: ${makeFontWeight("bold")};
   color: ${makeColor("neutral-900")};
 `;
 

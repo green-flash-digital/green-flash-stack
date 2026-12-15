@@ -83,7 +83,7 @@ const styles = css`
     div {
       .title {
         font-size: ${makeSpace(16)};
-        font-weight: ${makeFontWeight("mulish-bold")};
+        font-weight: ${makeFontWeight("bold")};
       }
 
       .sub {

@@ -66,7 +66,7 @@ const styles = css`
     .title {
       grid-area: radio-text-title;
       margin-bottom: ${makeSpace(4)};
-      font-weight: ${makeFontWeight("mulish-semi-bold")};
+      font-weight: ${makeFontWeight("semi-bold")};
     }
 
     .description {

@@ -36,8 +36,8 @@ const styles = css`
 
   .label {
     font-size: ${makeSpace(16)};
-    font-family: ${makeFontFamily("mulish")};
-    font-weight: ${makeFontWeight("mulish-semi-bold")};
+    font-family: ${makeFontFamily("sans")};
+    font-weight: ${makeFontWeight("semi-bold")};
     color: ${makeSemanticColor("on-surface")};
     margin-bottom: ${makeSpace(8)};
 
@@ -51,7 +51,7 @@ const styles = css`
     margin-top: ${makeSpace(4)};
     font-size: ${makeRem(14)};
     color: ${makeColor("neutral-dark", { opacity: 0.8 })};
-    font-weight: ${makeFontWeight("mulish-regular")};
+    font-weight: ${makeFontWeight("regular")};
 
     &.dense {
       font-size: ${makeSpace(12)};

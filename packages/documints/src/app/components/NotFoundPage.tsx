@@ -18,7 +18,7 @@ const containerStyles = css`
 
 const codeStyles = css`
   font-size: ${makeRem(72)};
-  font-weight: ${makeFontWeight("source-sans-3-bold")};
+  font-weight: ${makeFontWeight("bold")};
   color: ${makeColor("primary")};
   margin: 0;
 `;
@@ -31,7 +31,7 @@ const messageStyles = css`
 
 const linkStyles = css`
   color: ${makeColor("secondary")};
-  font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+  font-weight: ${makeFontWeight("semi-bold")};
   text-decoration: underline;
 `;
 

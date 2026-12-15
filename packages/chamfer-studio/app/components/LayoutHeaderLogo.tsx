@@ -36,13 +36,13 @@ const styles = css`
       font-size: ${makeSpace(24)};
       text-transform: uppercase;
       letter-spacing: -${makeRem(2)};
-      font-family: ${makeFontFamily("poppins")};
+      font-family: ${makeFontFamily("brand")};
       &:first-child {
-        font-weight: ${makeFontWeight("poppins-medium")};
+        font-weight: ${makeFontWeight("medium")};
       }
 
       &:last-child {
-        font-weight: ${makeFontWeight("poppins-bold")};
+        font-weight: ${makeFontWeight("bold")};
         background-clip: text;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;

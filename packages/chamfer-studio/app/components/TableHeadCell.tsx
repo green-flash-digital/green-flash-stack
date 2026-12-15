@@ -13,7 +13,7 @@ export type TableHeadCellProps = TableHeadCellPropsNative & TableHeadCellPropsCu
 
 const styles = css`
   font-size: ${makeRem(14)};
-  font-weight: ${makeFontWeight("mulish-bold")};
+  font-weight: ${makeFontWeight("bold")};
   text-align: left;
   padding: 0 ${makeSpace(16)};
   height: ${makeSpace(40)};

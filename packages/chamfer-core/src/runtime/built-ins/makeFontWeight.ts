@@ -1,16 +1,21 @@
 import { defineUtil, type TokenMap, type CSSVars } from "../define.js";
-import { FONT_WEIGHTS } from "./fontWeights.js";
+import { FONT_WEIGHTS, type FontWeightName } from "./fontWeights.js";
 
 export type MakeFontWeight<T extends TokenMap = TokenMap> = (weight: T["fontWeight"]) => string;
 
-/** `makeFontWeight("source-sans-3-bold")` */
+/**
+ * `makeFontWeight("bold")`: any weight some font is loaded in. Which font a
+ * weight goes with is checked where both are known, in text styles.
+ */
 export const fontWeight = defineUtil({
   name: "fontWeight",
-  /** One token per loaded weight: `<family>-<weight>: 700`. */
   toVars: ({ font }) => {
+    const loaded = new Set<FontWeightName>(Object.values(font).flatMap((f) => f.weights));
     const vars: CSSVars = {};
-    for (const [family, def] of Object.entries(font.family)) {
-      for (const weight of def.weights) vars[`${family}-${weight}`] = FONT_WEIGHTS[weight];
+    for (const weight of (Object.keys(FONT_WEIGHTS) as FontWeightName[]).filter((w) =>
+      loaded.has(w)
+    )) {
+      vars[weight] = FONT_WEIGHTS[weight];
     }
     return vars;
   },

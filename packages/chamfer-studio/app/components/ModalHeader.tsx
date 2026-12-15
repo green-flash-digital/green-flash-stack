@@ -38,8 +38,8 @@ const styles = css`
   .title {
     flex: 1;
     font-size: ${makeSpace(20)};
-    font-family: ${makeFontFamily("mulish")};
-    font-weight: ${makeFontWeight("mulish-bold")};
+    font-family: ${makeFontFamily("sans")};
+    font-weight: ${makeFontWeight("bold")};
     line-height: 1;
   }
 
@@ -47,8 +47,8 @@ const styles = css`
     font-size: ${makeSpace(16)};
     margin-top: ${makeSpace(12)};
     color: ${makeColor("neutral-light", { opacity: 0.8 })};
-    font-family: ${makeFontFamily("mulish")};
-    font-weight: ${makeFontWeight("mulish-regular")};
+    font-family: ${makeFontFamily("sans")};
+    font-weight: ${makeFontWeight("regular")};
     max-width: 70ch;
     line-height: 1.4;
   }

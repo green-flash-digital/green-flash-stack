@@ -70,9 +70,9 @@ Each section has a built-in util:
 | `space`         | `makeSpace`          | `makeSpace(8)` → rem, `makeSpace(8, { unit: "px" })` |
 | `size`          | `makeSize`           | `makeSize("button")`                                 |
 | `breakpoint`    | `makeResponsive`     | `makeResponsive({ from: "tablet", to: "desktop" })`  |
-| `font.family`   | `makeFontFamily`     | `makeFontFamily("source-sans-3")`                    |
-| `font.family`   | `makeFontWeight`     | `makeFontWeight("source-sans-3-bold")`               |
-| `font.variant`  | `makeFontVariant`    | `makeFontVariant("heading")` (font + letter-spacing) |
+| `font`          | `makeFontFamily`     | `makeFontFamily("sans")`                             |
+| `font`          | `makeFontWeight`     | `makeFontWeight("bold")`                             |
+| `text`          | `makeText`           | `makeText("heading")` (font + letter-spacing)        |
 | `base.fontSize` | `makeRem`            | `makeRem(24)` → `1.5rem`                             |
 |                 | `makePx`             | `makePx(2)` → `2px`                                  |
 |                 | `makeReset`          | `makeReset("button")`                                |
@@ -97,9 +97,17 @@ Each section has a built-in util:
   "size": { "button": 40, "input": 36 },
   "breakpoint": { "tablet": 768, "desktop": 1280 },
   "font": {
-    "family": { "source-sans-3": { "name": "Source Sans 3", "weights": ["regular", "bold"] } },
-    "variant": {
-      "body": { "family": "source-sans-3", "weight": "regular", "size": 16, "lineHeight": 1.5 }
+    "sans": { "name": "Source Sans 3", "fallback": "sans-serif", "weights": ["regular", "bold"] },
+    "mono": { "name": "JetBrains Mono", "fallback": "monospace", "weights": ["regular"] }
+  },
+  "text": {
+    "body": { "font": "sans", "weight": "regular", "size": 16, "lineHeight": 1.5 },
+    "heading": {
+      "font": "sans",
+      "weight": "bold",
+      "size": 32,
+      "lineHeight": 1.2,
+      "letterSpacing": "-0.02em"
     }
   },
   "custom": { "radius": { "sm": 4, "md": 8 } }
@@ -108,6 +116,8 @@ Each section has a built-in util:
 
 - **`$schema`** points at the schema the build writes, so your editor validates and autocompletes `tokens.json` with the schema of the chamfer version you have installed. The build validates it too, and stops with a message before writing anything.
 - **Names:** token names are kebab-case (`primary-50`, `ultra-wide`), because they become CSS variables. Util names under `custom` are camelCase (`focusRing`), because they become `makeFocusRing`.
+- **Fonts are named by their job** (`sans`, `mono`, `display`), not their typeface, so a theme can swap Source Sans 3 for Inter behind `makeFontFamily("sans")`. `fallback` is `"sans-serif"`, `"serif"` or `"monospace"` (each becomes a full system stack) or your own CSS list. `weights` are the weights your app loads; chamfer doesn't load fonts.
+- **Text styles** (`text`) set a font, weight, size, line height and letter spacing at once. Each must use a real font, in a weight that font is loaded in. The build checks it, and so does your editor as you type: the `_generated/tokens.schema.json` the build writes lists your fonts, and each font's weights.
 - **The grid.** Space steps are multiples of `base.grid`. Size values and exact space values must be too: a size of 11 on a 4px grid fails the build. Set `base.gridCheck` to `"warn"` to only warn, or to `"off"`.
 - **Semantic colors and contrast.** A semantic role picks a color per mode. Give a role `on` to say what it's drawn on, and the build warns when the pair drops below 4.5:1 (WCAG AA) in either mode:
 

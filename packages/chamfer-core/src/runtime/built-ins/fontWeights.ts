@@ -1,4 +1,4 @@
-/** Font weight names (tokens.json `font.family.*.weights`) → CSS font-weight. */
+/** Font weight names (tokens.json `font.<role>.weights`) → CSS font-weight. */
 export const FONT_WEIGHTS = {
   thin: 100,
   "extra-light": 200,

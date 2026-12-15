@@ -28,7 +28,7 @@ const styles = css`
     font-size: ${makeSpace(16)};
     text-transform: uppercase;
     letter-spacing: -1px;
-    font-weight: ${makeFontWeight("mulish-medium")};
+    font-weight: ${makeFontWeight("medium")};
 
     &.active {
       color: ${makeColor("secondary-600")};

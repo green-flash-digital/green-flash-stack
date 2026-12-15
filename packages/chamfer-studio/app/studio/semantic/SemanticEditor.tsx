@@ -41,7 +41,7 @@ const styles = css`
     gap: ${makeSpace(4)} ${makeSpace(12)};
     margin-top: ${makeSpace(4)};
     font-size: ${makeRem(12)};
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
   }
 
   .ok {

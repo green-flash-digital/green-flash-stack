@@ -29,7 +29,7 @@ const triggerStyles = css`
   border: ${makeRem(1)} solid ${makeColor("neutral-100")};
   background: ${makeColor("neutral-50", { opacity: 0.5 })};
   color: ${makeColor("neutral-600")};
-  font-family: ${makeFontFamily("source-sans-3")};
+  font-family: ${makeFontFamily("sans")};
   font-size: ${makeRem(13)};
   cursor: pointer;
   transition: all 0.15s ease-in-out;
@@ -48,7 +48,7 @@ const kbdStyles = css`
   border-radius: ${makeRem(4)};
   border: ${makeRem(1)} solid ${makeColor("neutral-200")};
   font-size: ${makeRem(11)};
-  font-family: ${makeFontFamily("source-sans-3")};
+  font-family: ${makeFontFamily("sans")};
   color: ${makeColor("neutral-500")};
 `;
 

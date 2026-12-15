@@ -62,7 +62,7 @@ const ulStyles = css`
 
       &.active {
         color: ${makeColor("secondary")};
-        font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+        font-weight: ${makeFontWeight("semi-bold")};
       }
     }
   }
@@ -77,8 +77,8 @@ const editLinkStyles = css`
   display: block;
   font-size: ${makeRem(13)};
   color: ${makeColor("neutral")};
-  font-family: ${makeFontFamily("source-sans-3")};
-  font-weight: ${makeFontWeight("source-sans-3-medium")};
+  font-family: ${makeFontFamily("sans")};
+  font-weight: ${makeFontWeight("medium")};
   margin-top: 0;
 
   &:hover {
@@ -92,8 +92,8 @@ const actionButtonStyles = css`
   display: block;
   font-size: ${makeRem(13)};
   color: ${makeColor("neutral")};
-  font-family: ${makeFontFamily("source-sans-3")};
-  font-weight: ${makeFontWeight("source-sans-3-medium")};
+  font-family: ${makeFontFamily("sans")};
+  font-weight: ${makeFontWeight("medium")};
   margin-top: 0;
   cursor: pointer;
 

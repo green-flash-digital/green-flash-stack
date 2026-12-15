@@ -47,7 +47,7 @@ const styles = css`
   }
 
   .title {
-    font-weight: ${makeFontWeight("mulish-bold")};
+    font-weight: ${makeFontWeight("bold")};
   }
 
   .help {

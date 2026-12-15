@@ -39,7 +39,7 @@ const styles = css`
     gap: ${makeSpace(8)};
     min-width: 0;
     font-size: ${makeRem(12)};
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
   }
 
   .swatch {

@@ -37,7 +37,7 @@ const containerStyles = css`
   align-items: center;
   gap: ${makeSpace(16)};
   width: 100%;
-  font-family: ${makeFontFamily("mulish")};
+  font-family: ${makeFontFamily("sans")};
 
   .range-label {
     font-size: ${makeRem(14)};

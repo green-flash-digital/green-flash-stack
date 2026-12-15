@@ -53,7 +53,7 @@ const anchorCss = css`
   &.active {
     background: ${makeColor("primary-300", { opacity: 0.2 })};
     color: ${makeColor("primary")};
-    font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+    font-weight: ${makeFontWeight("semi-bold")};
   }
   &:not(.active) {
     &:hover {
@@ -61,7 +61,7 @@ const anchorCss = css`
         opacity: 0.2
       })};
       color: ${makeColor("primary")};
-      font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+      font-weight: ${makeFontWeight("semi-bold")};
     }
   }
 `;
@@ -74,7 +74,7 @@ const groupLabelCss = css`
   display: flex;
   align-items: center;
   margin-bottom: ${makeRem(4)};
-  font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+  font-weight: ${makeFontWeight("semi-bold")};
 `;
 
 /**

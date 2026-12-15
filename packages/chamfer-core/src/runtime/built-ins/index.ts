@@ -7,7 +7,6 @@
 import type { AnyUtilDefinition } from "../define.js";
 import { color } from "./makeColor.js";
 import { fontFamily } from "./makeFontFamily.js";
-import { fontVariant } from "./makeFontVariant.js";
 import { fontWeight } from "./makeFontWeight.js";
 import { lightDark } from "./makeLightDark.js";
 import { px } from "./makePx.js";
@@ -17,6 +16,7 @@ import { responsive } from "./makeResponsive.js";
 import { semanticColor } from "./makeSemanticColor.js";
 import { size } from "./makeSize.js";
 import { space } from "./makeSpace.js";
+import { text } from "./makeText.js";
 import { visuallyHidden } from "./makeVisuallyHidden.js";
 
 export const builtIns = {
@@ -29,7 +29,7 @@ export const builtIns = {
   makeResponsive: responsive,
   makeFontFamily: fontFamily,
   makeFontWeight: fontWeight,
-  makeFontVariant: fontVariant,
+  makeText: text,
   makePx: px,
   makeReset: reset,
   makeVisuallyHidden: visuallyHidden
@@ -46,7 +46,6 @@ export const RESERVED_UTIL_NAMES: readonly string[] = BUILT_INS.flatMap(([util, 
 
 export type { MakeColor } from "./makeColor.js";
 export type { MakeFontFamily } from "./makeFontFamily.js";
-export type { MakeFontVariant } from "./makeFontVariant.js";
 export type { MakeFontWeight } from "./makeFontWeight.js";
 export type { ColorArg, MakeLightDark } from "./makeLightDark.js";
 export type { MakePx } from "./makePx.js";
@@ -56,5 +55,6 @@ export type { MakeResponsive } from "./makeResponsive.js";
 export type { MakeSemanticColor } from "./makeSemanticColor.js";
 export type { MakeSize } from "./makeSize.js";
 export type { MakeSpace } from "./makeSpace.js";
+export type { MakeText } from "./makeText.js";
 export type { MakeVisuallyHidden } from "./makeVisuallyHidden.js";
 export type { OpacityOptions } from "./shared.js";

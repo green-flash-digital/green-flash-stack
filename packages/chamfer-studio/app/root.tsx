@@ -68,7 +68,7 @@ const bodyStyles = css`
 
     * {
       box-sizing: border-box;
-      font-family: ${makeFontFamily("mulish")};
+      font-family: ${makeFontFamily("sans")};
 
       &::after,
       &::before {
@@ -79,7 +79,7 @@ const bodyStyles = css`
 
   * {
     box-sizing: border-box;
-    font-family: ${makeFontFamily("mulish")};
+    font-family: ${makeFontFamily("sans")};
   }
 `;
 

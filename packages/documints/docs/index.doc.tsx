@@ -226,15 +226,15 @@ const heroStyles = css`
   }
 
   h1 {
-    font-family: ${makeFontFamily("source-sans-3")};
-    font-weight: ${makeFontWeight("source-sans-3-bold")};
+    font-family: ${makeFontFamily("sans")};
+    font-weight: ${makeFontWeight("bold")};
     font-size: ${makeRem(42)};
     line-height: 1.15;
     margin: 0 0 ${makeRem(16)};
   }
 
   p {
-    font-family: ${makeFontFamily("source-sans-3")};
+    font-family: ${makeFontFamily("sans")};
     font-size: ${makeRem(20)};
     line-height: 1.6;
     color: ${makeColor("neutral-600")};
@@ -257,8 +257,8 @@ const ctaGroupStyles = css`
 const ctaBaseStyles = css`
   display: inline-flex;
   align-items: center;
-  font-family: ${makeFontFamily("source-sans-3")};
-  font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+  font-family: ${makeFontFamily("sans")};
+  font-weight: ${makeFontWeight("semi-bold")};
   font-size: ${makeRem(15)};
   padding: ${makeRem(10)} ${makeRem(20)};
   border-radius: 999px;
@@ -402,8 +402,8 @@ const cardStyles = css`
   }
 
   .title {
-    font-family: ${makeFontFamily("source-sans-3")};
-    font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
+    font-family: ${makeFontFamily("sans")};
+    font-weight: ${makeFontWeight("semi-bold")};
     font-size: ${makeRem(18)};
     margin-bottom: ${makeRem(4)};
   }

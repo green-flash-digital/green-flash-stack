@@ -106,14 +106,14 @@ const styles = css`
     &-normal {
       height: ${makeSpace(32)};
       font-size: ${makeSpace(12)};
-      font-weight: ${makeFontWeight("mulish-medium")};
+      font-weight: ${makeFontWeight("medium")};
       padding: 0 ${makeSpace(16)};
       gap: ${makeSpace(8)};
     }
     &-big {
       height: ${makeSpace(44)};
       font-size: ${makeRem(14)};
-      font-weight: ${makeFontWeight("mulish-medium")};
+      font-weight: ${makeFontWeight("medium")};
       padding: 0 ${makeSpace(20)};
       gap: ${makeRem(10)};
     }

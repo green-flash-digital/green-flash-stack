@@ -48,9 +48,9 @@ const styles = css`
 
   .row-name {
     padding-top: ${makeSpace(8)};
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     font-size: ${makeRem(13)};
-    font-weight: ${makeFontWeight("consolas-bold")};
+    font-weight: ${makeFontWeight("bold")};
     overflow-wrap: anywhere;
   }
 
@@ -79,8 +79,8 @@ const cellStyles = css`
   }
 
   .token {
-    font-family: ${makeFontFamily("consolas")};
-    font-weight: ${makeFontWeight("consolas-bold")};
+    font-family: ${makeFontFamily("mono")};
+    font-weight: ${makeFontWeight("bold")};
   }
 
   .on-chip {
@@ -100,8 +100,8 @@ const cellStyles = css`
   }
 
   .ratio {
-    font-family: ${makeFontFamily("consolas")};
-    font-weight: ${makeFontWeight("consolas-bold")};
+    font-family: ${makeFontFamily("mono")};
+    font-weight: ${makeFontWeight("bold")};
     font-size: ${makeRem(12)};
   }
 

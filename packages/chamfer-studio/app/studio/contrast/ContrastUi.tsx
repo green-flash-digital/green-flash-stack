@@ -123,7 +123,7 @@ const gradesStyles = css`
   span {
     padding: ${makeRem(1)} ${makeRem(5)};
     border-radius: ${makeRem(4)};
-    font-weight: ${makeFontWeight("mulish-bold")};
+    font-weight: ${makeFontWeight("bold")};
     font-size: ${makeRem(10)};
   }
 

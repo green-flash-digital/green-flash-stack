@@ -290,6 +290,21 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
        - Space as grid steps or exact values, with off-grid values flagged inline.
        - Size cards (name, px and rem, target and grid status). A rename carries through theme overrides.
      - Shell: while the draft has errors, the preview says it's showing the last version that built.
+   - **Font schema reworked, 2026-12-15 (user's decision, after an audit before Typography).**
+     - The audit found:
+       - Families were keyed by typeface (`source-sans-3`), so a theme that swapped the font left a misleading token, and every call site hard-coded the typeface.
+       - Weight tokens repeated the family (`source-sans-3-bold` was just 700).
+       - `font.variant` clashed with the CSS `font-variant` property, and had no callers.
+       - `letterSpacing` units were invisible.
+       - The fallback was always a sans stack, even for monospace fonts.
+     - Now:
+       - `font.<role>` (`sans`, `mono`, `display`: by job) with `{ name, fallback, weights }`. `fallback` is `sans-serif`, `serif`, `monospace` (each expands to a stack) or custom CSS.
+       - A top-level `text.<style>` `{ font, weight, size, lineHeight, letterSpacing }`, where letterSpacing is `"-0.02em"` or a number in em.
+       - Utils: `makeFontFamily("sans")`, `makeFontWeight("bold")` (any weight some font loads), `makeText("heading")`.
+     - Text styles are checked against fonts in two places:
+       - The build: the font must exist, and the weight must be loaded.
+       - The editor: the build writes a project-specific `_generated/tokens.schema.json` that lists your fonts and each font's weights.
+     - Migrated core's fixtures, chamfer-studio-tokens (Mulish → sans, Consolas → mono with regular/bold only, Poppins → brand, Geist → display; the unused Inter dropped) and documints-tokens (Source Sans 3 → sans), plus about 90 call sites.
 4. Theme editing.
 5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).
 

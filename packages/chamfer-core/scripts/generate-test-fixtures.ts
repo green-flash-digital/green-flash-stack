@@ -54,3 +54,48 @@ try {
 } finally {
   await rm(tmp, { recursive: true, force: true });
 }
+
+// Fonts and text styles: roles, plain weights, generic fallbacks, em spacing
+const generated = path.resolve(tests, "project/.chamfer/_generated");
+const rootCss = await readFile(path.resolve(generated, "root.css"), "utf8");
+for (const expected of [
+  '--documints-font-family-mono: "JetBrains Mono", ui-monospace',
+  "--documints-font-weight-bold: 700;",
+  "--documints-text-heading: var(--documints-font-weight-bold) 2rem/1.2 var(--documints-font-family-sans);",
+  "--documints-text-heading-letter-spacing: -0.02em;"
+]) {
+  if (!rootCss.replace(/\s+/g, " ").includes(expected)) fail(`root.css is missing ${expected}`);
+}
+if (rootCss.includes("font-weight-thin")) fail("root.css has a weight no font is loaded in");
+
+// The project's JSON Schema knows its fonts and each font's weights
+const projectSchema = JSON.parse(await readFile(path.resolve(generated, "tokens.schema.json"), "utf8"));
+const textSchema = projectSchema.properties.text.additionalProperties;
+if (JSON.stringify(textSchema.properties.font.enum) !== '["sans","mono"]')
+  fail("tokens.schema.json doesn't list the project's fonts for text.*.font");
+const monoWeights = textSchema.allOf.find(
+  (rule: { if: { properties: { font: { const: string } } } }) =>
+    rule.if.properties.font.const === "mono"
+)?.then.properties.weight.enum;
+if (JSON.stringify(monoWeights) !== '["regular","bold"]')
+  fail("tokens.schema.json doesn't limit mono's text styles to mono's weights");
+
+// Text styles are checked against fonts
+const fontsFile = {
+  prefix: "x",
+  font: { sans: { name: "Inter", weights: ["regular", "bold"] } },
+  text: {
+    body: { font: "sans", weight: "regular", size: 16, lineHeight: 1.5 },
+    code: { font: "mono", weight: "regular", size: 14, lineHeight: 1.5 },
+    hero: { font: "sans", weight: "black", size: 48, lineHeight: 1.1 }
+  }
+};
+const fontIssues = TokensFileSchema.safeParse(fontsFile).error?.issues.map(
+  (i) => `${i.path.join(".")}: ${i.message}`
+);
+for (const expected of [
+  'text.code.font: "mono" isn\'t a font (sans).',
+  'text.hero.weight: sans (Inter) isn\'t loaded in "black"; it has regular, bold.'
+]) {
+  if (!fontIssues?.includes(expected)) fail(`expected "${expected}", got ${JSON.stringify(fontIssues)}`);
+}

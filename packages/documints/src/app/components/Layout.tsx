@@ -7,7 +7,7 @@ import { css } from "@linaria/core";
 import { makeColor, makeFontFamily, makeLayout, makeRem } from "@documints/tokens";
 
 export const bodyStyles = css`
-  font-family: ${makeFontFamily("source-sans-3")};
+  font-family: ${makeFontFamily("sans")};
   margin: 0;
 
   display: grid;

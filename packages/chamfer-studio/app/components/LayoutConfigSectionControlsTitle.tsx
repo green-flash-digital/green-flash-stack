@@ -35,7 +35,7 @@ const styles = css`
   h3 {
     margin: 0;
     font-size: ${makeSpace(20)};
-    font-weight: ${makeFontWeight("mulish-bold")};
+    font-weight: ${makeFontWeight("bold")};
   }
 `;
 

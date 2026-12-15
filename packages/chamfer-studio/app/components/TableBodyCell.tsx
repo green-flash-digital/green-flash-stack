@@ -13,7 +13,7 @@ export type TableBodyCellProps = TableBodyCellPropsNative & TableBodyCellPropsCu
 
 const styles = css`
   font-size: ${makeSpace(16)};
-  font-weight: ${makeFontWeight("mulish-regular")};
+  font-weight: ${makeFontWeight("regular")};
   text-align: left;
 
   padding: ${makeSpace(16)};

@@ -48,7 +48,7 @@ const anchorOverlineCSS = css`
   &.active,
   &:hover {
     & > * {
-      font-weight: ${makeFontWeight("source-sans-3-bold")};
+      font-weight: ${makeFontWeight("bold")};
       color: ${makeColor("primary")};
     }
   }

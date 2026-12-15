@@ -19,7 +19,6 @@ export type {
   ColorArg,
   MakeColor,
   MakeFontFamily,
-  MakeFontVariant,
   MakeFontWeight,
   MakeLightDark,
   MakePx,
@@ -29,6 +28,7 @@ export type {
   MakeSemanticColor,
   MakeSize,
   MakeSpace,
+  MakeText,
   MakeVisuallyHidden,
   OpacityOptions,
   ResetElement

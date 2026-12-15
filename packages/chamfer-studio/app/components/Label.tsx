@@ -29,10 +29,10 @@ const styles = css`
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  font-family: ${makeFontFamily("mulish")};
+  font-family: ${makeFontFamily("sans")};
   background: var(--bg-color);
   line-height: 1;
-  font-weight: ${makeFontWeight("mulish-semi-bold")};
+  font-weight: ${makeFontWeight("semi-bold")};
   white-space: nowrap;
   border-radius: ${makeSpace(4)};
 

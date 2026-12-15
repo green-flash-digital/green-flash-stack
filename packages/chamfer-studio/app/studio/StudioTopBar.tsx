@@ -18,7 +18,7 @@ const styles = css`
   font-size: ${makeRem(13)};
 
   .file {
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     opacity: 0.7;
     margin-right: auto;
     min-width: 0;

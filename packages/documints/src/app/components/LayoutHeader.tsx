@@ -63,7 +63,7 @@ const divStyles = css`
   font-size: ${makeRem(16)};
   text-transform: uppercase;
   color: ${makeColor("neutral")};
-  font-weight: ${makeFontWeight("source-sans-3-bold")};
+  font-weight: ${makeFontWeight("bold")};
 `;
 
 export type LayoutHeaderProps = { header: DocumintResolvedHeader | undefined };

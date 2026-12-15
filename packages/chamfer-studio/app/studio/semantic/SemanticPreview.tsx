@@ -51,7 +51,7 @@ const styles = css`
   }
 
   code {
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     font-size: 0.95em;
   }
 
@@ -69,8 +69,8 @@ const styles = css`
 
   .pair-title {
     padding: ${makeSpace(8)} ${makeSpace(12)};
-    font-family: ${makeFontFamily("consolas")};
-    font-weight: ${makeFontWeight("consolas-bold")};
+    font-family: ${makeFontFamily("mono")};
+    font-weight: ${makeFontWeight("bold")};
     font-size: ${makeRem(13)};
   }
 
@@ -141,13 +141,13 @@ const styles = css`
   }
 
   .ratio {
-    font-family: ${makeFontFamily("consolas")};
-    font-weight: ${makeFontWeight("consolas-bold")};
+    font-family: ${makeFontFamily("mono")};
+    font-weight: ${makeFontWeight("bold")};
     font-size: ${makeRem(14)};
   }
 
   .tokens {
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     opacity: 0.7;
   }
 
@@ -161,8 +161,8 @@ const styles = css`
 
     th {
       padding: ${makeSpace(4)} ${makeSpace(8)};
-      font-family: ${makeFontFamily("consolas")};
-      font-weight: ${makeFontWeight("consolas-bold")};
+      font-family: ${makeFontFamily("mono")};
+      font-weight: ${makeFontWeight("bold")};
       text-align: left;
       white-space: nowrap;
     }
@@ -245,7 +245,7 @@ const styles = css`
     padding: ${makeSpace(4)} ${makeSpace(8)};
     border: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
     border-radius: ${makeRem(6)};
-    font-family: ${makeFontFamily("consolas")};
+    font-family: ${makeFontFamily("mono")};
     font-size: ${makeRem(13)};
   }
 

@@ -51,7 +51,7 @@ export const editorStyles = css`
   }
 
   .field-label {
-    font-weight: ${makeFontWeight("mulish-semi-bold")};
+    font-weight: ${makeFontWeight("semi-bold")};
     font-size: ${makeRem(13)};
   }
 

@@ -19,7 +19,7 @@ const styles = css`
     padding: ${makeSpace(8)} ${makeSpace(12)};
     border-radius: ${makeSpace(8)};
     font-size: ${makeRem(14)};
-    font-weight: ${makeFontWeight("mulish-medium")};
+    font-weight: ${makeFontWeight("medium")};
     color: ${makeColor("neutral-light", { opacity: 0.6 })};
     transition:
       background 0.15s ease-in-out,
