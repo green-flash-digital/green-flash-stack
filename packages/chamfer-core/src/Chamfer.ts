@@ -8,32 +8,31 @@ import { Isoscribe, printAsBullets } from "isoscribe";
 
 import { compileTokens } from "./build-legacy/compile.js";
 import { loadChamferDefinition } from "./build-legacy/load.js";
-import { findChamferDir, hasTheme, load } from "./build/build.1.load.js";
+import { findChamferDir, isLegacyProject, load } from "./build/build.1.load.js";
 import { compile } from "./build/build.2.compile.js";
 import { reportDiagnostics } from "./build/build.3.report.js";
 import { writeCompiledFiles } from "./build/build.4.write.js";
 import { defineTemplate } from "./built-ins/types.js";
 import type { ChamferDefinition } from "./defineTokens.js";
-import { writeThemeProject } from "./scaffold.js";
+import { writeProject } from "./scaffold.js";
 import { type ChamferConfig } from "./schemas/schema.js";
 
 export { defineTokens } from "./defineTokens.js";
 export type { ChamferConfigInput, ChamferDefinition } from "./defineTokens.js";
+export { TokensFileSchema } from "./schemas/schema.tokens-file.js";
+export type { ChamferTokensFile, ChamferTokensFileInput } from "./schemas/schema.tokens-file.js";
 // Scaffolding (chamfer init, chamfer add util)
 export {
-  addScaleUtil,
-  addUtilToThemeSource,
-  BUILT_IN_UTILS,
-  themeFileContents,
-  toNamespace,
+  addUtil,
   tokensFileContents,
-  toUtilName,
-  writeThemeProject
+  toUtilKey,
+  utilFileContents,
+  writeProject
 } from "./scaffold.js";
-// The theme build (projects with .chamfer/theme.ts)
-export { findChamferDir, hasTheme, load } from "./build/build.1.load.js";
-export type { EvaluateTheme, Loaded, ResolvedTokens } from "./build/build.1.load.js";
-export { checkBuiltIns, checkScales, compile, resolveTokens } from "./build/build.2.compile.js";
+// The build (tokens.json + .chamfer/utils/)
+export { findChamferDir, findUtilFiles, isLegacyProject, load } from "./build/build.1.load.js";
+export type { BuildGlobals, EvaluateUtils, Loaded, LoadedUtil } from "./build/build.1.load.js";
+export { compile, helpersFor, resolveBuiltInVars } from "./build/build.2.compile.js";
 export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
 // The legacy build (template API v1)
 export { loadChamferDefinition } from "./build-legacy/load.js";
@@ -87,7 +86,7 @@ export async function findChamferTokensFile(startDir: string): Promise<string | 
 /**
  * Scaffolds a new chamfer-css project in `cwd` (defaults to `process.cwd()`):
  *   .chamfer/tokens.json  — token values (Studio edits them), with `$schema` for editors
- *   .chamfer/theme.ts     — the utils, starting with every built-in
+ * The built-in utils need nothing else; add your own with `chamfer add util`.
  * Existing files are never overwritten.
  */
 export async function bootstrap(options?: { cwd?: string; prefix?: string }) {
@@ -99,7 +98,7 @@ export async function bootstrap(options?: { cwd?: string; prefix?: string }) {
         "What prefix would you like to use for your CSS tokens? (https://chamfer-css/concepts/token-prefixing)",
       default: path.basename(rootDir)
     }));
-  return writeThemeProject(rootDir, prefix);
+  return writeProject(rootDir, prefix);
 }
 
 export class Chamfer {
@@ -221,7 +220,7 @@ export class Chamfer {
         this._log.warn("Unable to locate a .chamfer/ directory — bootstrapping a new project");
         chamferDir = (await bootstrap()).chamferDir;
       }
-      if (chamferDir && hasTheme(chamferDir)) return this._buildTheme(chamferDir);
+      if (chamferDir && !isLegacyProject(chamferDir)) return this._buildProject(chamferDir);
     }
     try {
       // 1. Load
@@ -257,15 +256,15 @@ export class Chamfer {
   }
 
   /**
-   * The theme build, for projects with `.chamfer/theme.ts`:
-   *   1. load    — read tokens.json; bundle theme.ts once
-   *   2. compile — resolve tokens, run the theme against them in memory, emit files
+   * The build, for any `.chamfer/` without a legacy `config.ts`:
+   *   1. load    — read tokens.json; bundle `.chamfer/utils/*.ts` once
+   *   2. compile — run every util's toVars, check, emit `_generated/` (make*.ts, root.css, …)
    *   3. report  — log diagnostics; stop on any error
    *   4. write   — format, then replace `_generated/` in one go
    * Nothing is written unless every step succeeds.
    */
-  private async _buildTheme(chamferDir: string): Promise<boolean> {
-    this._log.info("Building chamfer-css theme");
+  private async _buildProject(chamferDir: string): Promise<boolean> {
+    this._log.info("Building chamfer-css tokens and utils");
     const loaded = await load(chamferDir);
     try {
       this._inputs = loaded.inputs;
@@ -284,9 +283,7 @@ export class Chamfer {
         clean: ["_generated"],
         onFormatError: (message) => this._log.warn(message)
       });
-      this._log.success(
-        `Built the theme in ${path.relative(process.cwd(), chamferDir) || ".chamfer"}`
-      );
+      this._log.success(`Built ${path.relative(process.cwd(), chamferDir) || ".chamfer"}`);
       return true;
     } catch (error) {
       this.printError(error);
@@ -297,9 +294,10 @@ export class Chamfer {
   }
 
   /**
-   * Builds, then rebuilds whenever an input changes: `tokens.json`, `theme.ts`
-   * and every local file it imports (or, for legacy projects, `config.ts` and
-   * the template files it imports). Rebuilds
+   * Builds, then rebuilds whenever an input changes: `tokens.json`, a file in
+   * `.chamfer/utils/` (added, changed or deleted) and every local file the
+   * utils import (or, for legacy projects, `config.ts` and the template files
+   * it imports). Rebuilds
    * never overlap: changes made during a build trigger one more build after it.
    */
   async dev() {
@@ -344,5 +342,8 @@ Watching for changes in the following files:${printAsBullets([...watched].map(re
     };
 
     watcher.on("change", rebuild);
+    // A new or deleted file in .chamfer/utils/ is a new or removed util.
+    watcher.on("add", rebuild);
+    watcher.on("unlink", rebuild);
   }
 }

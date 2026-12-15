@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
-import { TokensSchema } from "../src/schemas/index.js";
+import { TokensFileSchema } from "../src/schemas/schema.tokens-file.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outPath = path.resolve(__dirname, "../src/schemas/tokens.schema.json");
 
 // zod 4's own converter ("input": fields with defaults are optional in tokens.json)
-const { $schema: _ignored, ...zodSchema } = z.toJSONSchema(TokensSchema, {
+const { $schema: _ignored, ...zodSchema } = z.toJSONSchema(TokensFileSchema, {
   target: "draft-7",
   io: "input",
   unrepresentable: "any"
@@ -21,7 +21,7 @@ const schema = {
   $id: "https://schemas.greenflash.digital/chamfer-tokens.json",
   title: "ChamferTokens",
   description:
-    "Design token values for a chamfer-css design system (.chamfer/tokens.json). Studio edits this file; utils live in .chamfer/theme.ts.",
+    "Token values for a chamfer-css design system (.chamfer/tokens.json). Studio edits the built-in sections; custom.<name> holds the values of .chamfer/utils/<name>.ts.",
   ...zodSchema,
   properties: {
     $schema: { type: "string" },

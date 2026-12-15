@@ -1,32 +1,44 @@
 /**
  * Build step 1: load.
  *
- * All reading happens here: `tokens.json`, and the project's `theme.ts`,
- * bundled once into a temp module. Problems become diagnostics, not throws.
+ * All reading happens here: `tokens.json`, and the util files in
+ * `.chamfer/utils/`, bundled once into a temp module. Problems become
+ * diagnostics, not throws.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import esbuild, { type Plugin } from "esbuild";
 
-import { ConfigSchema, type ChamferConfig } from "../schemas/schema.js";
-import type { Theme, Tokens } from "../theme/theme.js";
+import { TokensFileSchema } from "../schemas/schema.tokens-file.js";
+import type { AnyUtilDefinition, Config, Util } from "../util/index.js";
+import { builtIns, utilNameOf } from "../util/index.js";
 import type { Diagnostic } from "./types.js";
 
-export type ResolvedTokens = { prefix: string; tokens: Tokens };
+/** What the bundled util files can reach while compile evaluates them. */
+export type BuildGlobals = {
+  config: Config;
+  /** The built-in utils, already made. */
+  utils: Readonly<Record<string, Util>>;
+  /** Makes a custom util from its definition (runs its toVars, then toUtil). */
+  make: (definition: AnyUtilDefinition) => Promise<Util>;
+};
 
-/** Runs `theme.ts` against the given tokens, in memory. */
-export type EvaluateTheme = (resolved: ResolvedTokens) => Promise<Theme<Tokens, unknown>>;
+/** A util file and what it default-exports. */
+export type LoadedUtil = { file: string; definition: unknown };
+
+/** Runs the util files, in memory, against the given globals. */
+export type EvaluateUtils = (globals: BuildGlobals) => Promise<LoadedUtil[]>;
 
 export type Loaded = {
-  config?: ChamferConfig;
+  config?: Config;
   /** The JSON Schema for tokens.json, from this package; written into _generated/ for editors. */
   jsonSchema?: string;
-  evaluateTheme?: EvaluateTheme;
+  evaluateUtils?: EvaluateUtils;
   diagnostics: Diagnostic[];
-  /** Absolute paths of every local file the build depends on; `dev` watches them. */
+  /** Absolute paths of every local file (and the utils/ folder) the build depends on; `dev` watches them. */
   inputs: string[];
   /** Removes the temp module. Always call it. */
   dispose(): Promise<void>;
@@ -52,12 +64,10 @@ export function findChamferDir(startDir: string): string | null {
   }
 }
 
-/** Projects with a `theme.ts` use this build; others use the legacy one. */
-export function hasTheme(chamferDir: string): boolean {
-  return existsSync(path.resolve(chamferDir, "theme.ts"));
+/** Projects with a `config.ts` (template API v1) still use the legacy build. */
+export function isLegacyProject(chamferDir: string): boolean {
+  return existsSync(path.resolve(chamferDir, "config.ts"));
 }
-
-const TOKENS_KEY = Symbol.for("chamfer.resolved-tokens");
 
 /**
  * Where tokens.json's `$schema` should point: the copy the build writes,
@@ -65,36 +75,84 @@ const TOKENS_KEY = Symbol.for("chamfer.resolved-tokens");
  */
 export const TOKENS_SCHEMA_REF = "./_generated/tokens.schema.json";
 
+const GLOBALS_KEY = Symbol.for("chamfer.build");
+const GLOBALS = `globalThis[Symbol.for("chamfer.build")]`;
+
+/** The util files: `.chamfer/utils/*.ts`, sorted. */
+export function findUtilFiles(chamferDir: string): string[] {
+  const dir = path.resolve(chamferDir, "utils");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts") && !f.includes(".test."))
+    .sort()
+    .map((f) => path.resolve(dir, f));
+}
+
 /**
- * `theme.ts` imports `./_generated/tokens.js`. Serve it from memory instead,
- * so compile can run the theme against tokens that aren't on disk yet and
- * nothing is written until every step succeeds. This also lets the very
- * first build work before `_generated/` exists.
+ * Util files import `../_generated/make*.js` (and `config.js`, `tokens.js`).
+ * Serve those from memory, so the utils can run before anything is written
+ * and the very first build works before `_generated/` exists.
  */
-const inMemoryTokens: Plugin = {
-  name: "chamfer-in-memory-tokens",
-  setup(build) {
-    build.onResolve({ filter: /_generated\/tokens(\.js|\.ts)?$/ }, () => ({
-      path: "resolved-tokens",
-      namespace: "chamfer"
-    }));
-    build.onLoad({ filter: /.*/, namespace: "chamfer" }, () => ({
-      contents: `export default globalThis[Symbol.for("chamfer.resolved-tokens")];`,
-      loader: "js"
-    }));
-  }
-};
+function inMemoryGenerated(utilFiles: string[]): Plugin {
+  const custom = new Map(
+    utilFiles.map((file) => [utilNameOf(path.basename(file, ".ts")), file] as const)
+  );
+  const builtIn = new Set(Object.keys(builtIns));
+  return {
+    name: "chamfer-in-memory-generated",
+    setup(build) {
+      build.onResolve({ filter: /_generated\/[\w-]+(\.js|\.ts)?$/ }, (args) => ({
+        path: path.basename(args.path).replace(/\.(js|ts)$/, ""),
+        namespace: "chamfer"
+      }));
+      build.onLoad({ filter: /.*/, namespace: "chamfer" }, ({ path: name }) => {
+        const resolveDir = path.dirname(utilFiles[0] ?? ".");
+        if (name === "config") {
+          return { contents: `export const config = ${GLOBALS}.config;`, loader: "js" };
+        }
+        if (name === "tokens") return { contents: "export {};", loader: "js" };
+        if (name === "index") {
+          const all = [...builtIn, ...custom.keys()];
+          return {
+            contents: all
+              .map((util) => `export { ${util} } from "./_generated/${util}.js";`)
+              .join("\n"),
+            loader: "js",
+            resolveDir
+          };
+        }
+        if (builtIn.has(name)) {
+          return { contents: `export const ${name} = ${GLOBALS}.utils.${name};`, loader: "js" };
+        }
+        const file = custom.get(name);
+        if (file) {
+          return {
+            contents: `import definition from ${JSON.stringify(file)};\nexport const ${name} = await ${GLOBALS}.make(definition);`,
+            loader: "js",
+            resolveDir
+          };
+        }
+        return {
+          errors: [
+            { text: `_generated/${name} doesn't exist: no built-in or utils/ file makes it.` }
+          ]
+        };
+      });
+    }
+  };
+}
 
 export async function load(chamferDir: string): Promise<Loaded> {
   const diagnostics: Diagnostic[] = [];
   const tokensFile = path.resolve(chamferDir, "tokens.json");
-  const themeFile = path.resolve(chamferDir, "theme.ts");
-  // Inside .chamfer/ so the bundle's bare imports (@chamfer-css/core/theme)
+  const utilsDir = path.resolve(chamferDir, "utils");
+  const utilFiles = findUtilFiles(chamferDir);
+  // Inside .chamfer/ so the bundle's bare imports (@chamfer-css/core/util)
   // resolve from the project's own node_modules.
-  const outfile = path.resolve(chamferDir, `.theme-${process.pid}-${Date.now()}.mjs`);
+  const outfile = path.resolve(chamferDir, `.utils-${process.pid}-${Date.now()}.mjs`);
   const loaded: Loaded = {
     diagnostics,
-    inputs: [tokensFile],
+    inputs: [tokensFile, utilsDir],
     dispose: () => rm(outfile, { force: true })
   };
 
@@ -119,8 +177,11 @@ export async function load(chamferDir: string): Promise<Loaded> {
         path: "$schema"
       });
     }
-    const parsed = ConfigSchema.safeParse(raw);
-    if (parsed.success) loaded.config = parsed.data;
+    const parsed = TokensFileSchema.safeParse(raw);
+    if (parsed.success) {
+      const { $schema: _schema, ...config } = parsed.data;
+      loaded.config = config;
+    }
     for (const issue of parsed.error?.issues ?? []) {
       diagnostics.push({
         level: "error",
@@ -146,10 +207,24 @@ export async function load(chamferDir: string): Promise<Loaded> {
     });
   }
 
-  // theme.ts, bundled once
+  // utils/*.ts, bundled once
+  if (utilFiles.length === 0) {
+    loaded.evaluateUtils = async () => [];
+    return loaded;
+  }
+  const entry = [
+    // `* as`: a file without a default export reaches compile, which says what's wrong.
+    ...utilFiles.map((file, i) => `import * as u${i} from ${JSON.stringify(file)};`),
+    `export default [${utilFiles.map((file, i) => `[${JSON.stringify(file)}, u${i}.default]`).join(", ")}];`
+  ].join("\n");
   try {
     const result = await esbuild.build({
-      entryPoints: [themeFile],
+      stdin: {
+        contents: entry,
+        resolveDir: utilsDir,
+        sourcefile: "chamfer-utils.js",
+        loader: "js"
+      },
       outfile,
       bundle: true,
       format: "esm",
@@ -157,24 +232,21 @@ export async function load(chamferDir: string): Promise<Loaded> {
       packages: "external",
       metafile: true,
       logLevel: "silent",
-      plugins: [inMemoryTokens]
+      plugins: [inMemoryGenerated(utilFiles)]
     });
     loaded.inputs.push(
       ...Object.keys(result.metafile.inputs)
-        .filter((input) => !input.startsWith("chamfer:"))
+        .filter((input) => !input.startsWith("chamfer:") && !input.includes("chamfer-utils.js"))
         .map((input) => path.resolve(input))
     );
     let run = 0;
-    loaded.evaluateTheme = async (resolved) => {
-      (globalThis as Record<symbol, unknown>)[TOKENS_KEY] = resolved;
-      // A fresh module instance per evaluation, so `dev` rebuilds see new tokens.
+    loaded.evaluateUtils = async (globals) => {
+      (globalThis as Record<symbol, unknown>)[GLOBALS_KEY] = globals;
+      // A fresh module instance per evaluation, so `dev` rebuilds see new values.
       const mod = (await import(`${pathToFileURL(outfile).href}?run=${run++}`)) as {
-        theme?: Theme<Tokens, unknown>;
+        default: [string, unknown][];
       };
-      if (!mod.theme?.tokens) {
-        throw new Error("theme.ts must `export const theme = createTheme(tokens)…`");
-      }
-      return mod.theme;
+      return mod.default.map(([file, definition]) => ({ file, definition }));
     };
   } catch (error) {
     const errors = (
@@ -184,8 +256,8 @@ export async function load(chamferDir: string): Promise<Loaded> {
       const where = e.location ? ` (${e.location.file}:${e.location.line})` : "";
       diagnostics.push({
         level: "error",
-        code: "theme-unbuildable",
-        message: `theme.ts: ${e.text}${where}`
+        code: "utils-unbuildable",
+        message: `utils/: ${e.text}${where}`
       });
     }
   }

@@ -12,7 +12,7 @@ export { compileTokens } from "./build-legacy/compile.js";
 export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
 export { formatDiagnostic } from "./build/build.3.report.js";
 
-// The theme build's pure parts (Studio previews). The theme API itself is
-// `@chamfer-css/core/theme`.
-export { checkBuiltIns, checkScales, compile, resolveTokens } from "./build/build.2.compile.js";
-export type { EvaluateTheme, ResolvedTokens } from "./build/build.1.load.js";
+// The build's pure parts (Studio previews). Utils themselves are
+// `@chamfer-css/core/util`.
+export { compile, helpersFor, resolveBuiltInVars } from "./build/build.2.compile.js";
+export type { BuildGlobals, EvaluateUtils, LoadedUtil } from "./build/build.1.load.js";

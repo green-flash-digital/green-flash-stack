@@ -40,8 +40,14 @@ export function createVariantsFromBaseHex(
   }
 
   if (Array.isArray(variantDef)) {
+    // Named variants, light to dark: ["light", "dark"] → { light, dark }
     const oklchColors = scale.colors(variantDef.length).map((h) => toOklchString(chroma(h)));
-    return { base: baseOklch, ...autoCreateVariantMap(oklchColors) };
+    const result: VariantMap = { base: baseOklch };
+    // "base" is the color itself (`tertiary`), so a step named "base" doesn't replace it.
+    variantDef.forEach((name, i) => {
+      if (name !== "base") result[name] = oklchColors[i];
+    });
+    return result;
   }
 
   // key-value: explicit hex values per step

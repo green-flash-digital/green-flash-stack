@@ -16,57 +16,117 @@ Chamfer formalizes a typed-utility pattern that has been used in production prod
 2. **Two tiers of utils.**
    - **Atomic** utils return a CSS custom property: `makeColor("primary-100")` returns `var(--p-color-primary-100)`. Examples: `makeColor`, `makeSpace`, `makeRadius`.
    - **Composed** utils hide the parts of CSS that are tedious to write but well understood: media and container queries, shadows, bevels, focus rings. They're built from token values and atomic utils. Examples: `makeResponsive`, `makeFocusRing`, `makeShadow`, `makeBevel`.
-3. **Simple and light.** One concept to learn (`createTheme(tokens).use(…)`), utils are pure functions, and the library stays small. Simplicity wins over bundle-size tricks: tree-shaking isn't a goal, because the library is tiny.
-4. **Values are data; utils are code.** Token values live in `tokens.json`, which Studio edits. Utils live in the project's `theme.ts`. Neither crosses into the other: Studio never writes TypeScript, and code never hard-codes values that a designer should own.
-5. **Generated output is transparent and local.** It lives in the project's own `.chamfer/_generated/`, is readable, and is git-ignored. It's data only: the resolved token values and `root.css`. No generated types or functions.
+3. **Simple and light.** One concept to learn (`defineUtil`). A util is a plain function that **always returns a string**; there's no theme object, chaining or runtime setup. Simplicity wins over bundle-size tricks: tree-shaking isn't a goal, because the library is tiny.
+4. **Values are data; utils are code.** Every token value lives in `tokens.json`: built-in sections, which Studio edits, and `custom`, which Studio ignores. Each util is defined once, in one file, that says how its values become CSS variables and what the util is. Studio never writes TypeScript.
+5. **Generated output is transparent and local.** It lives in the project's own `.chamfer/_generated/`, is readable, and is git-ignored: `root.css`, `config.ts` (tokens.json), `tokens.ts` (each util's token names written out as literal unions), one `make<Name>.ts` per util, and an `index.ts` that re-exports them. Apps import utils from `_generated/`.
 6. **The tokens package is the unit you share.** A project's utils, CSS variables and shareable utils reach other apps by publishing a tokens package, as `@documints/tokens` does.
 7. **The config defines the tokens; themes only supply values.**
    - Every theme must give a value to every token, so a util call that type-checks is valid under every theme.
    - A new token, such as `bright-green`, is added to the config, and then every theme has to define it.
-8. **One design system per theme object.** Each `createTheme` is typed by its own tokens only. Two design systems can coexist in one app (for example documints chrome around a project's previews) without their token names colliding. There's no global registry.
+8. **One design system per `.chamfer/`.** Each project's utils are typed by its own tokens only. Two design systems can coexist in one app (for example documints chrome around a project's previews) without their token names colliding. There's no global registry.
 
-## The theme API
+## The util API
 
-Everything a project writes is in `.chamfer/theme.ts`:
+_Replaces `createTheme(tokens).use(…)` (Phase 2), decided 2026-12-15: inference across chained `.use` calls, with tokens from both JSON and code, was the source of most of the type complexity._
 
-```ts
-import { createTheme } from "@chamfer-css/core/theme"; // no Node deps: safe in apps, workers, SSR
-import tokens from "./_generated/tokens.js"; // tokens.json, resolved by the build
-import { focusRing } from "@documints/tokens/utils";
+A util is one file with one `defineUtil` call. Built-ins (`makeColor`, `makeSpace`, …) are `defineUtil` too, with no extra API: each reads its own section of `tokens.json` and exports a type generic over the project's token names (`MakeColor<Tokens>`), which the generated file uses because the library can't import a project's `_generated/tokens.ts`.
 
-export const theme = createTheme(tokens) // built-ins: makeColor, makeSpace, makeResponsive, makeCustom
-  // a util for a scale whose values live in tokens.json `scales`
-  .use({ utils: ({ vars }) => ({ makeRadius: vars.radius }) })
-  // a util that adds tokens of its own
-  .use({
-    tokens: { elevation: { low: "0 1px 2px …", high: "0 8px 24px …" } },
-    utils: ({ vars }) => ({ makeElevation: vars.elevation })
-  })
-  // a shareable util, typed by this theme's tokens
-  .use(focusRing());
-
-export const { makeColor, makeSpace, makeRadius, makeElevation, makeFocusRing } = theme.utils;
+```jsonc
+// .chamfer/tokens.json
+{
+  "prefix": "acme",
+  "base": { "fontSize": 16, … },
+  "color": { … },                       // built-in sections: Studio edits these
+  "custom": {                           // your utils' values: Studio ignores these
+    "radius": { "sm": 4, "md": 8, "full": 9999 },
+    "focusRing": { "thin": 2, "thick": 4 }
+  }
+}
 ```
 
-- **One concept: `.use({ tokens?, utils? })`.** `tokens` adds namespaces; `utils` is a pure function of `{ tokens, vars }` that returns utils. Each `.use` sees every token added before it, plus its own. `vars.radius("sm")` returns `var(--p-radius-sm)`.
-- **Values Studio can edit (`scales`).** Named scales in `tokens.json` (`"scales": { "radius": { "sm": "4px" } }`) become namespaces like any other. The util that uses them lives in `theme.ts`.
-- **Tokens added in code are defaults.** If `tokens.json` defines the same namespace, the `tokens.json` values win. A shareable util can ship sensible defaults that a project overrides in Studio.
-- **Shareable utils** are generic functions that state which namespaces they need (`focusRing<T extends { color; radius }>()`). The using theme's token names flow into them, so they're fully typed without any registry.
-- **Built-ins are written exactly like shareable utils** and applied by `createTheme`. There's one mechanism, not a built-in path alongside a custom one.
-- **Explicit by construction.** A util exists because `theme.ts` calls `.use` with it; there's no folder auto-discovery.
-- **Errors:** two utils with the same name is an error.
-- **Composed utils return CSS strings** for use in Linaria templates. _Open question: do we also need style objects?_
+```ts
+// .chamfer/utils/radius.ts
+import { defineUtil } from "@chamfer-css/core";
+import type { Token } from "../_generated/tokens.js";
 
-**Why the build resolves tokens.json into `tokens.ts`:** a JSON import keeps key names but widens values (`space.variants: 10` becomes `number`). Derived names, such as `makeSpace(4 | 8 | … | 40)` and `primary-50 … primary-900`, can't be typed from JSON directly. The build writes every final value into `_generated/tokens.ts` as `as const`. That gives exact types, down to values (`theme.tokens.radius.sm` is `"4px"`), and color generation (chroma) never runs in an app.
+export default defineUtil({
+  name: "radius", // the CSS name (--acme-radius-*) and the key under tokens.json `custom`
+  // build time: the whole tokens.json → this util's CSS variables
+  toVars: (config) =>
+    Object.fromEntries(Object.entries(config.custom.radius).map(([name, px]) => [name, `${px}px`])),
+  // what toVars returned, then helpers ({ config, cssVar, prefix }) → the util; it must return a string
+  toUtil:
+    (vars, { cssVar }) =>
+    (size: Token<"radius">) =>
+      cssVar(size)
+});
+```
 
-The API lives in `chamfer-core/src/theme/` (built-ins in `src/theme/built-ins/`); the build in `src/build/`. The test project `src/__tests__/theme/` exercises all of it.
+```ts
+// .chamfer/utils/focusRing.ts: a composed util, using another util
+import { makeColor } from "../_generated/makeColor.js";
+
+export default defineUtil({
+  name: "focusRing",
+  toVars: (config) => …,
+  toUtil: (vars, { cssVar }) => (width: Token<"focusRing">, options?: { color?: Token<"color"> }) =>
+    `outline: ${cssVar(width)} solid ${makeColor(options?.color ?? "primary")}`
+});
+```
+
+```ts
+// a built-in that reads tokens.json at runtime
+export default defineUtil({
+  name: "base",
+  toVars: (config) => ({ "font-size": `${config.base.fontSize}px` }),
+  toUtil:
+    (vars, { config }) =>
+    (px: number) =>
+      `${px / config.base.fontSize}rem`
+});
+```
+
+The build writes, into `_generated/`:
+
+```ts
+// config.ts: tokens.json, once
+export const config = { prefix: "acme", base: { fontSize: 16 }, … };
+
+// tokens.ts: every util's token names, written out
+export type Tokens = { color: "primary" | "neutral-900"; focusRing: "thin" | "thick"; radius: "sm" | "md" | "full" };
+export type Token<N extends keyof Tokens> = Tokens[N];
+
+// makeRadius.ts: the util, with its vars written in
+import definition from "../utils/radius.js";
+import { config } from "./config.js";
+export const makeRadius = definition.toUtil({ sm: "4px", md: "8px", full: "9999px" }, {
+  config,
+  prefix: config.prefix,
+  cssVar: (token) => `var(--acme-radius-${token})`
+});
+```
+
+Plus `index.ts`, which re-exports every `make<Name>`, and `root.css`.
+
+- **`toUtil` returns the util.** `makeRadius` is exactly the function `toUtil` returns, so its type is exactly the signature you wrote.
+- **`toUtil`'s arguments:** first `vars`, typed as whatever `toVars` returned; then the helpers `{ config, cssVar, prefix }`. When `toVars` writes its names out, `cssVar` only accepts those names. `config` is typed by the `tokens.json` schema, with no annotation.
+- **Token names come from the real data.** The build runs `toVars` on `tokens.json` and writes the resulting names out as a union (`Token<"radius">`). Renaming a token in `tokens.json` causes a type error at every call site after the next build.
+- **Always a string.** The util must return a string, or `defineUtil` is a type error.
+- **Light at runtime.** Nothing is computed when the app loads: `vars` are written into each generated file, and `tokens.json` is in `config.ts` once. Heavy build-time code (chroma, for color variants) stays behind a lazy import in `toVars`.
+- **Explicit:** `chamfer add util radius` creates `utils/radius.ts` and an empty `custom.radius`. The build reads every file in `.chamfer/utils/`.
+- **`check`** (optional, any util): build-time problems with the values, `({ config, vars, all }) => [{ level, message, path }]`. The built-ins use it for the grid and contrast.
+- **Errors:** a util whose `name` doesn't match its file, a name that isn't camelCase or collides with a built-in, a `toVars` or `check` that throws, a token name that isn't kebab-case, or a file without `export default defineUtil(…)`. A `custom` key with no util file is a warning. A util needs no `custom` entry at all if it has no values.
+- **Shareable utils** ship as definition files in a tokens package; the consuming project re-exports them from its `utils/` and provides their values under `custom`. _(To prove in the rework.)_
+- **Composed utils return CSS strings** for use in Linaria templates.
+
+**Why the build writes token names out:** a JSON import keeps key names but widens values, and derived names (`primary-50 … primary-900`, space steps) can't be typed from JSON at all. Writing the final names as literal unions means the types are plain data, with no inference to get wrong. A prototype (`makeRem`, `makeColor`, `makeRadius`, a composed `makeFocusRing` with options) type-checks, and each expected error fires: an unknown token, an unknown option value, an unknown option, a util that returns a number, a `tokens.json` value that doesn't exist, and `cssVar` with a name `toVars` didn't return.
 
 ## Theming
 
 **One config, many themes.** A config defines the complete set of tokens, for example a color palette that includes `bright-green` and `super-warning`. Any number of named themes are built from that exact config, for example `acme-bright` and `acme-glass`.
 
 - **Themes must be complete.** Each theme supplies a value for **every** token in the config. A theme can't add tokens, can't remove tokens, and can't leave a value out. A missing value is a build error (and, where possible, a type error).
-- **Themes are value sets in `tokens.json`,** so Studio edits them and they fit the theme API unchanged: utils return `var()` references, and only the values behind them change.
+- **Themes are value sets in `tokens.json`,** so Studio edits them and utils don't change: they return `var()` references, and only the values behind them change. Because `custom` values are in `tokens.json` too, a theme can override them as well.
 - **Switching happens at runtime,** between the themes of one config, using scoped CSS: `[data-theme="acme-glass"] { … }` in one stylesheet.
 - **Single-theme output:** a build can also emit just one theme's CSS, for a single-client deployment.
 - **A different set of tokens means a different config,** and that's a different tokens package. Two packages coexist through principle 8.
@@ -81,14 +141,13 @@ The API lives in `chamfer-core/src/theme/` (built-ins in `src/theme/built-ins/`)
 
 - Are the config's own values the default theme, or is every theme declared separately?
 - How dark overrides are emitted: per-theme `light-dark()` values, or a scoped `[data-mode="dark"]` block.
-- How code-added tokens (`.use({ tokens })`) take part in themes. One answer: they're defaults, and any theme that needs different values sets them in `tokens.json` `scales`.
 
 ## Studio
 
-- Studio is a **local editor** for the token data (`tokens.json`: built-in sections, `scales`, and each theme's values), launched with `chamfer studio`.
+- Studio is a **local editor** for the built-in sections of `tokens.json` and each theme's values, launched with `chamfer studio`. It ignores `custom` and any key it doesn't know.
 - Studio never writes TypeScript. The old `wrapConfig` / `defineTokensConfig` output goes away.
 - After saving, Studio runs the build (or `chamfer dev` does), so the app's types update.
-- **Live previews without the CLI:** `resolveTokens` → `createTheme` → `toCss` are pure, so Studio can run them in the browser.
+- **Live previews without the CLI:** the built-ins' `toVars` are pure, so Studio can run them in the browser.
 - Hosted SaaS stays an open option but isn't being built.
   - The idea of one SQLite schema used locally and on Cloudflare D1 is noted, not planned.
   - The existing hosted code is frozen as it is.
@@ -102,7 +161,7 @@ Don't build toward SaaS now; keep the door open with choices that cost almost no
 - **The one idea that fits:** a hosted editor where a client adjusts _their own_ theme's values, with a live preview and your approval, then publishes. Value-only, always-complete themes make this safe to hand to a non-developer.
 - **Cheap choices that keep the door open:**
   1. **A pure build core:** compile returns files and diagnostics, with no disk access. The CLI, tests and Studio all use it.
-  2. **Values stay as data** (`tokens.json`), separate from util code (`theme.ts`). Anything hosted would edit values only; code stays in git and never runs on a server.
+  2. **Values stay as data** (`tokens.json`), separate from util code (`utils/`). Anything hosted would edit values only; code stays in git and never runs on a server.
   3. **Studio storage goes through a small interface,** with only the local-file version implemented.
 - **When to revisit:** chamfer is in three or more real projects, _and_ non-developers (clients, designers) keep needing to change theme values without going through you.
 
@@ -110,14 +169,14 @@ Don't build toward SaaS now; keep the door open with choices that cost almost no
 
 Four steps. **Nothing is written unless every step succeeds.**
 
-1. **Load.** Read and validate `tokens.json` (schema errors become diagnostics). Bundle `theme.ts` once, serving its `_generated/tokens.js` import **from memory** so the theme can run against tokens that aren't on disk yet.
-2. **Compile** (pure, except running the theme). Check `scales`; resolve `tokens.json` into final values (color variants, space steps, breakpoints, custom, scales); run the theme against them; produce `_generated/tokens.ts`, `_generated/root.css` and `.gitignore`. Returns `{ files, diagnostics, ok }`.
+1. **Load.** Read and validate `tokens.json` (schema errors become diagnostics). Bundle the util files in `.chamfer/utils/`, serving their `_generated/` imports **from memory** so they load before anything is on disk.
+2. **Compile** (pure, except running `toVars`). Run every built-in's and util's `toVars` on `tokens.json`; check the results (grid, contrast, names); produce `root.css`, `config.ts`, `tokens.ts`, one `make<Name>.ts` per util, `index.ts`, `tokens.schema.json` and `.gitignore`. Returns `{ files, diagnostics, ok }`.
 3. **Report.** Print diagnostics; stop on errors.
 4. **Write.** Format, then write every file together. Exit non-zero on failure.
 
-**Dev:** rebuild when `tokens.json`, `theme.ts`, or any file `theme.ts` imports changes (load returns the input list).
+**Dev:** rebuild when `tokens.json`, a util file, or anything a util file imports changes (load returns the input list).
 
-**Diagnostics today:** unreadable or invalid `tokens.json`, invalid or reserved `scales`, a `theme.ts` that doesn't build, a util that throws, and duplicate util names.
+**Diagnostics:** unreadable or invalid `tokens.json`, a util file that doesn't build or whose `toVars` throws, `custom` keys and util files that don't match, duplicate or reserved names, off-grid values (`base.gridCheck`), and semantic contrast.
 
 ## Phases
 
@@ -131,7 +190,7 @@ Each phase ends with a check-in.
 - Fixed `@chamfer-css/core` package metadata (browser entry, `sideEffects`).
 - Prettier replaced by the oxfmt API.
 
-### Phase 2: the theme API (done)
+### Phase 2: the theme API (done, superseded by 2b)
 
 - `createTheme(tokens).use(…)` in `src/theme/`, exported as `@chamfer-css/core/theme` (no Node dependencies).
 - The four-step build in `src/build/`; `chamfer build` and `chamfer dev` use it for any `.chamfer/` with a `theme.ts`. Projects without one still use the legacy build (`src/build-legacy/`) until they migrate.
@@ -143,6 +202,18 @@ Each phase ends with a check-in.
 - The core and CLI READMEs describe the theme API.
 - `chamfer init` creates `tokens.json` + `theme.ts` and builds; `chamfer add util <name>` adds an empty `scales.<name>` and `make<Name>` to `theme.ts`. `chamfer add template` is gone.
 
+### Phase 2b: `defineUtil` and the tokens.json reshape (done)
+
+- Replace `createTheme`/`.use`/`theme.ts` with `defineUtil` and generated `make<Name>.ts` files; port the 14 built-ins to the same shape (`makeCustom` goes away: `custom` is now where your own utils' values live).
+- Reshape `tokens.json` to one section per namespace: `prefix`, `base { fontSize, grid, gridCheck }`, `color { vibe, palette }`, `semantic`, `space { steps } | { values }`, `size`, `breakpoint`, `font { family, variant }`, `custom`.
+- `runtime.strict` / `suppressStrictWarnings` become `base.gridCheck: "error" | "warn" | "off"` (default `"error"`), actually checked: size values, manual space values and px values must be divisible by the grid.
+- Enforce kebab-case token names; remove unused settings (`font.source`, old variant schemas).
+- Fix: named color variants use their names; a hue color without a `vibe` is an error; one space default (10).
+- The old schema stays for the legacy build and Studio until Phases 4 and 5.
+- **Done 2026-12-15:** `src/util/` (`defineUtil`; 13 built-ins, each a plain `defineUtil` with a `Make<Name><Tokens>` type) exported as `@chamfer-css/core/util`; `src/schemas/schema.tokens-file.ts`; the build bundles `.chamfer/utils/*.ts`, serving `_generated/*` from memory, and writes `config.ts`, `tokens.ts`, `make<Name>.ts`, `index.ts`, `root.css`. `chamfer init` writes `tokens.json` only; `chamfer add util` writes `utils/<name>.ts` + `custom.<name>` and builds. `chamfer dev` also rebuilds when a util file is added or deleted.
+- Font weights are named by weight (`regular`, `semi-bold`); italic styles are gone, since they never made a token. Variant names in a list can't be `base`. Breakpoint `ultraWide` is `ultra-wide`; `base-baseline-grid` is `base-grid`.
+- Verified: documints' 89 legacy CSS variables match exactly (after the renames above); the test project's 27 expected type errors; 17 failure cases through the CLI (exit 1, nothing written, no temp files); `chamfer init` → `add util` → build → app typecheck end to end; `dev` picks up new and deleted util files; the JSON schema validates in editors; the legacy build's output for documints-tokens and chamfer-studio-tokens is unchanged.
+
 ### Phase 3: theming
 
 - Named themes from one config, each required to define every token.
@@ -151,12 +222,12 @@ Each phase ends with a check-in.
 
 ### Phase 4: adopt in documints-tokens
 
-- Migrate it with no workarounds; its custom templates become utils in `theme.ts` (or shareable utils it exports).
+- Migrate it with no workarounds; its custom templates become util files in `.chamfer/utils/` (or shareable utils it exports).
 - Then migrate `chamfer-studio-tokens` and delete its custom build script.
 
 ### Phase 5: Studio alignment
 
-- Studio edits the token data, `scales` and theme values in the new layout, runs the build on save, and previews with the pure core.
+- Studio edits the built-in sections and theme values in the new layout, runs the build on save, and previews with the pure core.
 
 ### Cleanup along the way
 
@@ -165,7 +236,7 @@ Each phase ends with a check-in.
 
 ## Definition of done (v1)
 
-`@documints/tokens` builds with the plain `chamfer build`. It has no custom scripts, `tsc`/`cp` workarounds or restated generics, and its utils are written with the theme API.
+`@documints/tokens` builds with the plain `chamfer build`. It has no custom scripts, `tsc`/`cp` workarounds or restated generics, and its utils are written with `defineUtil`.
 
 ## Out of scope for now
 

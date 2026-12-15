@@ -2,267 +2,53 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.greenflash.digital/chamfer-tokens.json",
   "title": "ChamferTokens",
-  "description": "Design token values for a chamfer-css design system (.chamfer/tokens.json). Studio edits this file; utils live in .chamfer/theme.ts.",
+  "description": "Token values for a chamfer-css design system (.chamfer/tokens.json). Studio edits the built-in sections; custom.<name> holds the values of .chamfer/utils/<name>.ts.",
   "type": "object",
   "properties": {
     "$schema": {
       "type": "string"
     },
-    "runtime": {
-      "type": "object",
-      "properties": {
-        "description": {
-          "description": "A short description explaining rationale for the choices or how they should be used",
-          "type": "string"
-        },
-        "prefix": {
-          "type": "string"
-        },
-        "strict": {
-          "type": "boolean"
-        },
-        "suppressStrictWarnings": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "prefix"
-      ]
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Prefixes every CSS variable (--<prefix>-color-primary), so they can't clash with anyone else's."
     },
-    "sizeAndSpace": {
-      "default": {
-        "baseFontSize": 16,
-        "baselineGrid": 4,
-        "size": {
-          "variants": {}
-        },
-        "space": {
-          "mode": "auto",
-          "variants": 10
-        }
-      },
+    "base": {
+      "default": {},
       "type": "object",
       "properties": {
-        "description": {
-          "description": "A short description explaining rationale for the choices or how they should be used",
-          "type": "string"
-        },
-        "baseFontSize": {
+        "fontSize": {
           "default": 16,
-          "type": "number"
+          "description": "The root font size in px; rem values are px / fontSize.",
+          "type": "number",
+          "exclusiveMinimum": 0
         },
-        "baselineGrid": {
+        "grid": {
           "default": 4,
-          "type": "number"
+          "description": "The baseline grid in px. Space steps are multiples of it, and sizes and space values are checked against it (see gridCheck). 4 suits dense tools; 8 suits roomier sites.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
         },
-        "size": {
-          "type": "object",
-          "properties": {
-            "variants": {
-              "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
-              "additionalProperties": {
-                "type": "number"
-              },
-              "description": "Semantically named variants that describe the height of elements that can be placed inline with each other. By default, the values of the key value pairs should be divisible by the baselineGrid factor. This ensures that all mechanisms that use this are the same height so vertical rhythm is preserved using any inline element. Sizes often follow modular scaling systems (e.g., Major Third Scale, where each step is 1.25x the previous size) or the Golden Ratio (1.618x) for harmonious proportions."
-            }
-          },
-          "required": [
-            "variants"
-          ],
-          "description": "A key in which to describe the sizing constraints of the chamfer-css utility system"
-        },
-        "space": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "mode": {
-                  "type": "string",
-                  "const": "manual"
-                },
-                "variants": {
-                  "type": "array",
-                  "items": {
-                    "type": "number"
-                  }
-                }
-              },
-              "required": [
-                "mode",
-                "variants"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "mode": {
-                  "type": "string",
-                  "const": "auto"
-                },
-                "variants": {
-                  "default": 11,
-                  "type": "number"
-                }
-              },
-              "required": [
-                "mode"
-              ]
-            }
-          ]
-        }
-      },
-      "required": [
-        "size",
-        "space"
-      ]
-    },
-    "font": {
-      "type": "object",
-      "properties": {
-        "description": {
-          "description": "A short description explaining rationale for the choices or how they should be used",
-          "type": "string"
-        },
-        "source": {
+        "gridCheck": {
+          "default": "error",
           "type": "string",
-          "const": "manual"
-        },
-        "families": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "family": {
-                "type": "string"
-              },
-              "fallback": {
-                "default": "system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"",
-                "type": "string"
-              },
-              "styles": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "thin-100",
-                    "thin-100-italic",
-                    "extraLight-200",
-                    "extraLight-200-italic",
-                    "light-300",
-                    "light-300-italic",
-                    "regular-400",
-                    "regular-400-italic",
-                    "medium-500",
-                    "medium-500-italic",
-                    "semiBold-600",
-                    "semiBold-600-italic",
-                    "bold-700",
-                    "bold-700-italic",
-                    "extraBold-800",
-                    "extraBold-800-italic",
-                    "black-900",
-                    "black-900-italic"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "family",
-              "styles"
-            ]
-          }
-        },
-        "variants": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "familyToken": {
-                "type": "string"
-              },
-              "weight": {
-                "type": "string"
-              },
-              "size": {
-                "type": "number"
-              },
-              "lineHeight": {
-                "type": "number"
-              },
-              "letterSpacing": {
-                "default": 0,
-                "type": "number"
-              }
-            },
-            "required": [
-              "familyToken",
-              "weight",
-              "size",
-              "lineHeight"
-            ]
-          }
+          "enum": [
+            "error",
+            "warn",
+            "off"
+          ],
+          "description": "What happens when a size or space value isn't a multiple of `grid`: fail the build, warn, or nothing."
         }
       },
-      "required": [
-        "source",
-        "families",
-        "variants"
-      ]
-    },
-    "response": {
-      "default": {
-        "breakpoints": {
-          "mobile": 480,
-          "tablet": 768,
-          "laptop": 1024,
-          "desktop": 1280,
-          "ultraWide": 1536
-        }
-      },
-      "type": "object",
-      "properties": {
-        "description": {
-          "description": "A short description explaining rationale for the choices or how they should be used",
-          "type": "string"
-        },
-        "breakpoints": {
-          "default": {
-            "mobile": 480,
-            "tablet": 768,
-            "laptop": 1024,
-            "desktop": 1280,
-            "ultraWide": 1536
-          },
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "number"
-          }
-        }
-      }
+      "additionalProperties": false
     },
     "color": {
-      "default": {
-        "colors": {}
-      },
+      "default": {},
       "type": "object",
       "properties": {
-        "description": {
-          "description": "A short description explaining rationale for the choices or how they should be used",
-          "type": "string"
-        },
         "vibe": {
+          "description": "The lightness and chroma every `hue` color shares. Required if any color uses `hue`.",
           "oneOf": [
             {
               "type": "object",
@@ -386,11 +172,12 @@
             }
           ]
         },
-        "colors": {
+        "palette": {
           "default": {},
           "type": "object",
           "propertyNames": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           },
           "additionalProperties": {
             "anyOf": [
@@ -400,175 +187,302 @@
                   "hue": {
                     "type": "number",
                     "minimum": 0,
-                    "maximum": 360
-                  },
-                  "variants": {
-                    "anyOf": [
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "hue",
-                  "variants"
-                ]
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "hex": {
-                    "type": "string"
+                    "maximum": 360,
+                    "description": "Hue in degrees; lightness and chroma come from `vibe`."
                   },
                   "variants": {
                     "default": 0,
                     "anyOf": [
                       {
-                        "anyOf": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          }
-                        ]
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "How many variants to generate, named 50, 100 … 900. 0 for none."
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "description": "Variants to generate, light to dark, with these names (e.g. [\"light\", \"dark\"])."
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hue"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "hex": {
+                    "type": "string",
+                    "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
+                  },
+                  "variants": {
+                    "default": 0,
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "How many variants to generate, named 50, 100 … 900. 0 for none."
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "description": "Variants to generate, light to dark, with these names (e.g. [\"light\", \"dark\"])."
                       },
                       {
                         "type": "object",
                         "propertyNames": {
-                          "type": "string"
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
                         },
                         "additionalProperties": {
-                          "type": "string"
-                        }
+                          "type": "string",
+                          "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
+                        },
+                        "description": "Variants by name, each with its own hex."
                       }
                     ]
                   }
                 },
                 "required": [
                   "hex"
-                ]
+                ],
+                "additionalProperties": false
               }
             ]
           }
         }
-      }
+      },
+      "additionalProperties": false
     },
     "semantic": {
       "default": {},
       "type": "object",
       "propertyNames": {
-        "type": "string"
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
       },
       "additionalProperties": {
         "type": "object",
         "properties": {
           "light": {
             "type": "string",
-            "description": "Color token used in light mode"
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "The color token used in light mode (e.g. neutral-900)."
           },
           "dark": {
             "type": "string",
-            "description": "Color token used in dark mode"
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "The color token used in dark mode."
           },
           "on": {
-            "description": "The role this one is drawn on (e.g. text on a surface). The build checks 4.5:1 contrast against it in each mode.",
-            "type": "string"
+            "description": "The role this one is drawn on (text on a surface). The build checks 4.5:1 contrast against it in each mode.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           }
         },
         "required": [
           "light",
           "dark"
-        ]
+        ],
+        "additionalProperties": false
       }
+    },
+    "space": {
+      "default": {
+        "steps": 10
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "How many grid steps: 10 on a 4px grid gives 4, 8 … 40."
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "values": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "Exact px values. Checked against the grid."
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "size": {
+      "default": {},
+      "description": "Heights of inline elements in px (button, input). Checked against the grid.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "breakpoint": {
+      "default": {
+        "mobile": 480,
+        "tablet": 768,
+        "laptop": 1024,
+        "desktop": 1280,
+        "ultra-wide": 1536
+      },
+      "description": "Viewport widths in px, for makeResponsive.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "font": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "family": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The font-family name, e.g. \"Source Sans 3\"."
+              },
+              "fallback": {
+                "default": "system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"",
+                "type": "string"
+              },
+              "weights": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "thin",
+                    "extra-light",
+                    "light",
+                    "regular",
+                    "medium",
+                    "semi-bold",
+                    "bold",
+                    "extra-bold",
+                    "black"
+                  ]
+                },
+                "description": "The weights this family is loaded with."
+              }
+            },
+            "required": [
+              "name",
+              "weights"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "variant": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "A key of font.family."
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "thin",
+                  "extra-light",
+                  "light",
+                  "regular",
+                  "medium",
+                  "semi-bold",
+                  "bold",
+                  "extra-bold",
+                  "black"
+                ]
+              },
+              "size": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "px"
+              },
+              "lineHeight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "letterSpacing": {
+                "default": 0,
+                "description": "em",
+                "type": "number"
+              }
+            },
+            "required": [
+              "family",
+              "weight",
+              "size",
+              "lineHeight"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "custom": {
       "default": {},
+      "description": "Values for your own utils: custom.<name> is read by .chamfer/utils/<name>.ts. Studio leaves this alone.",
       "type": "object",
       "propertyNames": {
-        "type": "string"
-      },
-      "additionalProperties": {
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "rem"
-              },
-              "value": {
-                "type": "number"
-              },
-              "description": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "value",
-              "description"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "string"
-              },
-              "value": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "value",
-              "description"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "number"
-              },
-              "value": {
-                "type": "number"
-              },
-              "description": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "value",
-              "description"
-            ]
-          }
-        ]
-      }
-    },
-    "scales": {
-      "default": {},
-      "description": "Named scales whose values Studio edits; utils for them live in theme.ts",
-      "type": "object",
-      "propertyNames": {
-        "type": "string"
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
       },
       "additionalProperties": {
         "type": "object",
@@ -587,5 +501,9 @@
         }
       }
     }
-  }
+  },
+  "required": [
+    "prefix"
+  ],
+  "additionalProperties": false
 }

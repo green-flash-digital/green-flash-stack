@@ -51,7 +51,7 @@ function checkMakeColor() {
   // element strings aren't used as key names, so this produces the same
   // "50"/"100"/"200" shape as the numeric case above)
   makeColor("tertiary");
-  makeColor("tertiary-100");
+  makeColor("tertiary-light");
   // bare hex, no variants at all — only the base key exists
   makeColor("background");
   makeColor("surface");
@@ -67,8 +67,8 @@ function checkMakeColor() {
   makeColor("not-a-real-color-xyz");
   // @ts-expect-error - "background-50" doesn't exist — background has no variants
   makeColor("background-50");
-  // @ts-expect-error - "tertiary-light" isn't a real key — auto-named variants use numeric suffixes, not the given names
-  makeColor("tertiary-light");
+  // @ts-expect-error - "tertiary-100" isn't a real key — named variants use their names, not numbers
+  makeColor("tertiary-100");
 }
 
 function checkMakeLightDark() {

@@ -4,7 +4,8 @@ import { defineCommand } from "fizmoo";
 
 export default defineCommand({
   name: "init",
-  description: "Creates .chamfer/tokens.json and .chamfer/theme.ts, then builds",
+  description:
+    "Creates .chamfer/tokens.json, then builds every built-in util into .chamfer/_generated/",
   options: {
     prefix: {
       type: "string",
@@ -29,7 +30,7 @@ export default defineCommand({
       return;
     }
     console.log(
-      "\nNext: add @chamfer-css/core to your dependencies, import root.css once, and import utils from .chamfer/theme.ts."
+      "\nNext: add @chamfer-css/core to your dependencies, import .chamfer/_generated/root.css once, and import utils from .chamfer/_generated/index.js. Add your own with `chamfer add util <name>`."
     );
   }
 });

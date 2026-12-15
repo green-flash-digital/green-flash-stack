@@ -21,7 +21,7 @@
       "default": "./dist/Chamfer.js"
     },
     "./client": "./dist/client.js",
-    "./theme": "./dist/theme/index.js",
+    "./util": "./dist/util/index.js",
     "./bootstrap": "./dist/Chamfer.js",
     "./token-utils": "./dist/createTokenUtils.js",
     "./built-ins": "./dist/built-ins/index.js",
