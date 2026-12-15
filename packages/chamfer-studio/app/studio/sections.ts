@@ -28,7 +28,7 @@ export const SECTIONS = [
   {
     id: "typography",
     title: "Typography",
-    description: "Font families, their weights, and type variants.",
+    description: "Fonts by the job they do, and the text styles built from them.",
     Icon: IconTextFont
   },
   {

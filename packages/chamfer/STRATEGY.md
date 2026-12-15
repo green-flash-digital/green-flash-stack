@@ -305,6 +305,17 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
        - The build: the font must exist, and the weight must be loaded.
        - The editor: the build writes a project-specific `_generated/tokens.schema.json` that lists your fonts and each font's weights.
      - Migrated core's fixtures, chamfer-studio-tokens (Mulish → sans, Consolas → mono with regular/bold only, Poppins → brand, Geist → display; the unused Inter dropped) and documints-tokens (Source Sans 3 → sans), plus about 90 call sites.
+   - **Typography, done 2026-12-15:**
+     - Preview: every text style as a specimen, set with the build's own `text` variables, in a semantic pair (default: the `text` role) in light and dark mode.
+       - Contrast is graded at the style's own size and weight, so large text gets the lower targets.
+       - Size (16px body, under 12px too small), line height (1.5 for body text, WCAG 1.4.8; under 1 collides) and negative tracking at small sizes are checked.
+       - A WCAG 1.4.12 text-spacing switch shows the styles under users' spacing overrides.
+       - Each font is shown in its weights, with a warning when the browser doesn't have the typeface.
+     - Editor:
+       - Font cards: role, typeface, fallback (generic or custom), and weight checkboxes. A weight a text style uses can't be unchecked, and a font in use can't be removed.
+       - Text style cards: the font, and only that font's weights; size, line height, tracking (em), with inline grades.
+       - Renaming carries through themes and references.
+     - `NumberInput` is shared (from Space & size).
 4. Theme editing.
 5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).
 

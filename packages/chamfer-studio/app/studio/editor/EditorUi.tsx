@@ -143,3 +143,56 @@ export function NameInput({
     </div>
   );
 }
+
+/**
+ * A number field that only commits valid numbers: above `min` (exclusive by
+ * default, so 0 is refused for sizes), whole if `integer`. Half-typed input
+ * stays local; leaving the field shows the committed value again.
+ */
+export function NumberInput({
+  value,
+  onChange,
+  label,
+  integer = false,
+  min = 0,
+  allowMin = false,
+  step = "any",
+  invalid = false
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  label: string;
+  integer?: boolean;
+  min?: number;
+  /** Accept `min` itself (letter spacing may be 0 or negative). */
+  allowMin?: boolean;
+  step?: number | "any";
+  invalid?: boolean;
+}) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  return (
+    <InputText
+      dxSize="dense"
+      dxType="number"
+      step={integer ? 1 : step}
+      value={text}
+      aria-label={label}
+      aria-invalid={invalid}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = Number(e.target.value);
+        const aboveMin = allowMin ? n >= min : n > min;
+        if (
+          e.target.value.trim() !== "" &&
+          Number.isFinite(n) &&
+          aboveMin &&
+          (!integer || Number.isInteger(n))
+        ) {
+          onChange(n);
+        }
+      }}
+      onBlur={() => setText(String(value))}
+    />
+  );
+}

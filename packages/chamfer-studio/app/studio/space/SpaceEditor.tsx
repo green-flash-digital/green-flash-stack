@@ -3,7 +3,6 @@
  * (heights of inline elements) by name. Each value says right away whether
  * it's on the grid and, for sizes, whether it's big enough to tap.
  */
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
@@ -12,9 +11,8 @@ import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";
-import { InputText } from "~/components/InputText";
 
-import { editorStyles, NameInput, PreviewingNote } from "../editor/EditorUi";
+import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
 import { useStudio } from "../studio.context";
 import {
   baseOf,
@@ -89,41 +87,6 @@ const styles = css`
   }
 `;
 
-/** A px field that only commits positive numbers (integers if `integer`). */
-function PxInput({
-  value,
-  onChange,
-  label,
-  integer = false,
-  invalid = false
-}: {
-  value: number;
-  onChange: (px: number) => void;
-  label: string;
-  integer?: boolean;
-  invalid?: boolean;
-}) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => setText(String(value)), [value]);
-  return (
-    <InputText
-      dxSize="dense"
-      dxType="number"
-      min={1}
-      step={integer ? 1 : "any"}
-      value={text}
-      aria-label={label}
-      aria-invalid={invalid}
-      onChange={(e) => {
-        setText(e.target.value);
-        const n = Number(e.target.value);
-        if (e.target.value !== "" && n > 0 && (!integer || Number.isInteger(n))) onChange(n);
-      }}
-      onBlur={() => setText(String(value))}
-    />
-  );
-}
-
 function SpaceEditor({ grid }: { grid: number }) {
   const { draft, update } = useStudio();
   const space = draft.space ?? { steps: 10 };
@@ -166,7 +129,7 @@ function SpaceEditor({ grid }: { grid: number }) {
         <div className="field">
           <span className="field-label">How many</span>
           <div>
-            <PxInput
+            <NumberInput
               value={space.steps}
               integer
               label="Number of grid steps"
@@ -190,7 +153,7 @@ function SpaceEditor({ grid }: { grid: number }) {
             {space.values.map((px, i) => (
               <div key={i}>
                 <div className="value">
-                  <PxInput
+                  <NumberInput
                     value={px}
                     label={`Space value ${i + 1}`}
                     invalid={!onGrid(px, grid)}
@@ -275,7 +238,7 @@ function SizeCard({
       <div className="field">
         <span className="field-label">Height</span>
         <div className="px">
-          <PxInput
+          <NumberInput
             value={px}
             label={`${name} in px`}
             invalid={!onGrid(px, grid)}
