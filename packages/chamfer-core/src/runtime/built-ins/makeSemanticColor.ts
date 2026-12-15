@@ -24,9 +24,9 @@ export const semanticColor = defineUtil({
   /**
    * Roles must name real colors (and real roles, for `on`). A role drawn `on`
    * another (text on a surface) must keep 4.5:1 contrast (WCAG AA) with it
-   * in light mode and in dark mode.
+   * in light mode and in dark mode. `all.color` holds the palette of `mode`.
    */
-  check: ({ config, all }) => {
+  check: ({ config, all, mode }) => {
     const diagnostics: UtilProblem[] = [];
     const color = all.color ?? {};
     for (const [role, entry] of Object.entries(config.semantic)) {
@@ -51,21 +51,19 @@ export const semanticColor = defineUtil({
         });
         continue;
       }
-      for (const mode of ["light", "dark"] as const) {
-        const ratio = computeWcagContrast(
-          String(color[entry[mode]] ?? ""),
-          String(color[surface[mode]] ?? "")
-        );
-        if (ratio === null) continue;
-        const level = wcagLevel(ratio);
-        if (level === "Fail" || level === "AA Large") {
-          diagnostics.push({
-            level: "warning",
-            code: "semantic-contrast",
-            message: `${mode} mode: ${role} (${entry[mode]}) on ${entry.on} (${surface[mode]}) is ${ratio}:1; text needs 4.5:1 (WCAG AA).`,
-            path: `semantic.${role}`
-          });
-        }
+      const ratio = computeWcagContrast(
+        String(color[entry[mode]] ?? ""),
+        String(color[surface[mode]] ?? "")
+      );
+      if (ratio === null) continue;
+      const level = wcagLevel(ratio);
+      if (level === "Fail" || level === "AA Large") {
+        diagnostics.push({
+          level: "warning",
+          code: "semantic-contrast",
+          message: `${mode} mode: ${role} (${entry[mode]}) on ${entry.on} (${surface[mode]}) is ${ratio}:1; text needs 4.5:1 (WCAG AA).`,
+          path: `semantic.${role}`
+        });
       }
     }
     return diagnostics;

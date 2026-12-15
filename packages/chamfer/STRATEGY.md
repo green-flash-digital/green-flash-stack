@@ -137,10 +137,10 @@ Plus `index.ts`, which re-exports every `make<Name>`, and `root.css`.
 - If a theme defines dark values, dark **inherits every light value unless it overrides that value**.
 - `makeLightDark(light, dark)` is the built-in util for choosing values per mode, mirroring CSS `light-dark()`.
 
-**Open questions (to settle in Phase 3)**
+**Decided 2026-12-15 (Phase 3)**
 
-- Are the config's own values the default theme, or is every theme declared separately?
-- How dark overrides are emitted: per-theme `light-dark()` values, or a scoped `[data-mode="dark"]` block.
+- **The top-level values are the default theme.** Each named theme in `tokens.json` → `themes.<name>` lists only what it changes and inherits the rest. Completeness is checked on the output, not the input: the build runs every util's `toVars` per theme and requires exactly the default's set of CSS variables, so a theme that would add or drop a token (e.g. a palette color with a different variant list) is a build error.
+- **Dark mode overrides colors only** (`dark.color` at the top level or in a theme). A color that differs in dark is emitted as `light-dark(<light>, <dark>)`, so it follows `color-scheme` and the OS setting with no extra selector, the same way `semantic` already works. (CSS `light-dark()` only accepts colors, which is why dark can't override space, radius or custom values.)
 
 ## Studio
 
@@ -214,11 +214,16 @@ Each phase ends with a check-in.
 - Font weights are named by weight (`regular`, `semi-bold`); italic styles are gone, since they never made a token. Variant names in a list can't be `base`. Breakpoint `ultraWide` is `ultra-wide`; `base-baseline-grid` is `base-grid`.
 - Verified: documints' 89 legacy CSS variables match exactly (after the renames above); the test project's 27 expected type errors; 17 failure cases through the CLI (exit 1, nothing written, no temp files); `chamfer init` → `add util` → build → app typecheck end to end; `dev` picks up new and deleted util files; the JSON schema validates in editors; the legacy build's output for documints-tokens and chamfer-studio-tokens is unchanged.
 
-### Phase 3: theming
+### Phase 3: theming (done)
 
 - Named themes from one config, each required to define every token.
 - Optional dark mode per theme, inheriting light values unless overridden.
 - Runtime-scoped CSS (`[data-theme=…]`), plus single-theme output.
+- **Done 2026-12-15** (decisions under Theming above):
+  - `tokens.json` gains `dark { color }` and `themes.<name> { base, color, semantic, space, size, breakpoint, font, custom, dark }`. Overrides are partial and validated after merging (`src/build/themes.ts`): `hue`/`hex` and `steps`/`values` replace each other, arrays replace, objects merge. `default` is reserved; `prefix` can't be themed.
+  - Compile runs every util's `toVars` per theme and mode, errors when a theme's tokens differ from the default's (`theme-tokens`), and runs every `check` per theme and mode. `check` receives `mode`; the semantic contrast check uses it. Problems inherited from the default aren't repeated.
+  - Output: `root.css` is unchanged without themes. With themes: `:root, [data-theme="default"]`, then per theme only the changed values plus every `var()` value (custom properties resolve `var()` where declared). `_generated/themes/<name>.css` for single-theme apps. `Theme` type and `themes` list exported.
+  - Verified: 14 failure/edge cases through the CLI, each with one clear message; type tests for `Theme`; documints-tokens `root.css` byte-identical; Studio typecheck and tests.
 
 ### Phase 4: adopt in documints-tokens (done)
 

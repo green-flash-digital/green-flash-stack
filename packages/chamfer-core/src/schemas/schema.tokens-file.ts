@@ -214,6 +214,37 @@ const CustomSchema = z
     "Values for your own utils: custom.<name> is read by .chamfer/utils/<name>.ts. Studio leaves this alone."
   );
 
+// ---- themes -----------------------------------------------------------------
+//
+// Overrides are partial, so they're checked after merging: the build lays a
+// theme over the top-level values and validates the result with the full
+// schema. (Validating them here would fill in defaults and undo inheritance.)
+
+const override = (what: string) =>
+  z.looseObject({}).optional().describe(`Overrides for ${what}; anything left out is inherited.`);
+
+const DarkSchema = z
+  .strictObject({ color: override("color (vibe, palette) in dark mode") })
+  .describe(
+    "Dark mode: colors only. A color that differs from light is emitted as light-dark(<light>, <dark>), so it follows color-scheme."
+  );
+
+const ThemeSchema = z
+  .strictObject({
+    base: override("base"),
+    color: override("color"),
+    semantic: override("semantic"),
+    space: override("space"),
+    size: override("size"),
+    breakpoint: override("breakpoint"),
+    font: override("font"),
+    custom: override("custom"),
+    dark: DarkSchema.optional()
+  })
+  .describe(
+    "A theme: only what differs from the top-level values (the default theme). It must produce exactly the default's tokens, with different values."
+  );
+
 // ---- the file ---------------------------------------------------------------
 
 export const TokensFileSchema = z.strictObject({
@@ -234,7 +265,24 @@ export const TokensFileSchema = z.strictObject({
     .default(DEFAULT_BREAKPOINTS)
     .describe("Viewport widths in px, for makeResponsive."),
   font: FontSchema,
-  custom: CustomSchema
+  custom: CustomSchema,
+  dark: DarkSchema.optional(),
+  themes: z
+    .record(z.string(), ThemeSchema)
+    .default({})
+    // Names are checked here, not as the record's key schema, so the error says why.
+    .superRefine((themes, ctx) => {
+      for (const name of Object.keys(themes)) {
+        const message =
+          name === "default"
+            ? '"default" is the top-level values; name this theme something else.'
+            : TokenNameSchema.safeParse(name).error?.issues[0]?.message;
+        if (message) ctx.addIssue({ code: "custom", path: [name], message });
+      }
+    })
+    .describe(
+      'Named themes, switched at runtime with data-theme="<name>". The top-level values are the "default" theme.'
+    )
 });
 
 /** tokens.json after validation, with every default filled in. */

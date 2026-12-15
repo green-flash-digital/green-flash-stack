@@ -47,7 +47,8 @@ npx chamfer init
     ├── make<Name>.ts      one per util
     ├── tokens.ts          every util's token names, as types (Token<"color">)
     ├── config.ts          tokens.json, validated
-    ├── root.css           every token as a CSS custom property
+    ├── root.css           every token as a CSS custom property (every theme)
+    ├── themes/<name>.css  one theme on its own, when tokens.json has themes
     └── tokens.schema.json validation and autocomplete for tokens.json
 ```
 
@@ -117,6 +118,50 @@ Each section has a built-in util:
   }
   ```
 
+## Themes and dark mode
+
+The top-level values are the `default` theme. A theme under `themes` lists only what it changes; everything else is inherited. `dark` overrides colors for dark mode, at the top level or in a theme:
+
+```json
+{
+  "color": {
+    "palette": { "primary": { "hue": 172, "variants": 10 }, "surface": { "hex": "#ffffff" } }
+  },
+  "custom": { "radius": { "md": 8 } },
+  "dark": { "color": { "palette": { "surface": { "hex": "#16161d" } } } },
+  "themes": {
+    "glass": {
+      "color": { "palette": { "primary": { "hue": 210 } } },
+      "custom": { "radius": { "md": 16 } },
+      "dark": { "color": { "palette": { "surface": { "hex": "#1e2433" } } } }
+    }
+  }
+}
+```
+
+```css
+:root,
+[data-theme="default"] {
+  --acme-color-surface: light-dark(oklch(1 0 0), oklch(0.2035 0.0139 285.12));
+  --acme-radius-md: 8px;
+  /* … */
+}
+[data-theme="glass"] {
+  --acme-color-primary: oklch(0.6635 0.1163 213.45);
+  --acme-color-surface: light-dark(oklch(1 0 0), oklch(0.2616 0.0296 267.49));
+  --acme-radius-md: 16px;
+  /* only what changes, plus the values that use var() */
+}
+```
+
+- **Switch themes** with `data-theme="glass"` on any element. `themes` and the `Theme` type are exported from `_generated/index.js`.
+- **Themes change values, not tokens.** Every theme must produce exactly the default's tokens: a theme that would add a color, or drop a variant, fails the build. So every util works in every theme.
+- **Dark mode is colors only,** because a color that differs is emitted as CSS `light-dark()`, which takes colors only. Set `color-scheme: light dark` (or `dark`) on an element and its colors follow, the OS setting included. Dark builds up in layers: the top-level values, then the top-level `dark`, then the theme, then the theme's `dark`.
+- **Checks run per theme and per mode** (grid, contrast, your own), with paths like `themes.glass.semantic.text`. A problem the default already has isn't repeated for each theme.
+- **One theme only:** `_generated/themes/<name>.css` has that theme's complete values on `:root`, for an app that ships just one.
+
+A util that should follow themes returns `cssVar(token)` (a `var()` reference), never the value itself: the value is resolved for the default theme when the util is made.
+
 ## Your own utils: `defineUtil`
 
 A util is one file in `.chamfer/utils/`, named after it. Its values go in `tokens.json` under `custom.<name>`. `chamfer add util radius` creates both:
@@ -148,7 +193,7 @@ makeRadius("xl"); // ✖ type error
 - **`toVars(config)`** gets the whole `tokens.json` (typed, with defaults filled in) and returns this util's CSS variables: token name → CSS value. It runs at build time only, so it can do real work.
 - **`toUtil(vars, { config, cssVar, prefix })`** returns the util. `makeRadius` is exactly that function, so its type is the signature you wrote. **A util always returns a string**; anything else is a type error.
 - **`Token<"radius">`** is the util's token names, written out by the build from your real values. Rename a value in `tokens.json` and every call site that used it is a type error after the next build.
-- **`check`** (optional) reports problems with the values at build time: `check: ({ config, vars, all }) => [{ level: "error", message: "…", path: "custom.radius" }]`.
+- **`check`** (optional) reports problems with the values at build time: `check: ({ config, vars, all, mode }) => [{ level: "error", message: "…", path: "custom.radius" }]`. It runs once per theme and color mode (`mode` is `"light"` or `"dark"`), with that theme's values; paths are relative to the theme, so `custom.radius` is reported as `themes.glass.custom.radius` when glass is the problem.
 - **Composed utils** import other utils: `import { makeColor } from "../_generated/makeColor.js"`.
 - **No values?** A util doesn't need any: `toVars: () => ({})`.
 
@@ -175,7 +220,7 @@ Each `.chamfer/` is typed by its own tokens only, so two design systems can live
 `chamfer build` runs four steps, and writes nothing unless all of them succeed:
 
 1. **Load:** read and validate `tokens.json`; bundle `utils/*.ts`.
-2. **Compile:** run every util's `toVars` against `tokens.json`, run the checks (grid, contrast, names, your own), and produce the files.
+2. **Compile:** run every util's `toVars` against `tokens.json`, once per theme and color mode; check that every theme makes the same tokens; run the checks (grid, contrast, names, your own); and produce the files.
 3. **Report:** print warnings and errors; stop on errors.
 4. **Write:** format, then replace `_generated/` in one go.
 

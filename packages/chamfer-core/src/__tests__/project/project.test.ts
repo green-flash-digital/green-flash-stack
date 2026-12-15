@@ -28,9 +28,10 @@ import {
   makeSize,
   makeSpace,
   makeTruncate,
-  makeVisuallyHidden
+  makeVisuallyHidden,
+  themes
 } from "./.chamfer/_generated/index.js";
-import type { Token } from "./.chamfer/_generated/tokens.js";
+import type { Theme, Token } from "./.chamfer/_generated/tokens.js";
 
 export const button = `
   padding: ${makeSpace(8)} ${makeSpace(16, { unit: "px" })};
@@ -136,3 +137,9 @@ makeAcmeColor("primary");
 makeColor("brand-50");
 // @ts-expect-error: acme has no fonts, so makeFontFamily accepts nothing
 makeAcmeFontFamily("source-sans-3");
+
+// ---- themes -------------------------------------------------------------------
+export const glass: Theme = "glass";
+export const allThemes: readonly Theme[] = themes;
+// @ts-expect-error: there's no "neon" theme in tokens.json
+export const neon: Theme = "neon";

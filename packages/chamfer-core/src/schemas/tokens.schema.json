@@ -500,6 +500,95 @@
           ]
         }
       }
+    },
+    "dark": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "Overrides for color (vibe, palette) in dark mode; anything left out is inherited.",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": false,
+      "description": "Dark mode: colors only. A color that differs from light is emitted as light-dark(<light>, <dark>), so it follows color-scheme."
+    },
+    "themes": {
+      "default": {},
+      "description": "Named themes, switched at runtime with data-theme=\"<name>\". The top-level values are the \"default\" theme.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "description": "Overrides for base; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "color": {
+            "description": "Overrides for color; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "semantic": {
+            "description": "Overrides for semantic; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "space": {
+            "description": "Overrides for space; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "size": {
+            "description": "Overrides for size; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "breakpoint": {
+            "description": "Overrides for breakpoint; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "font": {
+            "description": "Overrides for font; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "custom": {
+            "description": "Overrides for custom; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "dark": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "description": "Overrides for color (vibe, palette) in dark mode; anything left out is inherited.",
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": false,
+            "description": "Dark mode: colors only. A color that differs from light is emitted as light-dark(<light>, <dark>), so it follows color-scheme."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A theme: only what differs from the top-level values (the default theme). It must produce exactly the default's tokens, with different values."
+      }
     }
   },
   "required": [

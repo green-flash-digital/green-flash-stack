@@ -54,12 +54,15 @@ export type UtilDefinition<V extends CSSVars, U extends Util> = {
   toUtil: (vars: V, helpers: UtilHelpers<V>) => U;
   /**
    * Optional, build time: problems with the values. `all` has every util's
-   * vars by name (`all.color`).
+   * vars by name (`all.color`). Checks run once per theme and per color
+   * mode: `config` and the vars are that theme's, in that `mode` (dark only
+   * changes colors). The same problem found twice is reported once.
    */
   check?: (input: {
     config: Config;
     vars: V;
     all: Readonly<Record<string, CSSVars>>;
+    mode: "light" | "dark";
   }) => UtilProblem[];
 };
 
