@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import { getAccessibleTextColor } from "@chamfer-css/core/utils";
+import { getAccessibleTextColor } from "@chamfer-css/core/color";
 import { makeSpace, makeRem } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 

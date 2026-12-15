@@ -16,8 +16,11 @@ import type {
   ChamferSemanticEntry
 } from "@chamfer-css/core/schemas";
 import { fontFamilyFallback, manualFontStyles } from "@chamfer-css/core/schemas";
-import type { SpaceVariantsRecord } from "@chamfer-css/core/utils";
-import { calculateSpaceVariantsAuto, calculateSpaceVariantsManual } from "@chamfer-css/core/utils";
+import type { SpaceVariantsRecord } from "@chamfer-css/core/schemas";
+import {
+  calculateSpaceVariantsAuto,
+  calculateSpaceVariantsManual
+} from "@chamfer-css/core/schemas";
 import { exhaustiveMatchGuard, generateGUID } from "@green-flash/ts-utils/isomorphic";
 import { match } from "ts-pattern";
 

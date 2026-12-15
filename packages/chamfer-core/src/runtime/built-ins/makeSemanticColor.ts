@@ -1,4 +1,4 @@
-import { computeWcagContrast, wcagLevel } from "../../utils/util.wcag-contrast.js";
+import { computeWcagContrast, wcagLevel } from "../../color/wcag-contrast.js";
 import { defineUtil, type CSSVars, type TokenMap, type UtilProblem } from "../define.js";
 import { withOpacity, type OpacityOptions } from "./shared.js";
 

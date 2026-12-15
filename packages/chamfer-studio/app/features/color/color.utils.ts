@@ -1,10 +1,10 @@
+import { createColorVariants } from "@chamfer-css/core/color";
 import type {
   ChamferColorEntryHue,
   ChamferColorEntryHex,
   VibeName
 } from "@chamfer-css/core/schemas";
 import { vibePresets } from "@chamfer-css/core/schemas";
-import { createColorVariants } from "@chamfer-css/core/utils";
 
 import type { ConfigurationStateColor } from "../studio.state";
 

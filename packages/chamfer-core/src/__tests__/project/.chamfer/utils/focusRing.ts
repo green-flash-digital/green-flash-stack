@@ -2,7 +2,7 @@
  * A composed util: its own vars written out (so `cssVar` only takes
  * "width" | "offset"), plus two other utils.
  */
-import { defineUtil } from "@chamfer-css/core/util";
+import { defineUtil } from "@chamfer-css/core/runtime";
 
 import { makeColor } from "../_generated/makeColor.js";
 import { makeRadius } from "../_generated/makeRadius.js";

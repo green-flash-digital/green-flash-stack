@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-import { ColorAccessibilityChecker, getAccessibleTextColor } from "@chamfer-css/core/utils";
+import { ColorAccessibilityChecker, getAccessibleTextColor } from "@chamfer-css/core/color";
 import {
   makeSpace,
   makeColor,

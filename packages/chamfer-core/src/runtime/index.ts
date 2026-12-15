@@ -1,5 +1,5 @@
 /**
- * `@chamfer-css/core/util`: what util files and the generated
+ * `@chamfer-css/core/runtime`: what util files and the generated
  * `_generated/make*.ts` import. Safe anywhere: no Node, no zod, no chroma
  * (color's build-time code loads lazily and never runs in an app).
  */

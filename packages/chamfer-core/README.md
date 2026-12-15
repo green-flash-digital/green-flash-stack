@@ -123,7 +123,7 @@ A util is one file in `.chamfer/utils/`, named after it. Its values go in `token
 
 ```ts
 // .chamfer/utils/radius.ts
-import { defineUtil } from "@chamfer-css/core/util";
+import { defineUtil } from "@chamfer-css/core/runtime";
 
 import type { Token } from "../_generated/tokens.js";
 
@@ -164,7 +164,7 @@ export const makeRadius = definition.toUtil(
 );
 ```
 
-The built-ins are written exactly the same way (`src/util/built-ins/`): each is a `defineUtil` that reads its own section of `tokens.json`. Each also exports a type (`MakeColor<Tokens>`) that the generated file uses to type it by your token names.
+The built-ins are written exactly the same way (`src/runtime/built-ins/`): each is a `defineUtil` that reads its own section of `tokens.json`. Each also exports a type (`MakeColor<Tokens>`) that the generated file uses to type it by your token names.
 
 ### More than one design system
 
@@ -183,13 +183,14 @@ The pure parts (`compile`, `resolveBuiltInVars`) are exported for tools such as 
 
 ## Package exports
 
-| Import                     | What                                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `@chamfer-css/core/util`   | `defineUtil`, the built-ins and their types. No Node dependencies: safe in apps, workers and SSR. |
-| `@chamfer-css/core`        | The `Chamfer` class (build, dev), the build steps, scaffolding, `TokensFileSchema`                |
-| `@chamfer-css/core/schema` | The JSON Schema for `tokens.json`                                                                 |
+| Import                      | What                                                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `@chamfer-css/core/runtime` | `defineUtil`, the built-ins and their types. No Node dependencies: safe in apps, workers and SSR.                     |
+| `@chamfer-css/core`         | The `Chamfer` class (build, dev), the build steps, scaffolding, `TokensFileSchema`                                    |
+| `@chamfer-css/core/schema`  | The JSON Schema for `tokens.json`                                                                                     |
+| `@chamfer-css/core/color`   | Color math: palette variants, conversions, accessible text color and contrast checks (used by `makeColor` and Studio) |
 
-`@chamfer-css/core/schemas` is the older tokens shape that Studio still reads and writes; it goes away when Studio moves to `tokens.json`'s current shape.
+`@chamfer-css/core/schemas` is the older tokens shape (plus its space-variant helpers) that Studio still reads and writes; it goes away when Studio moves to `tokens.json`'s current shape.
 
 ## License
 

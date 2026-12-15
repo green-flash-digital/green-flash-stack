@@ -9,7 +9,7 @@
  */
 import { z } from "zod";
 
-import { FONT_WEIGHTS, type FontWeightName } from "../util/built-ins/fontWeights.js";
+import { FONT_WEIGHTS, type FontWeightName } from "../runtime/built-ins/fontWeights.js";
 import { VibeSchema } from "./schema.color.js";
 import { fontFamilyFallback } from "./schema.font.js";
 

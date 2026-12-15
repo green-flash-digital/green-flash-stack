@@ -1,5 +1,5 @@
 /** px values in tokens.json, rem in CSS: `makeLayout("max-width")` */
-import { defineUtil } from "@chamfer-css/core/util";
+import { defineUtil } from "@chamfer-css/core/runtime";
 
 import type { Token } from "../_generated/tokens.js";
 

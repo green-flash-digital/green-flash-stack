@@ -21,8 +21,8 @@
       "default": "./dist/Chamfer.js"
     },
     "./client": "./dist/client.js",
-    "./util": "./dist/util/index.js",
-    "./utils": "./dist/utils/index.js",
+    "./runtime": "./dist/runtime/index.js",
+    "./color": "./dist/color/index.js",
     "./schemas": "./dist/schemas/index.js",
     "./schema": "./dist/schemas/tokens.schema.json"
   },

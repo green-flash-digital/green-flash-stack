@@ -4,7 +4,7 @@
  * What an app writes. Each `@ts-expect-error` is a mistake the types must
  * catch: the typecheck fails if any of them stops being an error.
  */
-import { defineUtil } from "@chamfer-css/core/util";
+import { defineUtil } from "@chamfer-css/core/runtime";
 
 import {
   makeColor as makeAcmeColor,

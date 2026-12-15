@@ -1,11 +1,3 @@
-/**
- * Build step 2: compile.
- *
- * tokens.json + util definitions → CSS variables → files. Pure apart from
- * running the util files (handed in by load), so Studio can run the
- * built-ins' `toVars` in the browser for live previews.
- */
-import { UtilNameSchema } from "../schemas/schema.tokens-file.js";
 import {
   BUILT_INS,
   cssVarName,
@@ -16,7 +8,15 @@ import {
   type Util,
   type UtilHelpers,
   utilNameOf
-} from "../util/index.js";
+} from "../runtime/index.js";
+/**
+ * Build step 2: compile.
+ *
+ * tokens.json + util definitions → CSS variables → files. Pure apart from
+ * running the util files (handed in by load), so Studio can run the
+ * built-ins' `toVars` in the browser for live previews.
+ */
+import { UtilNameSchema } from "../schemas/schema.tokens-file.js";
 import type { EvaluateUtils } from "./build.1.load.js";
 import type { CompiledFile, CompileResult, Diagnostic } from "./types.js";
 
@@ -182,7 +182,7 @@ function makeFile(made: Made, config: Config): CompiledFile {
     const type = util.charAt(0).toUpperCase() + util.slice(1);
     contents =
       HEADER +
-      `import { builtIns, type ${type} } from "@chamfer-css/core/util";\n\n` +
+      `import { builtIns, type ${type} } from "@chamfer-css/core/runtime";\n\n` +
       `import { config } from "./config.js";\n` +
       `import type { Tokens } from "./tokens.js";\n\n` +
       `export const ${util}: ${type}<Tokens> = builtIns.${util}.toUtil(${json(vars)}, ${helpers});\n`;
@@ -293,7 +293,7 @@ export async function compile(input: {
       path: "_generated/config.ts",
       contents:
         HEADER +
-        `import type { Config } from "@chamfer-css/core/util";\n\n` +
+        `import type { Config } from "@chamfer-css/core/runtime";\n\n` +
         `export const config: Config = ${json(config)};\n`
     },
     tokensFile(made),

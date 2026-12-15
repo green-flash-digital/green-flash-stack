@@ -1,5 +1,5 @@
 /** Border radii: `makeRadius("md")`. Values in tokens.json `custom.radius` are px. */
-import { defineUtil } from "@chamfer-css/core/util";
+import { defineUtil } from "@chamfer-css/core/runtime";
 
 import type { Token } from "../_generated/tokens.js";
 

@@ -1,5 +1,5 @@
 /** An atomic util: `makeRadius("md")` → `var(--documints-radius-md)` */
-import { defineUtil } from "@chamfer-css/core/util";
+import { defineUtil } from "@chamfer-css/core/runtime";
 
 import type { Token } from "../_generated/tokens.js";
 

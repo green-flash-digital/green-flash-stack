@@ -1,5 +1,5 @@
 /** A util with no CSS variables and no values: `makeTruncate(2)` */
-import { defineUtil } from "@chamfer-css/core/util";
+import { defineUtil } from "@chamfer-css/core/runtime";
 
 export default defineUtil({
   name: "truncate",

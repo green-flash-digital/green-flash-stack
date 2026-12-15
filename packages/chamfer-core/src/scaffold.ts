@@ -11,8 +11,8 @@ import path from "node:path";
 import { writeFileRecursive } from "@green-flash/ts-utils/node";
 
 import { TOKENS_SCHEMA_REF } from "./build/build.1.load.js";
+import { RESERVED_UTIL_NAMES, toKebab, utilNameOf } from "./runtime/index.js";
 import { TokensFileSchema, UtilNameSchema } from "./schemas/schema.tokens-file.js";
-import { RESERVED_UTIL_NAMES, toKebab, utilNameOf } from "./util/index.js";
 
 /** The starting `.chamfer/tokens.json`: every section, with its defaults. Pure. */
 export function tokensFileContents(prefix: string): string {
@@ -41,7 +41,7 @@ export function toUtilKey(name: string): string {
 
 /** The starting `.chamfer/utils/<name>.ts`: one CSS variable per value. Pure. */
 export function utilFileContents(name: string, prefix = "<prefix>"): string {
-  return `import { defineUtil } from "@chamfer-css/core/util";
+  return `import { defineUtil } from "@chamfer-css/core/runtime";
 
 import type { Token } from "../_generated/tokens.js";
 

@@ -12,9 +12,9 @@ import { pathToFileURL } from "node:url";
 
 import esbuild, { type Plugin } from "esbuild";
 
+import type { AnyUtilDefinition, Config, Util } from "../runtime/index.js";
+import { builtIns, utilNameOf } from "../runtime/index.js";
 import { TokensFileSchema } from "../schemas/schema.tokens-file.js";
-import type { AnyUtilDefinition, Config, Util } from "../util/index.js";
-import { builtIns, utilNameOf } from "../util/index.js";
 import type { Diagnostic } from "./types.js";
 
 /** What the bundled util files can reach while compile evaluates them. */
@@ -137,7 +137,7 @@ export async function load(chamferDir: string): Promise<Loaded> {
   const tokensFile = path.resolve(chamferDir, "tokens.json");
   const utilsDir = path.resolve(chamferDir, "utils");
   const utilFiles = findUtilFiles(chamferDir);
-  // Inside .chamfer/ so the bundle's bare imports (@chamfer-css/core/util)
+  // Inside .chamfer/ so the bundle's bare imports (@chamfer-css/core/runtime)
   // resolve from the project's own node_modules.
   const outfile = path.resolve(chamferDir, `.utils-${process.pid}-${Date.now()}.mjs`);
   const loaded: Loaded = {

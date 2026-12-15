@@ -1,10 +1,6 @@
 import { exhaustiveMatchGuard } from "@green-flash/ts-utils/isomorphic";
 
-import type {
-  ChamferConfigSizeAndSpace,
-  SpaceAuto,
-  SpaceManual
-} from "../schemas/schema.size-and-space.js";
+import type { ChamferConfigSizeAndSpace, SpaceAuto, SpaceManual } from "./schema.size-and-space.js";
 
 export type SpaceVariantsRecord = Record<string, number>;
 
