@@ -13,6 +13,14 @@ import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";
 
 import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  ItemList,
+  itemStatus,
+  pickSelected,
+  useSelectedItem,
+  type ItemStatus,
+  type ListItem
+} from "../editor/ItemList";
 import { useStudio } from "../studio.context";
 import {
   baseOf,
@@ -206,7 +214,9 @@ function SizeCard({
   names,
   grid,
   fontSize,
-  steps
+  steps,
+  onRename,
+  onRemove
 }: {
   name: string;
   px: number;
@@ -214,6 +224,8 @@ function SizeCard({
   grid: number;
   fontSize: number;
   steps: number[];
+  onRename: (to: string) => void;
+  onRemove: () => void;
 }) {
   const { update } = useStudio();
   const grade = gradeTarget(px, steps);
@@ -224,12 +236,12 @@ function SizeCard({
           name={name}
           taken={names.filter((n) => n !== name)}
           label="Size name"
-          onRename={(to) => update((d) => renameSize(d, name, to))}
+          onRename={onRename}
         />
         <ButtonRegular
           dxVariant="text"
           dxSize="dense"
-          onClick={() => update((d) => removeSize(d, name))}
+          onClick={onRemove}
           aria-label={`Remove ${name}`}
         >
           Remove
@@ -279,9 +291,25 @@ export function SpaceStepsEditor() {
   );
 }
 
+/** A size's own check: big enough to tap, and on the grid. */
+function sizeCheck(
+  px: number,
+  grid: number,
+  steps: number[]
+): { status: ItemStatus; label: string } {
+  if (!onGrid(px, grid)) return { status: "error", label: `Off the ${grid}px grid` };
+  const grade = gradeTarget(px, steps);
+  if (grade.aaa) return { status: "ok", label: `Target ${TARGET_AAA}px+ (AAA)` };
+  if (grade.aa)
+    return { status: "warning", label: `Target ${TARGET_AA}px+ (AA), under ${TARGET_AAA}px` };
+  return { status: "error", label: `Under the ${TARGET_AA}px target minimum` };
+}
+
+const PATH = "size";
+
 /** The Sizes section's editor: heights of inline elements, graded as targets. */
 export function SizesEditor() {
-  const { draft, update } = useStudio();
+  const { draft, update, build } = useStudio();
   const { grid, fontSize } = baseOf(draft, "default");
   const sizes = draft.size ?? {};
   const names = Object.keys(sizes);
@@ -290,40 +318,64 @@ export function SizesEditor() {
     "values" in space
       ? space.values
       : Array.from({ length: space.steps }, (_, i) => grid * (i + 1));
+  const [selectedId, select] = useSelectedItem();
+
+  const items: ListItem[] = names.map((name) => ({
+    id: `${PATH}.${name}`,
+    name,
+    summary: `${sizes[name]}px`,
+    ...itemStatus(sizeCheck(sizes[name], grid, steps), build.diagnostics, `${PATH}.${name}`)
+  }));
+  const selected = pickSelected(
+    selectedId,
+    items.map((i) => i.id)
+  );
+  const name = selected?.slice(PATH.length + 1);
 
   return (
     <div className={classes(editorStyles, styles)}>
       <PreviewingNote />
-      <section>
-        <h2>Sizes</h2>
-        <p className="hint">
-          Heights of inline elements (button, input), used with <code>makeSize</code>.
-        </p>
-        {names.map((name, i) => (
-          // By position, so a rename doesn't remount the card.
+      <ItemList
+        title="Sizes"
+        label="size"
+        hint={
+          <>
+            Heights of inline elements (button, input), used with <code>makeSize</code>.
+          </>
+        }
+        items={items}
+        selected={selected}
+        addLabel="Add size"
+        onAdd={() => {
+          const added = freeSizeName(draft);
+          update((d) => {
+            d.size ??= {};
+            d.size[added] = Math.ceil(TARGET_AAA / grid) * grid;
+          });
+          select(`${PATH}.${added}`);
+        }}
+      >
+        {name && sizes[name] !== undefined && (
           <SizeCard
-            key={i}
+            // By position, so a rename doesn't remount the form.
+            key={names.indexOf(name)}
             name={name}
             px={sizes[name]}
             names={names}
             grid={grid}
             fontSize={fontSize}
             steps={steps}
+            onRename={(to) => {
+              update((d) => renameSize(d, name, to));
+              select(`${PATH}.${to}`, { replace: true });
+            }}
+            onRemove={() => {
+              update((d) => removeSize(d, name));
+              select(null, { replace: true });
+            }}
           />
-        ))}
-        <ButtonRegular
-          dxVariant="outlined"
-          dxSize="dense"
-          onClick={() =>
-            update((d) => {
-              d.size ??= {};
-              d.size[freeSizeName(d)] = Math.ceil(TARGET_AAA / grid) * grid;
-            })
-          }
-        >
-          Add size
-        </ButtonRegular>
-      </section>
+        )}
+      </ItemList>
     </div>
   );
 }

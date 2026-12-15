@@ -18,6 +18,13 @@ import { InputSelect } from "~/components/InputSelect";
 import { InputText } from "~/components/InputText";
 
 import { editorStyles, NameInput, PreviewingNote, TOKEN_NAME } from "../editor/EditorUi";
+import {
+  ItemList,
+  itemStatus,
+  pickSelected,
+  useSelectedItem,
+  type ListItem
+} from "../editor/ItemList";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio } from "../studio.context";
 import { colorTokens } from "./palette";
@@ -347,7 +354,19 @@ function VariantRow({
   );
 }
 
-function ColorCard({ name, entry, names }: { name: string; entry: PaletteEntry; names: string[] }) {
+function ColorCard({
+  name,
+  entry,
+  names,
+  onRename,
+  onRemove
+}: {
+  name: string;
+  entry: PaletteEntry;
+  names: string[];
+  onRename: (to: string) => void;
+  onRemove: () => void;
+}) {
   const { update, css: rootCss, draft } = useStudio();
   const isHue = "hue" in entry;
 
@@ -380,12 +399,12 @@ function ColorCard({ name, entry, names }: { name: string; entry: PaletteEntry; 
           name={name}
           taken={names.filter((n) => n !== name)}
           label="Color name"
-          onRename={(to) => update((d) => renameColor(d, name, to))}
+          onRename={onRename}
         />
         <ButtonRegular
           dxVariant="text"
           dxSize="dense"
-          onClick={() => update((d) => removeColor(d, name))}
+          onClick={onRemove}
           aria-label={`Remove ${name}`}
         >
           Remove
@@ -431,35 +450,83 @@ function ColorCard({ name, entry, names }: { name: string; entry: PaletteEntry; 
   );
 }
 
+const PATH = "color.palette";
+
+/** "hue 209 · 10 steps": where the color comes from and its variants. */
+function summary(entry: PaletteEntry): string {
+  const source = "hue" in entry ? `hue ${entry.hue}` : entry.hex;
+  const v = entry.variants;
+  const variants =
+    !v || v === 0
+      ? ""
+      : typeof v === "number"
+        ? `${v} steps`
+        : Array.isArray(v)
+          ? v.join(", ")
+          : Object.keys(v).join(", ");
+  return variants ? `${source} · ${variants}` : source;
+}
+
 export function ColorEditor() {
-  const { draft, update } = useStudio();
+  const { draft, update, build, css: rootCss } = useStudio();
   const palette = draft.color?.palette ?? {};
   const names = Object.keys(palette);
+  const [selectedId, select] = useSelectedItem();
+  const values = new Map(
+    colorTokens(rootCss, draft.prefix ?? "", "default", "light").map((t) => [t.token, t.value])
+  );
+
+  const items: ListItem[] = names.map((name) => ({
+    id: `${PATH}.${name}`,
+    name,
+    summary: summary(palette[name]),
+    swatch: values.get(name),
+    ...itemStatus({ status: "ok", label: "No problems" }, build.diagnostics, `${PATH}.${name}`)
+  }));
+  const selected = pickSelected(
+    selectedId,
+    items.map((i) => i.id)
+  );
+  const name = selected?.slice(PATH.length + 1);
 
   return (
     <div className={classes(editorStyles, styles)}>
       <PreviewingNote />
       <VibeEditor />
-      <section>
-        <h2>Palette</h2>
-        {names.map((name, i) => (
-          // By position, so a rename doesn't remount the card.
-          <ColorCard key={i} name={name} entry={palette[name]} names={names} />
-        ))}
-        <ButtonRegular
-          dxVariant="outlined"
-          dxSize="dense"
-          onClick={() =>
-            update((d) => {
-              d.color ??= {};
-              d.color.palette ??= {};
-              d.color.palette[freeColorName(d)] = { hex: "#888888", variants: 0 };
-            })
-          }
-        >
-          Add color
-        </ButtonRegular>
-      </section>
+      <ItemList
+        title="Palette"
+        label="color"
+        items={items}
+        selected={selected}
+        addLabel="Add color"
+        onAdd={() => {
+          const added = freeColorName(draft);
+          update((d) => {
+            d.color ??= {};
+            d.color.palette ??= {};
+            d.color.palette[added] = { hex: "#888888", variants: 0 };
+          });
+          select(`${PATH}.${added}`);
+        }}
+      >
+        {name && palette[name] && (
+          <ColorCard
+            // By position, so a rename doesn't remount the form.
+            key={names.indexOf(name)}
+            name={name}
+            entry={palette[name]}
+            names={names}
+            onRename={(to) => {
+              update((d) => renameColor(d, name, to));
+              select(`${PATH}.${to}`, { replace: true });
+            }}
+            onRemove={() => {
+              update((d) => removeColor(d, name));
+              select(null, { replace: true });
+            }}
+          />
+        )}
+      </ItemList>
     </div>
   );
 }

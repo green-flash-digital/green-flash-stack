@@ -15,6 +15,15 @@ import { InputSelect } from "~/components/InputSelect";
 import { InputText } from "~/components/InputText";
 
 import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  ItemList,
+  itemStatus,
+  pickSelected,
+  useSelectedItem,
+  worse,
+  type ItemStatus,
+  type ListItem
+} from "../editor/ItemList";
 import { useStudio } from "../studio.context";
 import {
   BODY_LINE_HEIGHT,
@@ -130,19 +139,23 @@ function FontCard({
   role,
   font,
   roles,
-  usedBy
+  usedBy,
+  available,
+  onRename,
+  onRemove
 }: {
   role: string;
   font: Font;
   roles: string[];
   /** Text styles using this font, by the weight they use. */
   usedBy: { style: string; weight: FontWeightName }[];
+  available: boolean | null;
+  onRename: (to: string) => void;
+  onRemove: () => void;
 }) {
   const { update } = useStudio();
   const fallback = font.fallback ?? "sans-serif";
   const generic = GENERIC_FALLBACKS.includes(fallback);
-  const [available, setAvailable] = useState<boolean | null>(null);
-  useEffect(() => setAvailable(fontAvailable(font.name)), [font.name]);
   const set = (recipe: (f: Font) => void) =>
     update((d) => {
       const target = (d.font as Record<string, Font> | undefined)?.[role];
@@ -166,14 +179,14 @@ function FontCard({
           name={role}
           taken={roles.filter((r) => r !== role)}
           label="Font role"
-          onRename={(to) => update((d) => renameFont(d, role, to))}
+          onRename={onRename}
         />
         <ButtonRegular
           dxVariant="text"
           dxSize="dense"
           disabled={usedBy.length > 0}
           title={usedBy.length > 0 ? `Used by ${usedBy.map((u) => u.style).join(", ")}` : undefined}
-          onClick={() => update((d) => removeFont(d, role))}
+          onClick={onRemove}
           aria-label={`Remove ${role}`}
         >
           Remove
@@ -270,12 +283,16 @@ function TextCard({
   name,
   style,
   names,
-  fonts
+  fonts,
+  onRename,
+  onRemove
 }: {
   name: string;
   style: TextStyle;
   names: string[];
   fonts: Record<string, Font>;
+  onRename: (to: string) => void;
+  onRemove: () => void;
 }) {
   const { update } = useStudio();
   const font = fonts[style.font];
@@ -294,12 +311,12 @@ function TextCard({
           name={name}
           taken={names.filter((n) => n !== name)}
           label="Text style name"
-          onRename={(to) => update((d) => renameText(d, name, to))}
+          onRename={onRename}
         />
         <ButtonRegular
           dxVariant="text"
           dxSize="dense"
-          onClick={() => update((d) => removeText(d, name))}
+          onClick={onRemove}
           aria-label={`Remove ${name}`}
         >
           Remove
@@ -433,84 +450,183 @@ function TextCard({
   );
 }
 
+/** A text style's own checks, worst first: size, line height, tracking. */
+function textCheck(style: TextStyle): { status: ItemStatus; label: string } {
+  const grade = gradeText(style);
+  const problems: { status: ItemStatus; label: string }[] = [];
+  if (grade.size === "small") problems.push({ status: "warning", label: "Small (captions)" });
+  else if (grade.size !== "ok") problems.push({ status: "error", label: "Under 12px" });
+  if (!grade.lineHeight.pass) {
+    problems.push(
+      grade.lineHeight.target === BODY_LINE_HEIGHT
+        ? { status: "warning", label: `Line height under ${BODY_LINE_HEIGHT}` }
+        : { status: "error", label: "Lines collide" }
+    );
+  }
+  if (grade.tightTracking)
+    problems.push({ status: "warning", label: "Tight tracking at this size" });
+  const worst = problems.reduce<ItemStatus>((acc, p) => worse(acc, p.status), "ok");
+  if (worst === "ok") {
+    return { status: "ok", label: `${grade.large ? "Large text" : "Body size"}, line height OK` };
+  }
+  return {
+    status: worst,
+    label: problems
+      .filter((p) => p.status === worst)
+      .map((p) => p.label)
+      .join("; ")
+  };
+}
+
+/** Whether each typeface draws in this browser; measured after hydration. */
+function useAvailability(fonts: Record<string, Font>) {
+  const key = Object.values(fonts)
+    .map((f) => f.name)
+    .join("\n");
+  const [available, setAvailable] = useState<Record<string, boolean | null>>({});
+  useEffect(() => {
+    setAvailable(Object.fromEntries(key.split("\n").map((name) => [name, fontAvailable(name)])));
+  }, [key]);
+  return (name: string) => available[name] ?? null;
+}
+
 export function TypographyEditor() {
-  const { draft, update } = useStudio();
+  const { draft, update, build } = useStudio();
   const fonts = (draft.font ?? {}) as Record<string, Font>;
   const texts = (draft.text ?? {}) as Record<string, TextStyle>;
   const roles = Object.keys(fonts);
   const names = Object.keys(texts);
+  const available = useAvailability(fonts);
+  const [selectedId, select] = useSelectedItem();
+
+  const fontItems: ListItem[] = roles.map((role) => {
+    const font = fonts[role];
+    return {
+      id: `font.${role}`,
+      name: role,
+      summary: `${font.name} · ${font.weights.length} weight${font.weights.length === 1 ? "" : "s"}`,
+      ...itemStatus(
+        available(font.name) === false
+          ? { status: "warning", label: "Not in this browser, so previews show the fallback" }
+          : { status: "ok", label: `${font.name} draws in this browser` },
+        build.diagnostics,
+        `font.${role}`
+      )
+    };
+  });
+  const textItems: ListItem[] = names.map((name) => {
+    const t = texts[name];
+    return {
+      id: `text.${name}`,
+      name,
+      summary: `${t.font} ${t.weight} · ${t.size}/${t.lineHeight}`,
+      ...itemStatus(textCheck(t), build.diagnostics, `text.${name}`)
+    };
+  });
+  const selected = pickSelected(
+    selectedId,
+    [...fontItems, ...textItems].map((i) => i.id)
+  );
+  const role = selected?.startsWith("font.") ? selected.slice(5) : undefined;
+  const textName = selected?.startsWith("text.") ? selected.slice(5) : undefined;
 
   return (
     <div className={classes(editorStyles, styles)}>
       <PreviewingNote />
-      <section>
-        <h2>Fonts</h2>
-        <p className="hint">
-          Named by their job (sans, mono, display), so a theme can swap the typeface behind{" "}
-          <code>makeFontFamily(&quot;sans&quot;)</code>.
-        </p>
-        {roles.map((role, i) => (
-          // By position, so a rename doesn't remount the card.
+      <ItemList
+        title="Fonts"
+        label="font"
+        hint={
+          <>
+            Named by their job (sans, mono, display), so a theme can swap the typeface behind{" "}
+            <code>makeFontFamily(&quot;sans&quot;)</code>.
+          </>
+        }
+        items={fontItems}
+        selected={role ? selected : undefined}
+        addLabel="Add font"
+        onAdd={() => {
+          const added = ROLE_SUGGESTIONS.find((r) => !roles.includes(r)) ?? freeName(roles, "font");
+          update((d) => {
+            (d as { font?: Record<string, Font> }).font ??= {};
+            (d.font as Record<string, Font>)[added] = {
+              name: added === "mono" ? "JetBrains Mono" : "Inter",
+              fallback: added === "mono" ? "monospace" : added === "serif" ? "serif" : "sans-serif",
+              weights: ["regular", "bold"]
+            };
+          });
+          select(`font.${added}`);
+        }}
+      >
+        {role && fonts[role] && (
           <FontCard
-            key={i}
+            // By position, so a rename doesn't remount the form.
+            key={roles.indexOf(role)}
             role={role}
             font={fonts[role]}
             roles={roles}
+            available={available(fonts[role].name)}
             usedBy={Object.entries(texts)
               .filter(([, t]) => t.font === role)
               .map(([style, t]) => ({ style, weight: t.weight }))}
+            onRename={(to) => {
+              update((d) => renameFont(d, role, to));
+              select(`font.${to}`, { replace: true });
+            }}
+            onRemove={() => {
+              update((d) => removeFont(d, role));
+              select(null, { replace: true });
+            }}
           />
-        ))}
-        <ButtonRegular
-          dxVariant="outlined"
-          dxSize="dense"
-          onClick={() =>
-            update((d) => {
-              const role =
-                ROLE_SUGGESTIONS.find((r) => !roles.includes(r)) ?? freeName(roles, "font");
-              (d as { font?: Record<string, Font> }).font ??= {};
-              (d.font as Record<string, Font>)[role] = {
-                name: role === "mono" ? "JetBrains Mono" : "Inter",
-                fallback: role === "mono" ? "monospace" : role === "serif" ? "serif" : "sans-serif",
-                weights: ["regular", "bold"]
-              };
-            })
-          }
-        >
-          Add font
-        </ButtonRegular>
-      </section>
-      <section>
-        <h2>Text styles</h2>
-        <p className="hint">
-          Set all at once with <code>makeText</code>. Each uses one of your fonts, in a weight it
-          loads.
-        </p>
-        {names.map((name, i) => (
-          <TextCard key={i} name={name} style={texts[name]} names={names} fonts={fonts} />
-        ))}
-        <ButtonRegular
-          dxVariant="outlined"
-          dxSize="dense"
-          disabled={roles.length === 0}
-          title={roles.length === 0 ? "Add a font first" : undefined}
-          onClick={() =>
-            update((d) => {
-              const role = roles[0];
-              const weights = fonts[role].weights;
-              (d as { text?: Record<string, TextStyle> }).text ??= {};
-              (d.text as Record<string, TextStyle>)[freeName(names, "style")] = {
-                font: role,
-                weight: weights.includes("regular") ? "regular" : weights[0],
-                size: 16,
-                lineHeight: BODY_LINE_HEIGHT
-              };
-            })
-          }
-        >
-          Add text style
-        </ButtonRegular>
-      </section>
+        )}
+      </ItemList>
+      <ItemList
+        title="Text styles"
+        label="text style"
+        hint={
+          <>
+            Set all at once with <code>makeText</code>. Each uses one of your fonts, in a weight it
+            loads.
+          </>
+        }
+        items={textItems}
+        selected={textName ? selected : undefined}
+        addLabel="Add text style"
+        addDisabled={roles.length === 0 ? "Add a font first" : undefined}
+        onAdd={() => {
+          const added = freeName(names, "style");
+          const first = roles[0];
+          const weights = fonts[first].weights;
+          update((d) => {
+            (d as { text?: Record<string, TextStyle> }).text ??= {};
+            (d.text as Record<string, TextStyle>)[added] = {
+              font: first,
+              weight: weights.includes("regular") ? "regular" : weights[0],
+              size: 16,
+              lineHeight: BODY_LINE_HEIGHT
+            };
+          });
+          select(`text.${added}`);
+        }}
+      >
+        {textName && texts[textName] && (
+          <TextCard
+            key={names.indexOf(textName)}
+            name={textName}
+            style={texts[textName]}
+            names={names}
+            fonts={fonts}
+            onRename={(to) => {
+              update((d) => renameText(d, textName, to));
+              select(`text.${to}`, { replace: true });
+            }}
+            onRemove={() => {
+              update((d) => removeText(d, textName));
+              select(null, { replace: true });
+            }}
+          />
+        )}
+      </ItemList>
     </div>
   );
 }

@@ -30,6 +30,8 @@ const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
   sizes: { editor: <SizesEditor />, preview: <SizesPreview /> }
 };
 
+export { skipQueryOnlyRevalidation as shouldRevalidate } from "~/studio/editor/ItemList";
+
 export function loader({ params }: Route.LoaderArgs) {
   const moved = MOVED_SECTIONS[params.section];
   if (moved && !params.tab) throw redirect(moved);

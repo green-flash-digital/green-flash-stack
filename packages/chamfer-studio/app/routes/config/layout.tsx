@@ -22,6 +22,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   };
 }
 
+export { skipQueryOnlyRevalidation as shouldRevalidate } from "~/studio/editor/ItemList";
+
 export async function action({ request, context }: Route.ActionArgs) {
   return saveTokens(context.get(TokensPathContext), await request.json());
 }

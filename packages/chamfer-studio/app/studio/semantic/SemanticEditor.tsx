@@ -13,6 +13,14 @@ import { InputSelect } from "~/components/InputSelect";
 
 import { colorTokens } from "../color/palette";
 import { editorStyles, NameInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  ItemList,
+  itemStatus,
+  pickSelected,
+  useSelectedItem,
+  type ItemStatus,
+  type ListItem
+} from "../editor/ItemList";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio, type ColorMode } from "../studio.context";
 import { MODES } from "./semantic";
@@ -131,12 +139,16 @@ function RoleCard({
   name,
   role,
   roles,
-  values
+  values,
+  onRename,
+  onRemove
 }: {
   name: string;
   role: Role;
   roles: Record<string, Role>;
   values: Record<ColorMode, Map<string, string>>;
+  onRename: (to: string) => void;
+  onRemove: () => void;
 }) {
   const { update } = useStudio();
   const others = Object.keys(roles).filter((n) => n !== name);
@@ -149,16 +161,11 @@ function RoleCard({
   return (
     <div className="card">
       <div className="card-head">
-        <NameInput
-          name={name}
-          taken={others}
-          label="Role name"
-          onRename={(to) => update((d) => renameRole(d, name, to))}
-        />
+        <NameInput name={name} taken={others} label="Role name" onRename={onRename} />
         <ButtonRegular
           dxVariant="text"
           dxSize="dense"
-          onClick={() => update((d) => removeRole(d, name))}
+          onClick={onRemove}
           aria-label={`Remove ${name}`}
         >
           Remove
@@ -208,39 +215,97 @@ function RoleCard({
   );
 }
 
+/** The role's own check: its contrast with what it's drawn on, in both modes. */
+function roleCheck(
+  role: Role,
+  roles: Record<string, Role>,
+  values: Record<ColorMode, Map<string, string>>
+): { status: ItemStatus; label: string } {
+  if (!role.on) return { status: "unchecked", label: "Not checked: no On role" };
+  const on = roles[role.on];
+  if (!on) return { status: "error", label: `"${role.on}" isn't a role` };
+  const grades = MODES.map((mode) => {
+    const fg = values[mode].get(role[mode]);
+    const bg = values[mode].get(on[mode]);
+    return { mode, grade: fg && bg ? gradeContrast(fg, bg) : null };
+  });
+  const failing = grades.find((g) => !g.grade?.aa);
+  if (failing) {
+    return {
+      status: "error",
+      label: failing.grade
+        ? `Under AA in ${failing.mode} mode (${failing.grade.ratio}:1)`
+        : `No color in ${failing.mode} mode`
+    };
+  }
+  const aaa = grades.every((g) => g.grade?.aaa);
+  return { status: "ok", label: `${aaa ? "AAA" : "AA"} on ${role.on} in both modes` };
+}
+
+const PATH = "semantic";
+
 export function SemanticEditor() {
-  const { draft, update } = useStudio();
+  const { draft, update, build } = useStudio();
   const values = useTokenValues();
   const roles = (draft.semantic ?? {}) as Record<string, Role>;
   const names = Object.keys(roles);
+  const [selectedId, select] = useSelectedItem();
+
+  const items: ListItem[] = names.map((name) => {
+    const role = roles[name];
+    return {
+      id: `${PATH}.${name}`,
+      name,
+      summary: `${role.light} / ${role.dark}${role.on ? ` on ${role.on}` : ""}`,
+      swatch: values.light.get(role.light),
+      ...itemStatus(roleCheck(role, roles, values), build.diagnostics, `${PATH}.${name}`)
+    };
+  });
+  const selected = pickSelected(
+    selectedId,
+    items.map((i) => i.id)
+  );
+  const name = selected?.slice(PATH.length + 1);
 
   return (
     <div className={classes(editorStyles, styles)}>
       <PreviewingNote />
-      <section>
-        <h2>Roles</h2>
-        <p className="hint">
-          A role names a color for light mode and one for dark. Set On (text on surface) and the
-          build checks their contrast in both modes.
-        </p>
-        {names.map((name, i) => (
-          // By position, so a rename doesn't remount the card.
-          <RoleCard key={i} name={name} role={roles[name]} roles={roles} values={values} />
-        ))}
-        <ButtonRegular
-          dxVariant="outlined"
-          dxSize="dense"
-          onClick={() =>
-            update((d) => {
-              const first = [...values.light.keys()][0] ?? "";
-              d.semantic ??= {};
-              d.semantic[freeRoleName(d)] = { light: first, dark: first };
-            })
-          }
-        >
-          Add role
-        </ButtonRegular>
-      </section>
+      <ItemList
+        title="Roles"
+        label="role"
+        hint="A role names a color for light mode and one for dark. Set On (text on surface) and the build checks their contrast in both modes."
+        items={items}
+        selected={selected}
+        addLabel="Add role"
+        onAdd={() => {
+          const added = freeRoleName(draft);
+          const first = [...values.light.keys()][0] ?? "";
+          update((d) => {
+            d.semantic ??= {};
+            d.semantic[added] = { light: first, dark: first };
+          });
+          select(`${PATH}.${added}`);
+        }}
+      >
+        {name && roles[name] && (
+          <RoleCard
+            // By position, so a rename doesn't remount the form.
+            key={names.indexOf(name)}
+            name={name}
+            role={roles[name]}
+            roles={roles}
+            values={values}
+            onRename={(to) => {
+              update((d) => renameRole(d, name, to));
+              select(`${PATH}.${to}`, { replace: true });
+            }}
+            onRemove={() => {
+              update((d) => removeRole(d, name));
+              select(null, { replace: true });
+            }}
+          />
+        )}
+      </ItemList>
     </div>
   );
 }
