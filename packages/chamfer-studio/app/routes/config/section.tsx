@@ -1,14 +1,21 @@
 /**
- * Every section, until it gets its own editor and preview (Phase 5, step 3):
- * the token overview as the preview.
+ * A section's page: its own editor and preview where it has them, otherwise
+ * a placeholder editor and the token overview.
  */
+import type { ReactNode } from "react";
 import { data } from "react-router";
 
+import { ColorEditor } from "~/studio/color/ColorEditor";
+import { ColorPreview } from "~/studio/color/ColorPreview";
 import { sectionById } from "~/studio/sections";
 import { StudioSection } from "~/studio/StudioSection";
 import { TokenOverview } from "~/studio/TokenOverview";
 
 import type { Route } from "./+types/section";
+
+const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
+  color: { editor: <ColorEditor />, preview: <ColorPreview /> }
+};
 
 export function loader({ params }: Route.LoaderArgs) {
   if (!sectionById(params.section)) throw data("No such section", { status: 404 });
@@ -17,11 +24,9 @@ export function loader({ params }: Route.LoaderArgs) {
 
 export default function SectionRoute({ params }: Route.ComponentProps) {
   const section = sectionById(params.section)!;
-  return (
-    <StudioSection
-      section={section}
-      editor={<p>The {section.title.toLowerCase()} editor comes next.</p>}
-      preview={<TokenOverview />}
-    />
-  );
+  const view = VIEWS[section.id] ?? {
+    editor: <p>The {section.title.toLowerCase()} editor comes next.</p>,
+    preview: <TokenOverview />
+  };
+  return <StudioSection section={section} editor={view.editor} preview={view.preview} />;
 }
