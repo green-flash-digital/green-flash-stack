@@ -5,8 +5,7 @@
  * Built-in sections are what Studio edits. `custom.<name>` holds the values
  * of the util in `.chamfer/utils/<name>.ts`; Studio leaves it alone.
  *
- * (The older shape in ./schema.ts stays until the legacy build and Studio
- * move to this one.)
+ * (The older shape in ./schema.ts stays until Studio moves to this one.)
  */
 import { z } from "zod";
 

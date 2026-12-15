@@ -13,9 +13,9 @@ export type DiagnosticLogger = {
   warn(message: string): void;
 };
 
-/** Formats one diagnostic as a single log line, e.g. "makeTest › baseFontSize: Token …". */
+/** Formats one diagnostic as a single log line, e.g. "custom.radius.sm: Expected a number …". */
 export function formatDiagnostic(diagnostic: Diagnostic): string {
-  const where = [diagnostic.template, diagnostic.path].filter(Boolean).join(" › ");
+  const where = diagnostic.path ?? "";
   return where ? `${where}: ${diagnostic.message}` : diagnostic.message;
 }
 

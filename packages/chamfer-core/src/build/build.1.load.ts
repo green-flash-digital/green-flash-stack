@@ -46,27 +46,17 @@ export type Loaded = {
 
 /**
  * Walks up from `startDir` looking for a `.chamfer/` directory that contains
- * `tokens.json` (or a legacy `config.ts`). Returns its absolute path, or null.
+ * `tokens.json`. Returns its absolute path, or null.
  */
 export function findChamferDir(startDir: string): string | null {
   let dir = startDir;
   while (true) {
     const chamferDir = path.resolve(dir, ".chamfer");
-    if (
-      existsSync(path.resolve(chamferDir, "tokens.json")) ||
-      existsSync(path.resolve(chamferDir, "config.ts"))
-    ) {
-      return chamferDir;
-    }
+    if (existsSync(path.resolve(chamferDir, "tokens.json"))) return chamferDir;
     const parent = path.dirname(dir);
     if (parent === dir) return null;
     dir = parent;
   }
-}
-
-/** Projects with a `config.ts` (template API v1) still use the legacy build. */
-export function isLegacyProject(chamferDir: string): boolean {
-  return existsSync(path.resolve(chamferDir, "config.ts"));
 }
 
 /**

@@ -1,4 +1,4 @@
-/** Types shared by every build step (and by the legacy build). */
+/** Types shared by every build step. */
 
 export type Diagnostic = {
   level: "error" | "warning";
@@ -7,8 +7,6 @@ export type Diagnostic = {
   message: string;
   /** Where the problem is, e.g. "scales.radius.sm" or "font.weights". */
   path?: string;
-  /** The template that reported or caused the problem (legacy build). */
-  template?: string;
 };
 
 export type CompiledFile = {

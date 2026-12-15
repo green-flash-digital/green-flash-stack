@@ -22,9 +22,6 @@
     },
     "./client": "./dist/client.js",
     "./util": "./dist/util/index.js",
-    "./bootstrap": "./dist/Chamfer.js",
-    "./token-utils": "./dist/createTokenUtils.js",
-    "./built-ins": "./dist/built-ins/index.js",
     "./utils": "./dist/utils/index.js",
     "./schemas": "./dist/schemas/index.js",
     "./schema": "./dist/schemas/tokens.schema.json"

@@ -189,7 +189,7 @@ The pure parts (`compile`, `resolveBuiltInVars`) are exported for tools such as 
 | `@chamfer-css/core`        | The `Chamfer` class (build, dev), the build steps, scaffolding, `TokensFileSchema`                |
 | `@chamfer-css/core/schema` | The JSON Schema for `tokens.json`                                                                 |
 
-**Legacy:** a `.chamfer/` with a `config.ts` still builds with the old template API (`defineTemplate`, `@chamfer-css/core/built-ins`, `@chamfer-css/core/schemas`). It's deprecated and will be removed once existing token packages move to `tokens.json` + `utils/`.
+`@chamfer-css/core/schemas` is the older tokens shape that Studio still reads and writes; it goes away when Studio moves to `tokens.json`'s current shape.
 
 ## License
 

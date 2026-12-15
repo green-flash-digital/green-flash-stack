@@ -209,7 +209,7 @@ Each phase ends with a check-in.
 - `runtime.strict` / `suppressStrictWarnings` become `base.gridCheck: "error" | "warn" | "off"` (default `"error"`), actually checked: size values, manual space values and px values must be divisible by the grid.
 - Enforce kebab-case token names; remove unused settings (`font.source`, old variant schemas).
 - Fix: named color variants use their names; a hue color without a `vibe` is an error; one space default (10).
-- The old schema stays for the legacy build and Studio until Phases 4 and 5.
+- The old schema stays for Studio until Phase 5.
 - **Done 2026-12-15:** `src/util/` (`defineUtil`; 13 built-ins, each a plain `defineUtil` with a `Make<Name><Tokens>` type) exported as `@chamfer-css/core/util`; `src/schemas/schema.tokens-file.ts`; the build bundles `.chamfer/utils/*.ts`, serving `_generated/*` from memory, and writes `config.ts`, `tokens.ts`, `make<Name>.ts`, `index.ts`, `root.css`. `chamfer init` writes `tokens.json` only; `chamfer add util` writes `utils/<name>.ts` + `custom.<name>` and builds. `chamfer dev` also rebuilds when a util file is added or deleted.
 - Font weights are named by weight (`regular`, `semi-bold`); italic styles are gone, since they never made a token. Variant names in a list can't be `base`. Breakpoint `ultraWide` is `ultra-wide`; `base-baseline-grid` is `base-grid`.
 - Verified: documints' 89 legacy CSS variables match exactly (after the renames above); the test project's 27 expected type errors; 17 failure cases through the CLI (exit 1, nothing written, no temp files); `chamfer init` → `add util` → build → app typecheck end to end; `dev` picks up new and deleted util files; the JSON schema validates in editors; the legacy build's output for documints-tokens and chamfer-studio-tokens is unchanged.
@@ -220,10 +220,16 @@ Each phase ends with a check-in.
 - Optional dark mode per theme, inheriting light values unless overridden.
 - Runtime-scoped CSS (`[data-theme=…]`), plus single-theme output.
 
-### Phase 4: adopt in documints-tokens
+### Phase 4: adopt in documints-tokens (done)
 
 - Migrate it with no workarounds; its custom templates become util files in `.chamfer/utils/` (or shareable utils it exports).
 - Then migrate `chamfer-studio-tokens` and delete its custom build script.
+- **Done 2026-12-15:**
+  - documints-tokens (3c326cf): `tokens.json` in the new shape, `utils/layout.ts` (`makeLayout`, px → rem), `config.ts` and the hand-written `index.*` gone. documints itself uses `makeLayout("x")` and `semi-bold`.
+  - chamfer-studio-tokens (c3c819b): `utils/layout.ts` and `utils/radius.ts`; its `scripts/` and `config.ts` deleted; `build` is just `chamfer build`, and it exports `_generated/` directly. Studio uses the new names.
+  - The legacy build is gone: `src/build-legacy/`, the template built-ins (`src/built-ins/`), `defineTemplate`, `defineTokens`, `createTokenUtils`, `TokenManifest`, the legacy fixture and its test, the `./built-ins`, `./token-utils` and `./bootstrap` exports, and the refactor notes. A `.chamfer/` is found by its `tokens.json` only.
+  - Verified: CSS parity for both packages (documints-tokens 89/89, studio-tokens 136/136 variables; the only additions are `base-font-size` and `base-grid`); Studio typechecks, its 27 tests pass, and both its builds succeed; rebuilding both packages after the legacy removal changes nothing.
+  - Still open: documints-tokens publishes compiled JS, so its `build` still runs `tsc` and copies `root.css` into `dist/` after `chamfer build`.
 
 ### Phase 5: Studio alignment
 
@@ -231,7 +237,7 @@ Each phase ends with a check-in.
 
 ### Cleanup along the way
 
-- Retire the old template API (`defineTemplate`, `_generated/makeUtils.ts`), `chamfer-core/TEMPLATE_REFACTOR_SESSION.md`, `chamfer-core/REFACTOR.md` and `createTokenUtils`.
+- ~~Retire the old template API (`defineTemplate`, `_generated/makeUtils.ts`), `chamfer-core/TEMPLATE_REFACTOR_SESSION.md`, `chamfer-core/REFACTOR.md` and `createTokenUtils`.~~ Done in Phase 4. The old schema (`@chamfer-css/core/schemas`) goes in Phase 5.
 - Fix package metadata: the license mismatch, repository URLs, author emails, and the broken README link.
 
 ## Definition of done (v1)

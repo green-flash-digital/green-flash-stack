@@ -3,7 +3,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import definition from "../src/__tests__/.chamfer/config.js";
 import {
   addUtil,
   Chamfer,
@@ -18,10 +17,6 @@ const fail = (message: string): never => {
   console.error(message);
   process.exit(1);
 };
-
-// Legacy build (template API v1): inline definition
-const legacy = new Chamfer({ logLevel: "warn", env: "development", definition, cwd: tests });
-if (!(await legacy.build())) process.exit(1);
 
 // The build: found from the working directory, like `chamfer build`
 for (const project of ["project", "acme"]) {
