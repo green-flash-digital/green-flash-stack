@@ -97,7 +97,7 @@ const dropdownStyles = css`
 
       .title {
         font-size: ${makeRem(16)};
-        font-weight: ${makeFontWeight("source-sans-3-semiBold")};
+        font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
       }
 
       .sub-title {

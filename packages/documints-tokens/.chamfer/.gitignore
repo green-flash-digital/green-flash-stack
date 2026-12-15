@@ -1,3 +1,2 @@
 _generated/
-index.ts
-_config.*.mjs
+.utils-*.mjs

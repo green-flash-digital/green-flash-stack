@@ -19,7 +19,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./dist/index.js",
+    ".": "./dist/_generated/index.js",
     "./root.css": "./dist/root.css"
   },
   "publishConfig": {
@@ -28,6 +28,9 @@
   "scripts": {
     "build": "chamfer build && tsc --project tsconfig.tokens.json && cp .chamfer/_generated/root.css dist/root.css",
     "dev": "chamfer dev"
+  },
+  "dependencies": {
+    "@chamfer-css/core": "0.3.6"
   },
   "devDependencies": {
     "@green-flash/tsconfig": "workspace:*",

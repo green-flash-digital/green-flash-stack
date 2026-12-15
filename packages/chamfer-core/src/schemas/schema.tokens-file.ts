@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 
+import { FONT_WEIGHTS, type FontWeightName } from "../util/built-ins/fontWeights.js";
 import { VibeSchema } from "./schema.color.js";
 import { fontFamilyFallback } from "./schema.font.js";
 
@@ -156,18 +157,7 @@ export const DEFAULT_BREAKPOINTS = {
 
 // ---- font -------------------------------------------------------------------
 
-export const FONT_WEIGHTS = {
-  thin: 100,
-  "extra-light": 200,
-  light: 300,
-  regular: 400,
-  medium: 500,
-  "semi-bold": 600,
-  bold: 700,
-  "extra-bold": 800,
-  black: 900
-} as const;
-export type FontWeightName = keyof typeof FONT_WEIGHTS;
+export { FONT_WEIGHTS, type FontWeightName };
 
 const FontWeightSchema = z.enum(Object.keys(FONT_WEIGHTS) as [FontWeightName, ...FontWeightName[]]);
 

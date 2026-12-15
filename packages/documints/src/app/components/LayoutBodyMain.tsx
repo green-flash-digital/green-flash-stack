@@ -1,13 +1,13 @@
 import type { FC, ReactNode } from "react";
 
-import { makeColor, makeCustom, makeFontWeight, makeRem, makeReset } from "@documints/tokens";
+import { makeColor, makeFontWeight, makeLayout, makeRem, makeReset } from "@documints/tokens";
 import { css } from "@linaria/core";
 
 const layoutBodyMainStyles = css`
   grid-area: layout-main;
   background: ${makeColor("background")};
   position: sticky;
-  top: ${makeCustom("layout-header-height")};
+  top: ${makeLayout("header-height")};
 
   &:not(pre) {
     code {

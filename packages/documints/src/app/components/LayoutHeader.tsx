@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { NavLink } from "react-router";
 
-import { makeColor, makeCustom, makeFontWeight, makeRem, makeSpace } from "@documints/tokens";
+import { makeColor, makeFontWeight, makeLayout, makeRem, makeSpace } from "@documints/tokens";
 import { css } from "@linaria/core";
 
 import type { DocumintResolvedHeader } from "../../config/config.utils.js";
@@ -26,7 +26,7 @@ const layoutHeaderStyles = css`
     grid-template-columns: auto 1fr;
     grid-template-rows: 100%;
     gap: ${makeRem(16)};
-    max-width: ${makeCustom("layout-max-width")};
+    max-width: ${makeLayout("max-width")};
     margin: 0 auto;
   }
 `;

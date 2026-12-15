@@ -1,5 +1,5 @@
-import { FONT_WEIGHTS } from "../../schemas/schema.tokens-file.js";
 import { defineUtil, type TokenMap, type CSSVars } from "../define.js";
+import { FONT_WEIGHTS } from "./fontWeights.js";
 
 export type MakeFontWeight<T extends TokenMap = TokenMap> = (weight: T["fontWeight"]) => string;
 

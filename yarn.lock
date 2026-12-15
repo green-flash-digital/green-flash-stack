@@ -1314,6 +1314,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@documints/tokens@workspace:packages/documints-tokens"
   dependencies:
+    "@chamfer-css/core": "npm:0.3.6"
     "@green-flash/tsconfig": "workspace:*"
     "@types/node": "npm:26.1.1"
     chamfer: "workspace:*"

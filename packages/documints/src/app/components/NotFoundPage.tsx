@@ -31,7 +31,7 @@ const messageStyles = css`
 
 const linkStyles = css`
   color: ${makeColor("secondary")};
-  font-weight: ${makeFontWeight("source-sans-3-semiBold")};
+  font-weight: ${makeFontWeight("source-sans-3-semi-bold")};
   text-decoration: underline;
 `;
 
