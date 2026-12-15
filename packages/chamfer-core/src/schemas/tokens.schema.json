@@ -2,10 +2,520 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.greenflash.digital/chamfer-tokens.json",
   "title": "ChamferTokens",
-  "description": "Design token data for a chamfer-css design system — stored in tokens.json and imported by config.ts.",
+  "description": "Design token values for a chamfer-css design system (.chamfer/tokens.json). Studio edits this file; utils live in .chamfer/theme.ts.",
+  "type": "object",
   "properties": {
     "$schema": {
       "type": "string"
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "A short description explaining rationale for the choices or how they should be used",
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "strict": {
+          "type": "boolean"
+        },
+        "suppressStrictWarnings": {
+          "type": "boolean"
+        }
+      },
+      "required": ["prefix"]
+    },
+    "sizeAndSpace": {
+      "default": {
+        "baseFontSize": 16,
+        "baselineGrid": 4,
+        "size": {
+          "variants": {}
+        },
+        "space": {
+          "mode": "auto",
+          "variants": 10
+        }
+      },
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "A short description explaining rationale for the choices or how they should be used",
+          "type": "string"
+        },
+        "baseFontSize": {
+          "default": 16,
+          "type": "number"
+        },
+        "baselineGrid": {
+          "default": 4,
+          "type": "number"
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "variants": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "number"
+              },
+              "description": "Semantically named variants that describe the height of elements that can be placed inline with each other. By default, the values of the key value pairs should be divisible by the baselineGrid factor. This ensures that all mechanisms that use this are the same height so vertical rhythm is preserved using any inline element. Sizes often follow modular scaling systems (e.g., Major Third Scale, where each step is 1.25x the previous size) or the Golden Ratio (1.618x) for harmonious proportions."
+            }
+          },
+          "required": ["variants"],
+          "description": "A key in which to describe the sizing constraints of the chamfer-css utility system"
+        },
+        "space": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "manual"
+                },
+                "variants": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": ["mode", "variants"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "auto"
+                },
+                "variants": {
+                  "default": 11,
+                  "type": "number"
+                }
+              },
+              "required": ["mode"]
+            }
+          ]
+        }
+      },
+      "required": ["size", "space"]
+    },
+    "font": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "A short description explaining rationale for the choices or how they should be used",
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "const": "manual"
+        },
+        "families": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "type": "string"
+              },
+              "fallback": {
+                "default": "system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"",
+                "type": "string"
+              },
+              "styles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "thin-100",
+                    "thin-100-italic",
+                    "extraLight-200",
+                    "extraLight-200-italic",
+                    "light-300",
+                    "light-300-italic",
+                    "regular-400",
+                    "regular-400-italic",
+                    "medium-500",
+                    "medium-500-italic",
+                    "semiBold-600",
+                    "semiBold-600-italic",
+                    "bold-700",
+                    "bold-700-italic",
+                    "extraBold-800",
+                    "extraBold-800-italic",
+                    "black-900",
+                    "black-900-italic"
+                  ]
+                }
+              }
+            },
+            "required": ["family", "styles"]
+          }
+        },
+        "variants": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "familyToken": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "lineHeight": {
+                "type": "number"
+              },
+              "letterSpacing": {
+                "default": 0,
+                "type": "number"
+              }
+            },
+            "required": ["familyToken", "weight", "size", "lineHeight"]
+          }
+        }
+      },
+      "required": ["source", "families", "variants"]
+    },
+    "response": {
+      "default": {
+        "breakpoints": {
+          "mobile": 480,
+          "tablet": 768,
+          "laptop": 1024,
+          "desktop": 1280,
+          "ultraWide": 1536
+        }
+      },
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "A short description explaining rationale for the choices or how they should be used",
+          "type": "string"
+        },
+        "breakpoints": {
+          "default": {
+            "mobile": 480,
+            "tablet": 768,
+            "laptop": 1024,
+            "desktop": 1280,
+            "ultraWide": 1536
+          },
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "color": {
+      "default": {
+        "colors": {}
+      },
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "A short description explaining rationale for the choices or how they should be used",
+          "type": "string"
+        },
+        "vibe": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "jewel"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.4,
+                  "maximum": 0.65
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.14,
+                  "maximum": 0.22
+                }
+              },
+              "required": ["type", "lightness", "chroma"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "pastel"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.8,
+                  "maximum": 0.92
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.04,
+                  "maximum": 0.1
+                }
+              },
+              "required": ["type", "lightness", "chroma"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "earth"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.4,
+                  "maximum": 0.65
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 0.1
+                }
+              },
+              "required": ["type", "lightness", "chroma"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "neutral"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 0.9
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.02
+                }
+              },
+              "required": ["type", "lightness", "chroma"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "fluorescent"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.75,
+                  "maximum": 0.9
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.22,
+                  "maximum": 0.28
+                }
+              },
+              "required": ["type", "lightness", "chroma"]
+            }
+          ]
+        },
+        "colors": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hue": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "variants": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": ["hue", "variants"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "hex": {
+                    "type": "string"
+                  },
+                  "variants": {
+                    "default": 0,
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": ["hex"]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "semantic": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "light": {
+            "type": "string"
+          },
+          "dark": {
+            "type": "string"
+          }
+        },
+        "required": ["light", "dark"]
+      }
+    },
+    "custom": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "rem"
+              },
+              "value": {
+                "type": "number"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "value", "description"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "value", "description"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": ["type", "value", "description"]
+          }
+        ]
+      }
+    },
+    "scales": {
+      "default": {},
+      "description": "Named scales whose values Studio edits; utils for them live in theme.ts",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      }
     }
   }
 }

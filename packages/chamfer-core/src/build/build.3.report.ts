@@ -5,7 +5,7 @@
  * build may continue to the write stage. Any error stops the build, so
  * nothing is written.
  */
-import type { Diagnostic } from "./build.2.compile.js";
+import type { Diagnostic } from "./types.js";
 
 /** The logging methods this stage needs (satisfied by `Isoscribe`). */
 export type DiagnosticLogger = {

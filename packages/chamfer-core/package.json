@@ -21,6 +21,7 @@
       "default": "./dist/Chamfer.js"
     },
     "./client": "./dist/client.js",
+    "./theme": "./dist/theme/index.js",
     "./bootstrap": "./dist/Chamfer.js",
     "./token-utils": "./dist/createTokenUtils.js",
     "./built-ins": "./dist/built-ins/index.js",
@@ -59,7 +60,6 @@
     "@types/express": "5.0.6",
     "@types/node": "26.1.1",
     "tsx": "4.23.0",
-    "wrangler": "4.110.0",
-    "zod-to-json-schema": "3.25.2"
+    "wrangler": "4.110.0"
   }
 }

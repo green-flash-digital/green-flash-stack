@@ -5,6 +5,7 @@ import { CustomSchema } from "./schema.custom.js";
 import { FontSchema } from "./schema.font.js";
 import { ResponseSchema } from "./schema.response.js";
 import { RuntimeSchema } from "./schema.runtime.js";
+import { ScalesSchema } from "./schema.scales.js";
 import { SemanticSchema } from "./schema.semantic.js";
 import { SizeAndSpaceSchema } from "./schema.size-and-space.js";
 
@@ -15,7 +16,8 @@ export const ConfigSchema = z.object({
   response: ResponseSchema,
   color: ColorSchema,
   semantic: SemanticSchema,
-  custom: CustomSchema
+  custom: CustomSchema,
+  scales: ScalesSchema
 });
 export type ChamferConfig = z.infer<typeof ConfigSchema>;
 

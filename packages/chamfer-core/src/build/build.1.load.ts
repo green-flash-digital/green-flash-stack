@@ -1,44 +1,48 @@
 /**
- * Build stage 1: load.
+ * Build step 1: load.
  *
- * Finds the project's `.chamfer/` directory and resolves its token
- * definition from `config.ts` or `tokens.json`.
+ * All reading happens here: `tokens.json`, and the project's `theme.ts`,
+ * bundled once into a temp module. Problems become diagnostics, not throws.
  */
 import { existsSync } from "node:fs";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-import esbuild from "esbuild";
+import esbuild, { type Plugin } from "esbuild";
 
-import type { ChamferDefinition } from "../defineTokens.js";
-import { TokensSchema } from "../schemas/schema.js";
+import { ConfigSchema, type ChamferConfig } from "../schemas/schema.js";
+import type { Theme, Tokens } from "../theme/theme.js";
+import type { Diagnostic } from "./types.js";
 
-export type LoadedChamferDefinition = {
-  definition: ChamferDefinition;
-  /**
-   * Which file the definition came from.
-   */
-  source: "config.ts" | "tokens.json";
-  /**
-   * Absolute paths of every local file the definition depends on (config.ts,
-   * tokens.json, any custom template files it imports). This is what `dev`
-   * watches, so editing an imported template file triggers a rebuild too.
-   */
+export type ResolvedTokens = { prefix: string; tokens: Tokens };
+
+/** Runs `theme.ts` against the given tokens, in memory. */
+export type EvaluateTheme = (resolved: ResolvedTokens) => Promise<Theme<Tokens, unknown>>;
+
+export type Loaded = {
+  config?: ChamferConfig;
+  /** The JSON Schema for tokens.json, from this package; written into _generated/ for editors. */
+  jsonSchema?: string;
+  evaluateTheme?: EvaluateTheme;
+  diagnostics: Diagnostic[];
+  /** Absolute paths of every local file the build depends on; `dev` watches them. */
   inputs: string[];
+  /** Removes the temp module. Always call it. */
+  dispose(): Promise<void>;
 };
 
 /**
  * Walks up from `startDir` looking for a `.chamfer/` directory that contains
- * either `config.ts` or `tokens.json`. Returns the absolute path to that
- * `.chamfer/` directory, or null.
+ * `tokens.json` (or a legacy `config.ts`). Returns its absolute path, or null.
  */
 export function findChamferDir(startDir: string): string | null {
   let dir = startDir;
   while (true) {
     const chamferDir = path.resolve(dir, ".chamfer");
     if (
-      existsSync(path.resolve(chamferDir, "config.ts")) ||
-      existsSync(path.resolve(chamferDir, "tokens.json"))
+      existsSync(path.resolve(chamferDir, "tokens.json")) ||
+      existsSync(path.resolve(chamferDir, "config.ts"))
     ) {
       return chamferDir;
     }
@@ -48,75 +52,143 @@ export function findChamferDir(startDir: string): string | null {
   }
 }
 
-function isChamferDefinition(value: unknown): value is ChamferDefinition {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "config" in value &&
-    "templates" in value &&
-    Array.isArray((value as { templates: unknown }).templates)
-  );
+/** Projects with a `theme.ts` use this build; others use the legacy one. */
+export function hasTheme(chamferDir: string): boolean {
+  return existsSync(path.resolve(chamferDir, "theme.ts"));
 }
 
-/**
- * Resolves the project's token definition from a `.chamfer/` directory.
- *
- * `config.ts` is the entry point when it exists. Its default export may be
- * either:
- *   - the result of `defineTokens({ tokens, templates })` (custom templates), or
- *   - a plain tokens object (e.g. `import tokens from "./tokens.json"; export default tokens;`)
- *
- * Without a `config.ts`, `tokens.json` is read directly.
- *
- * `config.ts` is compiled with esbuild into a temporary `.mjs` file (same
- * approach fizmoo uses for `.fizmoo/config.ts`) so it can import JSON,
- * TypeScript template files and `@chamfer-css/core` without the consumer
- * needing a TS loader.
- */
-export async function loadChamferDefinition(chamferDir: string): Promise<LoadedChamferDefinition> {
-  const configFile = path.resolve(chamferDir, "config.ts");
-  const tokensFile = path.resolve(chamferDir, "tokens.json");
+const TOKENS_KEY = Symbol.for("chamfer.resolved-tokens");
 
-  if (!existsSync(configFile)) {
-    const raw = JSON.parse(await readFile(tokensFile, "utf8"));
-    return {
-      definition: { config: TokensSchema.parse(raw), templates: [] },
-      source: "tokens.json",
-      inputs: [tokensFile]
-    };
+/**
+ * Where tokens.json's `$schema` should point: the copy the build writes,
+ * which always matches the installed chamfer version and needs no network.
+ */
+export const TOKENS_SCHEMA_REF = "./_generated/tokens.schema.json";
+
+/**
+ * `theme.ts` imports `./_generated/tokens.js`. Serve it from memory instead,
+ * so compile can run the theme against tokens that aren't on disk yet and
+ * nothing is written until every step succeeds. This also lets the very
+ * first build work before `_generated/` exists.
+ */
+const inMemoryTokens: Plugin = {
+  name: "chamfer-in-memory-tokens",
+  setup(build) {
+    build.onResolve({ filter: /_generated\/tokens(\.js|\.ts)?$/ }, () => ({
+      path: "resolved-tokens",
+      namespace: "chamfer"
+    }));
+    build.onLoad({ filter: /.*/, namespace: "chamfer" }, () => ({
+      contents: `export default globalThis[Symbol.for("chamfer.resolved-tokens")];`,
+      loader: "js"
+    }));
+  }
+};
+
+export async function load(chamferDir: string): Promise<Loaded> {
+  const diagnostics: Diagnostic[] = [];
+  const tokensFile = path.resolve(chamferDir, "tokens.json");
+  const themeFile = path.resolve(chamferDir, "theme.ts");
+  // Inside .chamfer/ so the bundle's bare imports (@chamfer-css/core/theme)
+  // resolve from the project's own node_modules.
+  const outfile = path.resolve(chamferDir, `.theme-${process.pid}-${Date.now()}.mjs`);
+  const loaded: Loaded = {
+    diagnostics,
+    inputs: [tokensFile],
+    dispose: () => rm(outfile, { force: true })
+  };
+
+  // tokens.json
+  let raw: unknown;
+  try {
+    raw = JSON.parse(await readFile(tokensFile, "utf8"));
+  } catch (error) {
+    diagnostics.push({
+      level: "error",
+      code: "tokens-unreadable",
+      message: `Can't read tokens.json: ${(error as Error).message}`
+    });
+  }
+  if (raw !== undefined) {
+    const schemaRef = (raw as { $schema?: unknown }).$schema;
+    if (schemaRef !== TOKENS_SCHEMA_REF) {
+      diagnostics.push({
+        level: "warning",
+        code: "tokens-schema-ref",
+        message: `Set "$schema": "${TOKENS_SCHEMA_REF}" so your editor validates tokens.json.`,
+        path: "$schema"
+      });
+    }
+    const parsed = ConfigSchema.safeParse(raw);
+    if (parsed.success) loaded.config = parsed.data;
+    for (const issue of parsed.error?.issues ?? []) {
+      diagnostics.push({
+        level: "error",
+        code: "tokens-invalid",
+        message: issue.message,
+        path: issue.path.join(".")
+      });
+    }
   }
 
-  const tempFile = path.resolve(chamferDir, `_config.${Date.now()}.mjs`);
+  // The JSON Schema that ships with this package (src/ in dev, dist/ when published)
+  try {
+    loaded.jsonSchema = await readFile(
+      new URL("../schemas/tokens.schema.json", import.meta.url),
+      "utf8"
+    );
+  } catch {
+    diagnostics.push({
+      level: "warning",
+      code: "tokens-schema-missing",
+      message:
+        "This @chamfer-css/core install has no tokens.schema.json; editor validation is unavailable."
+    });
+  }
+
+  // theme.ts, bundled once
   try {
     const result = await esbuild.build({
-      entryPoints: [configFile],
-      outfile: tempFile,
+      entryPoints: [themeFile],
+      outfile,
       bundle: true,
       format: "esm",
       platform: "node",
       packages: "external",
       metafile: true,
-      logLevel: "silent"
+      logLevel: "silent",
+      plugins: [inMemoryTokens]
     });
-
-    const inputs = Object.keys(result.metafile.inputs)
-      .map((input) => path.resolve(process.cwd(), input))
-      .filter((input) => !input.includes(`${path.sep}node_modules${path.sep}`));
-
-    const mod = await import(tempFile);
-    const exported: unknown = mod.default;
-    if (exported === undefined) {
-      throw new Error(
-        `${path.relative(process.cwd(), configFile)} must have a default export: \`export default defineTokens({ tokens, templates: [] })\``
-      );
+    loaded.inputs.push(
+      ...Object.keys(result.metafile.inputs)
+        .filter((input) => !input.startsWith("chamfer:"))
+        .map((input) => path.resolve(input))
+    );
+    let run = 0;
+    loaded.evaluateTheme = async (resolved) => {
+      (globalThis as Record<symbol, unknown>)[TOKENS_KEY] = resolved;
+      // A fresh module instance per evaluation, so `dev` rebuilds see new tokens.
+      const mod = (await import(`${pathToFileURL(outfile).href}?run=${run++}`)) as {
+        theme?: Theme<Tokens, unknown>;
+      };
+      if (!mod.theme?.tokens) {
+        throw new Error("theme.ts must `export const theme = createTheme(tokens)…`");
+      }
+      return mod.theme;
+    };
+  } catch (error) {
+    const errors = (
+      error as { errors?: { text: string; location?: { file: string; line: number } | null }[] }
+    ).errors ?? [{ text: (error as Error).message }];
+    for (const e of errors) {
+      const where = e.location ? ` (${e.location.file}:${e.location.line})` : "";
+      diagnostics.push({
+        level: "error",
+        code: "theme-unbuildable",
+        message: `theme.ts: ${e.text}${where}`
+      });
     }
-
-    const definition: ChamferDefinition = isChamferDefinition(exported)
-      ? exported
-      : { config: TokensSchema.parse(exported), templates: [] };
-
-    return { definition, source: "config.ts", inputs };
-  } finally {
-    await rm(tempFile, { force: true }).catch(() => {});
   }
+
+  return loaded;
 }

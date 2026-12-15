@@ -3,5 +3,5 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["src/__tests__/**/*.ts"]
+  "include": ["src/__tests__/**/*.ts", "src/__tests__/theme/.chamfer/**/*.ts"]
 }

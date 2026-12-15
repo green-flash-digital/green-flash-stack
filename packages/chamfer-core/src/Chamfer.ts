@@ -7,8 +7,10 @@ import { watch } from "chokidar";
 import type { IsoScribeLogLevel } from "isoscribe";
 import { Isoscribe, printAsBullets } from "isoscribe";
 
-import { findChamferDir, loadChamferDefinition } from "./build/build.1.load.js";
-import { compileTokens } from "./build/build.2.compile.js";
+import { compileTokens } from "./build-legacy/compile.js";
+import { loadChamferDefinition } from "./build-legacy/load.js";
+import { findChamferDir, hasTheme, load } from "./build/build.1.load.js";
+import { compile } from "./build/build.2.compile.js";
 import { reportDiagnostics } from "./build/build.3.report.js";
 import { writeCompiledFiles } from "./build/build.4.write.js";
 import { defineTemplate } from "./built-ins/types.js";
@@ -17,10 +19,15 @@ import { TokensSchema, type ChamferConfig } from "./schemas/schema.js";
 
 export { defineTokens } from "./defineTokens.js";
 export type { ChamferConfigInput, ChamferDefinition } from "./defineTokens.js";
-export { findChamferDir, loadChamferDefinition } from "./build/build.1.load.js";
-export type { LoadedChamferDefinition } from "./build/build.1.load.js";
-export { compileTokens } from "./build/build.2.compile.js";
-export type { CompileResult, CompiledFile, Diagnostic } from "./build/build.2.compile.js";
+// The theme build (projects with .chamfer/theme.ts)
+export { findChamferDir, hasTheme, load } from "./build/build.1.load.js";
+export type { EvaluateTheme, Loaded, ResolvedTokens } from "./build/build.1.load.js";
+export { checkScales, compile, resolveTokens } from "./build/build.2.compile.js";
+export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
+// The legacy build (template API v1)
+export { loadChamferDefinition } from "./build-legacy/load.js";
+export type { LoadedChamferDefinition } from "./build-legacy/load.js";
+export { compileTokens } from "./build-legacy/compile.js";
 export { formatDiagnostic, reportDiagnostics } from "./build/build.3.report.js";
 export { writeCompiledFiles } from "./build/build.4.write.js";
 import type { TemplateInput, TokenTemplate } from "./built-ins/types.js";
@@ -221,6 +228,10 @@ export class Chamfer {
    * failure; the CLI uses the result to exit non-zero.
    */
   async build(options?: GetConfigOptions & { extraTemplates?: TokenTemplate[] }): Promise<boolean> {
+    if (!this._inlineDefinition) {
+      const chamferDir = findChamferDir(process.cwd());
+      if (chamferDir && hasTheme(chamferDir)) return this._buildTheme(chamferDir);
+    }
     try {
       // 1. Load
       const config = await this.getConfig(options);
@@ -255,13 +266,55 @@ export class Chamfer {
   }
 
   /**
-   * Builds, then rebuilds whenever `config.ts`, `tokens.json` or any local
-   * file `config.ts` imports (e.g. custom template files) changes. Rebuilds
+   * The theme build, for projects with `.chamfer/theme.ts`:
+   *   1. load    — read tokens.json; bundle theme.ts once
+   *   2. compile — resolve tokens, run the theme against them in memory, emit files
+   *   3. report  — log diagnostics; stop on any error
+   *   4. write   — format, then replace `_generated/` in one go
+   * Nothing is written unless every step succeeds.
+   */
+  private async _buildTheme(chamferDir: string): Promise<boolean> {
+    this._log.info("Building chamfer-css theme");
+    const loaded = await load(chamferDir);
+    try {
+      this._inputs = loaded.inputs;
+      const result = await compile(loaded);
+      const errorCount = reportDiagnostics(
+        [...loaded.diagnostics, ...result.diagnostics],
+        this._log
+      );
+      if (errorCount > 0 || !result.ok) {
+        this._log.error(`Build failed with ${errorCount} error(s). No files were written.`);
+        return false;
+      }
+      await writeCompiledFiles({
+        chamferDir,
+        files: result.files,
+        clean: ["_generated"],
+        onFormatError: (message) => this._log.warn(message)
+      });
+      this._log.success(
+        `Built the theme in ${path.relative(process.cwd(), chamferDir) || ".chamfer"}`
+      );
+      return true;
+    } catch (error) {
+      this.printError(error);
+      return false;
+    } finally {
+      await loaded.dispose();
+    }
+  }
+
+  /**
+   * Builds, then rebuilds whenever an input changes: `tokens.json`, `theme.ts`
+   * and every local file it imports (or, for legacy projects, `config.ts` and
+   * the template files it imports). Rebuilds
    * never overlap: changes made during a build trigger one more build after it.
    */
   async dev() {
     let ok = await this.build({ noCache: true });
-    if (!ok && !this._config) return;
+    // Nothing to watch if loading never got far enough to know the inputs.
+    if (!ok && this._inputs.length === 0) return;
 
     let counter = 1;
     const watched = new Set(this._inputs);

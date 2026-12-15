@@ -7,6 +7,11 @@ import { Chamfer } from "../src/Chamfer.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cwd = path.resolve(__dirname, "../src/__tests__");
 
-const chamfer = new Chamfer({ logLevel: "warn", env: "development", definition, cwd });
-const ok = await chamfer.build();
-if (!ok) process.exit(1);
+// Legacy build (template API v1): inline definition
+const legacy = new Chamfer({ logLevel: "warn", env: "development", definition, cwd });
+if (!(await legacy.build())) process.exit(1);
+
+// Theme build: found from the working directory, like `chamfer build`
+process.chdir(path.resolve(__dirname, "../src/__tests__/theme"));
+const theme = new Chamfer({ logLevel: "warn", env: "development" });
+if (!(await theme.build())) process.exit(1);

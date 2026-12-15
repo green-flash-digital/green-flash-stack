@@ -895,7 +895,6 @@ __metadata:
     typescript: "npm:6.0.3"
     wrangler: "npm:4.110.0"
     zod: "npm:4.4.3"
-    zod-to-json-schema: "npm:3.25.2"
   languageName: unknown
   linkType: soft
 
@@ -13919,15 +13918,6 @@ __metadata:
     cookie: "npm:^1.0.2"
     youch-core: "npm:^0.3.3"
   checksum: 10c0/588d65aa5837a46c8473cf57a9129115383f57aad5899915d37005950decfefc66bec85b8a1262dbefd623a122c279095074655889317311a554f9c2e290a5b3
-  languageName: node
-  linkType: hard
-
-"zod-to-json-schema@npm:3.25.2":
-  version: 3.25.2
-  resolution: "zod-to-json-schema@npm:3.25.2"
-  peerDependencies:
-    zod: ^3.25.28 || ^4
-  checksum: 10c0/dd300554393903022487688af14fbda5c719ba8179702bb55b3aa86318830467f0f7beb7d654036975ac963dc4843b72e59636448bfff9a0608f277bb6a14939
   languageName: node
   linkType: hard
 
