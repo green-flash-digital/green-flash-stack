@@ -8,6 +8,7 @@ import { StudioProvider } from "~/studio/studio.context";
 import { StudioNav, navCollapsedFromCookie } from "~/studio/StudioNav";
 import { StudioTopBar } from "~/studio/StudioTopBar";
 import { readTokens, saveTokens } from "~/studio/tokens.server";
+import { StudioFonts } from "~/studio/typography/StudioFonts";
 
 import type { Route } from "./+types/layout";
 
@@ -61,6 +62,7 @@ export default function ConfigLayout() {
   }
   return (
     <StudioProvider tokens={read.tokens} tokensPath={tokensPath}>
+      <StudioFonts />
       <div className={shellStyles}>
         <StudioNav initialCollapsed={navCollapsed} />
         <StudioTopBar />

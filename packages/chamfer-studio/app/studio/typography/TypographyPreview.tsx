@@ -7,7 +7,7 @@
  * warning when the browser doesn't have the typeface (specimens then fall
  * back).
  */
-import { useEffect, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { gradeContrast } from "@chamfer-css/core/color";
 import { cssVarName } from "@chamfer-css/core/runtime";
@@ -25,11 +25,11 @@ import { ContrastGrades, previewPageStyles, PreviewToolbar } from "../contrast/C
 import { MODES, semanticRoles, type SemanticRole } from "../semantic/semantic";
 import type { ColorMode } from "../studio.context";
 import { useStudio } from "../studio.context";
+import { useFontAvailability } from "./StudioFonts";
 import {
   BODY_LINE_HEIGHT,
   letterSpacingEm,
   FONT_WEIGHTS,
-  fontAvailable,
   typographyOf,
   gradeText,
   textVars,
@@ -341,19 +341,10 @@ export function TypographyPreview() {
     choice ?? (pairs.find((r) => r.name === "text") ?? pairs[0])?.name ?? BLACK_ON_WHITE;
   const colors = colorsFor(selected, roles);
 
-  // Only the browser can tell which fonts it has; measured after mount.
+  // Only the browser can tell which fonts it has; measured after mount and as they load.
   const familyNames = Object.values(font).map((f) => f.name);
-  const [available, setAvailable] = useState<Record<string, boolean>>({});
-  const namesKey = familyNames.join("\n");
-  useEffect(() => {
-    const check = () =>
-      setAvailable(Object.fromEntries(familyNames.map((n) => [n, fontAvailable(n) !== false])));
-    check();
-    // Web fonts may finish loading later.
-    document.fonts?.ready.then(check);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the names
-  }, [namesKey]);
-  const missing = familyNames.filter((n) => available[n] === false);
+  const available = useFontAvailability(familyNames);
+  const missing = [...new Set(familyNames)].filter((n) => available(n) === false);
 
   const variants = Object.entries(text);
   if (!rootCss) return <p>Building…</p>;
@@ -431,7 +422,7 @@ export function TypographyPreview() {
             <div className="family-head">
               <strong>{key}</strong>
               <span>“{family.name}”</span>
-              {available[family.name] === false && (
+              {available(family.name) === false && (
                 <span className="bad">not in this browser; showing the fallback</span>
               )}
             </div>

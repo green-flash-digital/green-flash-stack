@@ -66,13 +66,19 @@ function itemHref(params: URLSearchParams, id: string) {
 }
 
 const styles = css`
-  > .hint {
+  /* Heading, hint, list, Add: one group, tighter than the gap between sections. */
+  && > h2 {
+    margin-bottom: ${makeSpace(4)};
+  }
+
+  && > p.hint {
     margin-bottom: ${makeSpace(8)};
   }
 
   ul {
     list-style: none;
-    margin: 0 0 ${makeSpace(8)};
+    /* Rows bleed into the gutter, so dots line up with the heading's text. */
+    margin: 0 -${makeSpace(8)} ${makeSpace(8)};
     padding: 0;
     display: grid;
     gap: ${makeRem(2)};
@@ -83,7 +89,8 @@ const styles = css`
     grid-template-columns: ${makeRem(8)} auto minmax(0, 1fr);
     align-items: center;
     gap: ${makeSpace(8)};
-    padding: ${makeSpace(8)} ${makeSpace(8)};
+    padding: ${makeSpace(4)} ${makeRem(7)};
+    min-height: ${makeRem(32)};
     border-radius: ${makeRem(6)};
     border: 1px solid transparent;
     color: inherit;
@@ -122,6 +129,8 @@ const styles = css`
     display: flex;
     align-items: center;
     gap: ${makeSpace(8)};
+    font-size: ${makeRem(14)};
+    line-height: 1.4;
     font-weight: 600;
   }
 
@@ -139,6 +148,7 @@ const styles = css`
     text-align: right;
     font-family: ${makeFontFamily("mono")};
     font-size: ${makeRem(12)};
+    line-height: 1.4;
     opacity: 0.7;
   }
 

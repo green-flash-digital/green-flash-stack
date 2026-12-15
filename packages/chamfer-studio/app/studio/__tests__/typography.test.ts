@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { compileDraft, type TokensDraft } from "../studio.compile";
 import {
+  googleFontsHref,
   gradeText,
   removeFont,
   renameFont,
@@ -77,5 +78,13 @@ describe("typography edits", () => {
     expect(Object.keys((d.themes!.glass as { text: object }).text)).toEqual(["copy"]);
     removeFont(d, "mono");
     expect(Object.keys(d.font!)).toEqual(["sans"]);
+  });
+});
+
+describe("googleFontsHref", () => {
+  it("asks for just the loaded weights, in order, with spaces as +", () => {
+    expect(googleFontsHref("Source Sans 3", ["bold", "regular", "semi-bold"])).toBe(
+      "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap"
+    );
   });
 });

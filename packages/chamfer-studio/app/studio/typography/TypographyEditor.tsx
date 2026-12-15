@@ -25,9 +25,9 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { useStudio } from "../studio.context";
+import { useFontAvailability } from "./StudioFonts";
 import {
   BODY_LINE_HEIGHT,
-  fontAvailable,
   FONT_WEIGHTS,
   freeName,
   GENERIC_FALLBACKS,
@@ -478,25 +478,13 @@ function textCheck(style: TextStyle): { status: ItemStatus; label: string } {
   };
 }
 
-/** Whether each typeface draws in this browser; measured after hydration. */
-function useAvailability(fonts: Record<string, Font>) {
-  const key = Object.values(fonts)
-    .map((f) => f.name)
-    .join("\n");
-  const [available, setAvailable] = useState<Record<string, boolean | null>>({});
-  useEffect(() => {
-    setAvailable(Object.fromEntries(key.split("\n").map((name) => [name, fontAvailable(name)])));
-  }, [key]);
-  return (name: string) => available[name] ?? null;
-}
-
 export function TypographyEditor() {
   const { draft, update, build } = useStudio();
   const fonts = (draft.font ?? {}) as Record<string, Font>;
   const texts = (draft.text ?? {}) as Record<string, TextStyle>;
   const roles = Object.keys(fonts);
   const names = Object.keys(texts);
-  const available = useAvailability(fonts);
+  const available = useFontAvailability(Object.values(fonts).map((f) => f.name));
   const [selectedId, select] = useSelectedItem();
 
   const fontItems: ListItem[] = roles.map((role) => {

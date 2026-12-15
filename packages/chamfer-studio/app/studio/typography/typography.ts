@@ -88,6 +88,18 @@ export function gradeText(t: TextStyle): TextGrade {
 }
 
 /**
+ * A Google Fonts stylesheet for a typeface in just the weights it loads, so
+ * Studio can draw what tokens.json names. Families Google doesn't have just
+ * fail to load; the preview then shows the fallback and says so.
+ */
+export function googleFontsHref(name: string, weights: FontWeightName[]): string {
+  const numbers = [...new Set(weights.map((w) => FONT_WEIGHTS[w]))].sort((a, b) => a - b);
+  const family = encodeURIComponent(name.trim()).replaceAll("%20", "+");
+  const axis = numbers.length > 0 ? `:wght@${numbers.join(";")}` : "";
+  return `https://fonts.googleapis.com/css2?family=${family}${axis}&display=swap`;
+}
+
+/**
  * Whether the browser can draw this typeface (installed, or loaded by the
  * page): text measured in it differs from the generic fallbacks. null on the
  * server.
