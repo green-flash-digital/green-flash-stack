@@ -28,10 +28,9 @@ export const editorStyles = css`
 
   h2 {
     margin: 0 0 ${makeSpace(8)};
-    font-size: ${makeRem(13)};
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.6;
+    font-size: ${makeRem(16)};
+    font-weight: ${makeFontWeight("bold")};
+    line-height: 1.4;
   }
 
   .note {

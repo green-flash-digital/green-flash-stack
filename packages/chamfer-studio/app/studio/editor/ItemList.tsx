@@ -67,8 +67,16 @@ function itemHref(params: URLSearchParams, id: string) {
 
 const styles = css`
   /* Heading, hint, list, Add: one group, tighter than the gap between sections. */
-  && > h2 {
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: ${makeSpace(8)};
     margin-bottom: ${makeSpace(4)};
+
+    h2 {
+      margin: 0;
+    }
   }
 
   && > p.hint {
@@ -202,7 +210,18 @@ export function ItemList({
   }, [selected]);
   return (
     <section className={styles}>
-      <h2>{title}</h2>
+      <div className="head">
+        <h2>{title}</h2>
+        <ButtonRegular
+          dxVariant="outlined"
+          dxSize="dense"
+          disabled={Boolean(addDisabled)}
+          title={addDisabled}
+          onClick={onAdd}
+        >
+          {addLabel}
+        </ButtonRegular>
+      </div>
       {hint && <p className="hint">{hint}</p>}
       {items.length === 0 ? (
         <p className="hint">No {label}s yet.</p>
@@ -234,15 +253,6 @@ export function ItemList({
           ))}
         </ul>
       )}
-      <ButtonRegular
-        dxVariant="outlined"
-        dxSize="dense"
-        disabled={Boolean(addDisabled)}
-        title={addDisabled}
-        onClick={onAdd}
-      >
-        {addLabel}
-      </ButtonRegular>
       <div className="detail" ref={detail}>
         {children}
       </div>
