@@ -329,6 +329,8 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
         - Overview → Foundations → Color (Palette | Roles tabs) → Type → Space → Sizes → Breakpoints.
         - Semantic becomes Color › Roles, and Space & size splits in two.
         - Old URLs redirect, and `/config` lands on Overview (a placeholder at first).
+        - Added on the way: the narrow icon bar on the far left is gone. The section nav is the only sidebar: icons and labels, collapsible to icons only, with the choice kept in a cookie so the server renders it the same way.
+        - **Done 2026-12-15.** Tabs are routes (`/config/color/palette`, `/config/color/roles`). `/config/color` redirects to its first tab; `semantic`, `typography` and `base` redirect to their new homes.
      2. List + detail editing:
         - A shared list (status dot, name, summary, Add) where the selected item opens its form.
         - The selection lives in the URL (`?item=primary`), so the Overview, previews and Back can point at items.

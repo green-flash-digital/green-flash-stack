@@ -321,32 +321,24 @@ function Target({
   );
 }
 
-export function SpacePreview() {
+/** Sizes as targets people tap or click: the Sizes section's preview. */
+export function SizesPreview() {
   const { css: rootCss, draft, theme } = useStudio();
   const prefix = draft.prefix ?? "";
   const { grid, fontSize } = baseOf(draft, theme);
-  const steps = spaceSteps(rootCss, prefix, theme);
+  const stepPx = spaceSteps(rootCss, prefix, theme).map((s) => s.px);
   const sizes = sizeTokens(rootCss, prefix, theme);
-  const stepPx = steps.map((s) => s.px);
 
   if (!rootCss) return <p>Building…</p>;
-
   const grades = sizes.map((s) => gradeTarget(s.px, stepPx));
-  const offGrid = steps.filter((s) => !onGrid(s.px, grid)).length;
-  const largest = Math.max(...stepPx, 1);
-  // Real size is too small to read; scale the ruler up, by a whole number.
-  const scale = Math.min(12, Math.max(1, Math.floor(480 / largest)));
 
   return (
     <div className={classes(previewPageStyles, styles)}>
       <p className="summary">
         {sizes.length === 0
-          ? "No sizes yet. "
-          : `${grades.filter((g) => g.aa).length} of ${sizes.length} sizes meet the ${TARGET_AA}px target minimum (AA), ${grades.filter((g) => g.aaa).length} meet ${TARGET_AAA}px (AAA). `}
-        {steps.length} space steps,{" "}
-        {offGrid === 0 ? `all on the ${grid}px grid` : `${offGrid} off the ${grid}px grid`}.
-        Everything is written in rem too, so it grows with the browser&apos;s text size (WCAG
-        1.4.4).
+          ? "No sizes yet."
+          : `${grades.filter((g) => g.aa).length} of ${sizes.length} sizes meet the ${TARGET_AA}px target minimum (AA), ${grades.filter((g) => g.aaa).length} meet ${TARGET_AAA}px (AAA).`}{" "}
+        Sizes are written in rem too, so they grow with the browser&apos;s text size (WCAG 1.4.4).
       </p>
 
       <h2>Sizes as targets</h2>
@@ -373,6 +365,32 @@ export function SpacePreview() {
       ) : (
         <p className="hint">Add a size (a button or input height) to see it here.</p>
       )}
+    </div>
+  );
+}
+
+/** Space steps on a ruler over the grid: the Space section's preview. */
+export function SpacePreview() {
+  const { css: rootCss, draft, theme } = useStudio();
+  const prefix = draft.prefix ?? "";
+  const { grid } = baseOf(draft, theme);
+  const steps = spaceSteps(rootCss, prefix, theme);
+  const stepPx = steps.map((s) => s.px);
+
+  if (!rootCss) return <p>Building…</p>;
+
+  const offGrid = steps.filter((s) => !onGrid(s.px, grid)).length;
+  const largest = Math.max(...stepPx, 1);
+  // Real size is too small to read; scale the ruler up, by a whole number.
+  const scale = Math.min(12, Math.max(1, Math.floor(480 / largest)));
+
+  return (
+    <div className={classes(previewPageStyles, styles)}>
+      <p className="summary">
+        {steps.length} space steps,{" "}
+        {offGrid === 0 ? `all on the ${grid}px grid` : `${offGrid} off the ${grid}px grid`}, written
+        in rem too, so they grow with the browser&apos;s text size (WCAG 1.4.4).
+      </p>
 
       <h2>Space steps</h2>
       <p className="hint">

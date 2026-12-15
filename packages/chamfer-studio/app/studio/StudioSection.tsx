@@ -3,11 +3,12 @@
  * it) and its preview on the right.
  */
 import type { ReactNode } from "react";
+import { NavLink } from "react-router";
 
 import { makeColor, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
-import type { Section } from "./sections";
+import type { Section, SectionTab } from "./sections";
 import { useStudio } from "./studio.context";
 import { StudioDiagnostics } from "./StudioDiagnostics";
 import { StudioPreview } from "./StudioPreview";
@@ -42,6 +43,32 @@ const styles = css`
     opacity: 0.7;
   }
 
+  .tabs {
+    display: flex;
+    gap: ${makeSpace(4)};
+    margin: 0 0 ${makeSpace(12)};
+    border-bottom: 1px solid ${makeColor("neutral", { opacity: 0.12 })};
+
+    a {
+      padding: ${makeSpace(8)} ${makeSpace(12)};
+      margin-bottom: -1px;
+      border-bottom: 2px solid transparent;
+      font-size: ${makeRem(14)};
+      color: inherit;
+      opacity: 0.7;
+      text-decoration: none;
+
+      &:hover {
+        opacity: 1;
+      }
+
+      &.active {
+        opacity: 1;
+        border-bottom-color: ${makeColor("primary-500")};
+      }
+    }
+  }
+
   .preview {
     display: flex;
     flex-direction: column;
@@ -66,10 +93,13 @@ const styles = css`
 
 export function StudioSection({
   section,
+  tab,
   editor,
   preview
 }: {
   section: Section;
+  /** The open tab, for sections that have tabs. */
+  tab?: SectionTab;
   editor: ReactNode;
   preview: ReactNode;
 }) {
@@ -81,7 +111,16 @@ export function StudioSection({
       <div className="config">
         <div className="editor">
           <h1>{section.title}</h1>
-          <p className="description">{section.description}</p>
+          {section.tabs && (
+            <nav className="tabs" aria-label={`${section.title} pages`}>
+              {section.tabs.map((t) => (
+                <NavLink key={t.id} to={`/config/${section.id}/${t.id}`}>
+                  {t.title}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <p className="description">{tab?.description ?? section.description}</p>
           {editor}
         </div>
         <StudioDiagnostics />

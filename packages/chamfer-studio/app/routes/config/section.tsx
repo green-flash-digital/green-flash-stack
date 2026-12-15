@@ -1,17 +1,19 @@
 /**
- * A section's page: its own editor and preview where it has them, otherwise
- * a placeholder editor and the token overview.
+ * A section's page (/config/:section, or /config/:section/:tab for sections
+ * with tabs): its own editor and preview where it has them, otherwise a
+ * placeholder editor and the token overview.
  */
 import type { ReactNode } from "react";
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 
 import { ColorEditor } from "~/studio/color/ColorEditor";
 import { ColorPreview } from "~/studio/color/ColorPreview";
-import { sectionById } from "~/studio/sections";
+import { MOVED_SECTIONS, resolveSection } from "~/studio/sections";
 import { SemanticEditor } from "~/studio/semantic/SemanticEditor";
 import { SemanticPreview } from "~/studio/semantic/SemanticPreview";
-import { SpaceSizeEditor } from "~/studio/space/SpaceEditor";
-import { SpacePreview } from "~/studio/space/SpacePreview";
+import { SizesEditor, SpaceStepsEditor } from "~/studio/space/SpaceEditor";
+import { SizesPreview, SpacePreview } from "~/studio/space/SpacePreview";
+import { StudioOverview } from "~/studio/StudioOverview";
 import { StudioSection } from "~/studio/StudioSection";
 import { TokenOverview } from "~/studio/TokenOverview";
 import { TypographyEditor } from "~/studio/typography/TypographyEditor";
@@ -19,23 +21,33 @@ import { TypographyPreview } from "~/studio/typography/TypographyPreview";
 
 import type { Route } from "./+types/section";
 
+/** Keyed by section id, or "section/tab" for sections with tabs. */
 const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
-  color: { editor: <ColorEditor />, preview: <ColorPreview /> },
-  semantic: { editor: <SemanticEditor />, preview: <SemanticPreview /> },
-  space: { editor: <SpaceSizeEditor />, preview: <SpacePreview /> },
-  typography: { editor: <TypographyEditor />, preview: <TypographyPreview /> }
+  "color/palette": { editor: <ColorEditor />, preview: <ColorPreview /> },
+  "color/roles": { editor: <SemanticEditor />, preview: <SemanticPreview /> },
+  type: { editor: <TypographyEditor />, preview: <TypographyPreview /> },
+  space: { editor: <SpaceStepsEditor />, preview: <SpacePreview /> },
+  sizes: { editor: <SizesEditor />, preview: <SizesPreview /> }
 };
 
 export function loader({ params }: Route.LoaderArgs) {
-  if (!sectionById(params.section)) throw data("No such section", { status: 404 });
+  const moved = MOVED_SECTIONS[params.section];
+  if (moved && !params.tab) throw redirect(moved);
+  const resolved = resolveSection(params.section, params.tab);
+  if (!resolved) throw data("No such section", { status: 404 });
+  // /config/color → /config/color/palette, so each tab has one URL.
+  if (resolved.tab && !params.tab) {
+    throw redirect(`/config/${resolved.section.id}/${resolved.tab.id}`);
+  }
   return null;
 }
 
 export default function SectionRoute({ params }: Route.ComponentProps) {
-  const section = sectionById(params.section)!;
-  const view = VIEWS[section.id] ?? {
+  const { section, tab } = resolveSection(params.section, params.tab)!;
+  if (section.id === "overview") return <StudioOverview />;
+  const view = VIEWS[tab ? `${section.id}/${tab.id}` : section.id] ?? {
     editor: <p>The {section.title.toLowerCase()} editor comes next.</p>,
     preview: <TokenOverview />
   };
-  return <StudioSection section={section} editor={view.editor} preview={view.preview} />;
+  return <StudioSection section={section} tab={tab} editor={view.editor} preview={view.preview} />;
 }

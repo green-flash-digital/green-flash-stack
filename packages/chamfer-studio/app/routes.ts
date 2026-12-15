@@ -5,7 +5,7 @@ export default [
     index("routes/index.tsx"),
     route("config", "routes/config/layout.tsx", [
       index("routes/config/index.tsx"),
-      route(":section", "routes/config/section.tsx")
+      route(":section/:tab?", "routes/config/section.tsx")
     ])
   ])
 ] satisfies RouteConfig;

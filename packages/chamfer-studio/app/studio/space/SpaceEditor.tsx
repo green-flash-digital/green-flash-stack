@@ -112,7 +112,7 @@ function SpaceEditor({ grid }: { grid: number }) {
       <h2>Space</h2>
       <p className="hint">
         Padding, gaps and margins. On the {grid}px grid (
-        <Link to="/config/base">change it in Base</Link>).
+        <Link to="/config/foundations">change it in Foundations</Link>).
       </p>
       <div className="field">
         <span className="field-label">Steps</span>
@@ -267,7 +267,20 @@ function SizeCard({
   );
 }
 
-export function SpaceSizeEditor() {
+/** The Space section's editor: steps or exact values on the grid. */
+export function SpaceStepsEditor() {
+  const { draft } = useStudio();
+  const { grid } = baseOf(draft, "default");
+  return (
+    <div className={classes(editorStyles, styles)}>
+      <PreviewingNote />
+      <SpaceEditor grid={grid} />
+    </div>
+  );
+}
+
+/** The Sizes section's editor: heights of inline elements, graded as targets. */
+export function SizesEditor() {
   const { draft, update } = useStudio();
   const { grid, fontSize } = baseOf(draft, "default");
   const sizes = draft.size ?? {};
@@ -281,7 +294,6 @@ export function SpaceSizeEditor() {
   return (
     <div className={classes(editorStyles, styles)}>
       <PreviewingNote />
-      <SpaceEditor grid={grid} />
       <section>
         <h2>Sizes</h2>
         <p className="hint">

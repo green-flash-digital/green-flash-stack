@@ -1,12 +1,11 @@
 import { Outlet, useLoaderData } from "react-router";
 
-import { makeColor, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
+import { makeColor, makeSpace } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
-import { LayoutNavItem } from "~/components/LayoutNavItem";
 import { TokensPathContext } from "~/context";
-import { SECTIONS } from "~/studio/sections";
 import { StudioProvider } from "~/studio/studio.context";
+import { StudioNav, navCollapsedFromCookie } from "~/studio/StudioNav";
 import { StudioTopBar } from "~/studio/StudioTopBar";
 import { readTokens, saveTokens } from "~/studio/tokens.server";
 
@@ -14,9 +13,13 @@ import type { Route } from "./+types/layout";
 
 export const meta: Route.MetaFunction = () => [{ title: "Chamfer Studio" }];
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const tokensPath = context.get(TokensPathContext);
-  return { tokensPath, read: await readTokens(tokensPath) };
+  return {
+    tokensPath,
+    read: await readTokens(tokensPath),
+    navCollapsed: navCollapsedFromCookie(request.headers.get("Cookie"))
+  };
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -32,13 +35,6 @@ const shellStyles = css`
     "nav banner"
     "nav body";
   height: 100%;
-
-  nav {
-    grid-area: nav;
-    padding: ${makeSpace(12)} ${makeSpace(8)};
-    border-right: 1px solid ${makeColor("neutral", { opacity: 0.12 })};
-    width: ${makeRem(200)};
-  }
 `;
 
 const errorStyles = css`
@@ -51,7 +47,7 @@ const errorStyles = css`
 `;
 
 export default function ConfigLayout() {
-  const { tokensPath, read } = useLoaderData<typeof loader>();
+  const { tokensPath, read, navCollapsed } = useLoaderData<typeof loader>();
   if (!read.ok) {
     return (
       <div className={errorStyles}>
@@ -64,16 +60,7 @@ export default function ConfigLayout() {
   return (
     <StudioProvider tokens={read.tokens} tokensPath={tokensPath}>
       <div className={shellStyles}>
-        <nav>
-          {SECTIONS.map((section) => (
-            <LayoutNavItem
-              key={section.id}
-              to={`/config/${section.id}`}
-              label={section.title}
-              DXIcon={section.Icon}
-            />
-          ))}
-        </nav>
+        <StudioNav initialCollapsed={navCollapsed} />
         <StudioTopBar />
         <Outlet />
       </div>

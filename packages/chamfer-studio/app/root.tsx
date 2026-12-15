@@ -1,24 +1,14 @@
 import { useEffect } from "react";
-import {
-  Link,
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-  href,
-  useRevalidator
-} from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useRevalidator } from "react-router";
 
 import "@chamfer-css/studio-tokens/root.css";
 import type { LinksFunction } from "react-router";
 
-import { makeColor, makeFontFamily, makeRem, makeReset } from "@chamfer-css/studio-tokens";
+import { makeFontFamily } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
 import type { Route } from "./+types/root";
 import { TokensPathContext } from "./context";
-import { IconSettings04 } from "./icons/IconSettings04";
 
 export const middleware: Route.MiddlewareFunction[] = [
   ({ context }) => {
@@ -56,8 +46,6 @@ const bodyStyles = css`
   height: 100dvh;
   width: 100dvw;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: auto 1fr;
 
   :global() {
     html,
@@ -101,97 +89,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-const navStyles = css`
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  border-right: 1px solid #e7e7e7;
-  width: ${makeRem(64)};
-  padding: ${makeRem(8)};
-
-  a {
-    ${makeReset("anchor")};
-  }
-
-  button {
-    ${makeReset("button")};
-  }
-
-  a,
-  button {
-    width: 100%;
-    display: grid;
-    place-content: center;
-    aspect-ratio: 1 / 1;
-    padding: ${makeRem(8)};
-    cursor: pointer;
-
-    img,
-    svg {
-      scale: 1;
-    }
-
-    &:hover {
-      img,
-      svg {
-        scale: 1.2;
-        transition: all 0.1s ease-in-out;
-      }
-    }
-  }
-
-  img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-  }
-
-  .root {
-    border-bottom: 1px solid #e7e7e7;
-  }
-
-  ul {
-    ${makeReset("ul")};
-    display: flex;
-    flex-direction: column;
-    gap: ${makeRem(8)};
-    padding: ${makeRem(8)} 0;
-
-    li {
-      width: 100%;
-    }
-
-    a,
-    button {
-      background: transparent;
-      transition: background 0.15s ease-in-out;
-      border-radius: ${makeRem(4)};
-
-      &:hover {
-        background: ${makeColor("secondary-100", { opacity: 0.3 })};
-      }
-    }
-  }
-`;
-
-function LayoutNav() {
-  return (
-    <nav className={navStyles}>
-      <div className="root">
-        <Link to={href("/")}>
-          <img alt="logo" src="/images/chamfer-logo.png" />
-        </Link>
-      </div>
-      <ul>
-        <li>
-          <Link to={href("/config")} title="Edit tokens.json">
-            <IconSettings04 dxSize={20} />
-          </Link>
-        </li>
-      </ul>
-    </nav>
-  );
-}
-
 const mainStyles = css`
   height: 100%;
   overflow: hidden;
@@ -208,11 +105,8 @@ export default function App() {
   }, [revalidator]);
 
   return (
-    <>
-      <LayoutNav />
-      <main className={mainStyles}>
-        <Outlet />
-      </main>
-    </>
+    <main className={mainStyles}>
+      <Outlet />
+    </main>
   );
 }
