@@ -281,6 +281,15 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
      - Core: the build's `semantic-contrast` check now uses `gradeContrast`, so Studio and the build report the same ratio. `wcag-contrast.ts` is deleted.
      - Shared: `contrast/ContrastUi` (toolbar, text size and weight, grade badges) and `editor/EditorUi` (layout, name field, theme note).
      - Tests use their own copy of the dev fixture, because Studio edits the live one.
+   - **Space & size, done 2026-12-15:**
+     - Preview:
+       - Each size at real size as a tap or click target, against WCAG 2.5.8 (24px, AA) and 2.5.5 (44px, AAA).
+       - An undersized target shows the gap two side by side need (24 − size) and the smallest space step that gives it, drawn with their 24px circles.
+       - The space steps on a ruler over the grid, scaled to be readable; off-grid steps are red.
+     - Editor:
+       - Space as grid steps or exact values, with off-grid values flagged inline.
+       - Size cards (name, px and rem, target and grid status). A rename carries through theme overrides.
+     - Shell: while the draft has errors, the preview says it's showing the last version that built.
 4. Theme editing.
 5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).
 

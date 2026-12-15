@@ -10,6 +10,8 @@ import { ColorPreview } from "~/studio/color/ColorPreview";
 import { sectionById } from "~/studio/sections";
 import { SemanticEditor } from "~/studio/semantic/SemanticEditor";
 import { SemanticPreview } from "~/studio/semantic/SemanticPreview";
+import { SpaceSizeEditor } from "~/studio/space/SpaceEditor";
+import { SpacePreview } from "~/studio/space/SpacePreview";
 import { StudioSection } from "~/studio/StudioSection";
 import { TokenOverview } from "~/studio/TokenOverview";
 
@@ -17,7 +19,8 @@ import type { Route } from "./+types/section";
 
 const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
   color: { editor: <ColorEditor />, preview: <ColorPreview /> },
-  semantic: { editor: <SemanticEditor />, preview: <SemanticPreview /> }
+  semantic: { editor: <SemanticEditor />, preview: <SemanticPreview /> },
+  space: { editor: <SpaceSizeEditor />, preview: <SpacePreview /> }
 };
 
 export function loader({ params }: Route.LoaderArgs) {

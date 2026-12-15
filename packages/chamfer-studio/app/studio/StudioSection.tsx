@@ -8,6 +8,7 @@ import { makeColor, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
 import type { Section } from "./sections";
+import { useStudio } from "./studio.context";
 import { StudioDiagnostics } from "./StudioDiagnostics";
 import { StudioPreview } from "./StudioPreview";
 
@@ -42,8 +43,24 @@ const styles = css`
   }
 
   .preview {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .preview-scroll {
+    flex: 1;
     overflow: auto;
     min-height: 0;
+  }
+
+  .stale {
+    margin: 0;
+    padding: ${makeSpace(8)} ${makeSpace(16)};
+    background: ${makeColor("warning", { opacity: 0.15 })};
+    border-bottom: 1px solid ${makeColor("warning", { opacity: 0.4 })};
+    font-size: ${makeRem(13)};
   }
 `;
 
@@ -56,6 +73,9 @@ export function StudioSection({
   editor: ReactNode;
   preview: ReactNode;
 }) {
+  const { build, css } = useStudio();
+  // css is the last good build; build.css is undefined while the draft has errors.
+  const stale = build.css === undefined && css !== "";
   return (
     <div className={styles}>
       <div className="config">
@@ -67,7 +87,15 @@ export function StudioSection({
         <StudioDiagnostics />
       </div>
       <div className="preview">
-        <StudioPreview>{preview}</StudioPreview>
+        {stale && (
+          <p className="stale" role="status">
+            The draft has errors, so this shows the last version that built. Fix the problems on the
+            left to see your latest edits.
+          </p>
+        )}
+        <div className="preview-scroll">
+          <StudioPreview>{preview}</StudioPreview>
+        </div>
       </div>
     </div>
   );
