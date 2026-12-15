@@ -331,10 +331,11 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
         - Old URLs redirect, and `/config` lands on Overview (a placeholder at first).
         - Added on the way: the narrow icon bar on the far left is gone. The section nav is the only sidebar: icons and labels, collapsible to icons only, with the choice kept in a cookie so the server renders it the same way.
         - **Done 2026-12-15.** Tabs are routes (`/config/color/palette`, `/config/color/roles`). `/config/color` redirects to its first tab; `semantic`, `typography` and `base` redirect to their new homes.
-     2. List + detail editing:
+     2. List + detail editing (done):
         - A shared list (status dot, name, summary, Add) where the selected item opens its form.
         - The selection lives in the URL (`?item=primary`), so the Overview, previews and Back can point at items.
         - Port Palette, Roles, Fonts, Text styles and Sizes.
+        - **Done 2026-12-15.** `?item=` is the item's tokens.json path (`color.palette.primary`, `semantic.text`, `font.sans`, `text.body`, `size.button`), so a build diagnostic's path maps straight to its item, and Type's two lists (fonts and text styles, which can share a name) never collide. Each row's dot is the worse of Studio's own check (contrast, target size, text grades, font availability) and the build's diagnostics under that path; its tooltip says why. With no `?item=`, the first item's form is open. Selecting pushes history; renames and removals replace it. Query-only navigation skips the config loaders.
      3. Editor ↔ preview: clicking in a preview selects the item, and the selected item is highlighted and scrolled into view.
      4. Modes: previews follow the top bar's mode; comparing both modes side by side is an explicit toggle (Roles, Type).
      5. Problems at the field:
