@@ -12,7 +12,7 @@ import { writeFileRecursive } from "@green-flash/ts-utils/node";
 
 import { TOKENS_SCHEMA_REF } from "./build/build.1.load.js";
 import { TokensSchema, type ChamferConfig } from "./schemas/schema.js";
-import { BUILT_IN_NAMESPACES } from "./theme/theme.js";
+import { BUILT_IN_NAMESPACES } from "./theme/built-ins/index.js";
 
 /** Every built-in util, in the order `theme.ts` exports them. */
 export const BUILT_IN_UTILS = [

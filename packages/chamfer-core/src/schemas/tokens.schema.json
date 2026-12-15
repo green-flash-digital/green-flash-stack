@@ -474,9 +474,15 @@
         "type": "object",
         "properties": {
           "light": {
-            "type": "string"
+            "type": "string",
+            "description": "Color token used in light mode"
           },
           "dark": {
+            "type": "string",
+            "description": "Color token used in dark mode"
+          },
+          "on": {
+            "description": "The role this one is drawn on (e.g. text on a surface). The build checks 4.5:1 contrast against it in each mode.",
             "type": "string"
           }
         },

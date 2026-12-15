@@ -1,7 +1,8 @@
 /**
- * The built-in utils. Each is written exactly like a shareable util: a
- * generic extension that names the namespaces it needs and is typed by the
- * theme that uses it. `createTheme` applies them all.
+ * The built-ins, in order. Each file owns everything about one util: the
+ * tokens it makes from tokens.json, any checks, and the util itself. The
+ * build loops over BUILT_INS for tokens and checks; createTheme applies the
+ * utils.
  */
 import type { BuiltInTokens, Theme, Tokens } from "../theme.js";
 import { color } from "./makeColor.js";
@@ -19,20 +20,47 @@ import { size } from "./makeSize.js";
 import { space } from "./makeSpace.js";
 import { visuallyHidden } from "./makeVisuallyHidden.js";
 
+/** Build order: a built-in's `tokens` sees the namespaces before it. Also the CSS order. */
+export const BUILT_INS = [
+  rem,
+  color,
+  semanticColor,
+  lightDark,
+  space,
+  size,
+  responsive,
+  fontFamily,
+  fontWeight,
+  fontVariant,
+  custom,
+  px,
+  reset,
+  visuallyHidden
+] as const;
+
+/** The namespaces built-ins own ("base", "color", "semantic", …). */
+export type BuiltInNamespace = NonNullable<(typeof BUILT_INS)[number]["namespace"]>;
+
+export const BUILT_IN_NAMESPACES: readonly BuiltInNamespace[] = BUILT_INS.flatMap((b) =>
+  b.namespace ? [b.namespace] : []
+);
+
 export function builtIns<T extends Tokens & BuiltInTokens, U>(theme: Theme<T, U>) {
   return theme
-    .use(color())
-    .use(lightDark())
-    .use(semanticColor())
-    .use(space())
-    .use(size())
-    .use(responsive())
-    .use(custom())
-    .use(fontFamily())
-    .use(fontWeight())
-    .use(fontVariant())
-    .use(rem())
-    .use(px())
-    .use(reset())
-    .use(visuallyHidden());
+    .use(color.util())
+    .use(lightDark.util())
+    .use(semanticColor.util())
+    .use(space.util())
+    .use(size.util())
+    .use(responsive.util())
+    .use(custom.util())
+    .use(fontFamily.util())
+    .use(fontWeight.util())
+    .use(fontVariant.util())
+    .use(rem.util())
+    .use(px.util())
+    .use(reset.util())
+    .use(visuallyHidden.util());
 }
+
+export type { BuiltIn, BuiltInInput } from "./define.js";

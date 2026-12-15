@@ -1,205 +1,173 @@
 # @chamfer-css/core
 
-> The missing piece between a design specification and developer tooling.
+> Typed utilities that bridge the declarative nature of design tokens with the fluid nature of software development.
 
-In engineering, a **chamfer** is a bevel deliberately cut into a sharp edge so a part fits and functions once it's actually built — the design is reshaped, at design time, to match manufacturing reality. `chamfer-css` does the same job for design systems: it takes a designer's raw intent (token definitions) and reshapes it into a developer's implementation (typed CSS utilities), so the two sides stay in sync instead of drifting apart.
+In engineering, a **chamfer** is a bevel cut into a sharp edge so a part fits once it's actually built. `chamfer-css` does that for design systems: it takes token values (the designer's intent) and turns them into typed CSS utilities (the developer's implementation), so the two never drift apart.
 
----
-
-## What it does
-
-You define your design tokens once in TypeScript. `@chamfer-css/core` generates:
-
-- **CSS custom properties** in a `:root {}` block, ready to import
-- **Typed utility functions** (`makeColor`, `makeSpace`, `makeFontFamily`, etc.) that reference those properties with full type safety
-
-The result is a single source of truth your design system and your codebase both point to.
+Change a token once and it updates everywhere. Rename or remove one and TypeScript points at every place that used it.
 
 ```ts
-// .chamfer/config.ts
-import { defineTokens } from "@chamfer-css/core";
+import { makeColor, makeFocusRing, makeResponsive, makeSpace } from "./.chamfer/theme.js";
 
-export default defineTokens({
-  tokens: {
-    runtime: { prefix: "ds" },
-    color: {
-      brand: { hue: 220, variants: 9 }
-    },
-    sizeAndSpace: {
-      baselineGrid: 4,
-      baseFontSize: 16,
-      space: { mode: "auto", variants: 10 }
-    }
+const button = css`
+  padding: ${makeSpace(8)} ${makeSpace(16)}; /* var(--ds-space-8-rem) … */
+  background: ${makeColor("primary")}; /* var(--ds-color-primary) */
+  &:focus-visible {
+    ${makeFocusRing("secondary", "md")}
   }
-});
+  ${makeResponsive({ from: "tablet" })} {
+    padding: ${makeSpace(12)};
+  }
+`;
+
+makeColor("tertiary"); // ✖ type error: not a color in this design system
 ```
 
-```ts
-// consuming code
-import { makeColor, makeSpace } from "./.chamfer/index.js";
-
-const styles = {
-  background: makeColor("brand", 600), // "var(--ds-color-brand-600)"
-  padding: makeSpace(16) // "var(--ds-space-16-rem)"
-};
-```
-
----
-
-## The `-css` suffix
-
-The `-css` suffix is intentional. Tokens live in `:root` as CSS custom properties — that's where they exist at runtime. The TypeScript layer is how you consume them safely and with full autocomplete, not where they live.
-
----
-
-## Installation
+## Quick start
 
 ```sh
 npm install @chamfer-css/core
+npm install -D chamfer
+npx chamfer init
 ```
 
-Or use the CLI (recommended for most projects):
-
-```sh
-npm install -g chamfer-css
-chamfer build
-```
-
----
-
-## Core concepts
-
-### Token definition
-
-Everything starts with `defineTokens`. It accepts your token configuration and an optional array of custom templates.
-
-```ts
-import { defineTokens } from "@chamfer-css/core";
-
-export default defineTokens({
-  tokens: { ... },
-  templates: [...], // optional custom templates
-});
-```
-
-### Built-in token types
-
-| Category        | Utility function     | Example output                                      |
-| --------------- | -------------------- | --------------------------------------------------- |
-| Color           | `makeColor`          | `var(--ds-color-brand-600)`                         |
-| Space           | `makeSpace`          | `var(--ds-space-16-rem)`                            |
-| Font family     | `makeFontFamily`     | `var(--ds-font-family-sans)`                        |
-| Font weight     | `makeFontWeight`     | `var(--ds-font-weight-bold)`                        |
-| Font variant    | `makeFontVariant`    | `var(--ds-font-variant-heading-lg)`                 |
-| Size            | `makeSize`           | `var(--ds-size-md)`                                 |
-| Rem             | `makeRem`            | converts `px` → `rem` string                        |
-| Px              | `makePx`             | appends `px` unit string                            |
-| Responsive      | `makeResponsive`     | generates `@media` query string                     |
-| Reset           | `makeReset`          | CSS reset string for a given element                |
-| Visually hidden | `makeVisuallyHidden` | hides content visually, keeps it for screen readers |
-| Custom          | `makeCustom`         | `var(--ds-custom-<key>)`                            |
-
-### Custom templates
-
-Custom templates let you extend the token system with your own token categories and utility functions, fully typed.
-
-```ts
-import { defineTemplate, defineTokens } from "@chamfer-css/core";
-
-const borderTemplate = defineTemplate({
-  name: "makeBorder",
-  namespace: "border",
-  tokens(_config) {
-    return {
-      border: { radius: { sm: 4, md: 8, lg: 16, full: 9999 } },
-    };
-  },
-  cssProperties(config) {
-    const prefix = config.config.runtime.prefix;
-    return [
-      `--${prefix}-border-radius-sm: 4px`,
-      `--${prefix}-border-radius-md: 8px`,
-      `--${prefix}-border-radius-lg: 16px`,
-      `--${prefix}-border-radius-full: 9999px`,
-    ];
-  },
-  util(tokens) {
-    return {
-      makeBorder(size: keyof typeof tokens.border.radius): string {
-        return `var(--${tokens.prefix}-border-radius-${size})`;
-      },
-    };
-  },
-});
-
-export default defineTokens({
-  tokens: { ... },
-  templates: [borderTemplate],
-});
-```
-
-The generated `makeUtils.ts` will include `makeBorder` alongside all built-in utilities, each as a direct named export.
-
-### File-based templates
-
-Drop any `.ts` file that exports a `defineTemplate` result into `.chamfer/templates/` and it will be auto-discovered at build time — no registration needed.
+`chamfer init` creates two files and builds them:
 
 ```
-your-project/
-└── .chamfer/
-    ├── config.ts
-    └── templates/
-        └── make-border.ts   ← auto-discovered
+.chamfer/
+├── tokens.json   values: colors, space, fonts, breakpoints, … (Studio edits this)
+├── theme.ts      utils: which make* functions exist and what they do (code)
+└── _generated/   written by `chamfer build`; git-ignored
+    ├── tokens.ts           tokens.json resolved to final values, `as const`
+    ├── root.css            every token as a CSS custom property
+    └── tokens.schema.json  validation and autocomplete for tokens.json
 ```
 
----
+Import `root.css` once (for example in your app's entry), then import utils from `.chamfer/theme.ts`. Run `chamfer dev` while you work: it rebuilds whenever `tokens.json`, `theme.ts` or anything `theme.ts` imports changes.
 
-## Programmatic API
+## The `-css` suffix
 
-```ts
-import { Chamfer } from "@chamfer-css/core";
-import definition from "./.chamfer/config.js";
-import path from "node:path";
+Tokens live in `:root` as CSS custom properties: that's where they exist at runtime. The TypeScript layer is how you use them safely, with autocomplete. It isn't where they live.
 
-const chamfer = new Chamfer({
-  definition,
-  cwd: path.resolve(import.meta.dirname, ".."),
-  logLevel: "info",
-  env: "production"
-});
+## Values: `tokens.json`
 
-await chamfer.build();
-await chamfer.dev(); // build + watch mode
-```
+Every section has a built-in util:
 
----
+| Section                     | Util                 | Example                                              |
+| --------------------------- | -------------------- | ---------------------------------------------------- |
+| `color`                     | `makeColor`          | `makeColor("primary-300", { opacity: 0.5 })`         |
+| `semantic`                  | `makeSemanticColor`  | `makeSemanticColor("text")` (switches light/dark)    |
+| `color`                     | `makeLightDark`      | `makeLightDark("neutral-50", "neutral-900")`         |
+| `sizeAndSpace.space`        | `makeSpace`          | `makeSpace(8)` → rem, `makeSpace(8, { unit: "px" })` |
+| `sizeAndSpace.size`         | `makeSize`           | `makeSize("button")`                                 |
+| `response.breakpoints`      | `makeResponsive`     | `makeResponsive({ from: "tablet", to: "desktop" })`  |
+| `font.families`             | `makeFontFamily`     | `makeFontFamily("source-sans-3")`                    |
+| `font.families[].styles`    | `makeFontWeight`     | `makeFontWeight("source-sans-3-bold")`               |
+| `font.variants`             | `makeFontVariant`    | `makeFontVariant("heading")` (font + letter-spacing) |
+| `custom`                    | `makeCustom`         | `makeCustom("layout-max-width")`                     |
+| `scales`                    | your own utils       | see below                                            |
+| `sizeAndSpace.baseFontSize` | `makeRem`            | `makeRem(24)` → `1.5rem`                             |
+|                             | `makePx`             | `makePx(2)` → `2px`                                  |
+|                             | `makeReset`          | `makeReset("button")`                                |
+|                             | `makeVisuallyHidden` | `makeVisuallyHidden({ focusable: true })`            |
 
-## Generated output
+`tokens.json` should start with `"$schema": "./_generated/tokens.schema.json"`. Your editor then validates it and autocompletes it, using the schema of the chamfer version you have installed. The build validates it too, and stops with a message before writing anything.
 
-Running `chamfer build` produces three files inside `.chamfer/_generated/`:
-
-| File           | Description                                                      |
-| -------------- | ---------------------------------------------------------------- |
-| `_tokens.ts`   | A `const tokens` object — the typed manifest of all token values |
-| `root.css`     | A `:root {}` block with every CSS custom property                |
-| `makeUtils.ts` | Named exports for every utility function                         |
-
-And one file at `.chamfer/index.ts` that re-exports everything from `makeUtils.ts`.
-
----
-
-## Package exports
+**Semantic colors and contrast.** A semantic role picks a color per mode. Give a role `on` to say what it's drawn on, and the build warns when the pair drops below 4.5:1 (WCAG AA) in either mode:
 
 ```json
-{
-  ".": "@chamfer-css/core  — Chamfer class, defineTokens, defineTemplate",
-  "./built-ins": "all built-in template objects",
-  "./schemas": "Zod schemas and inferred TypeScript types",
-  "./utils": "internal utility helpers"
+"semantic": {
+  "surface": { "light": "background", "dark": "neutral-900" },
+  "text": { "light": "neutral-900", "dark": "neutral-50", "on": "surface" }
 }
 ```
 
----
+## Utils: `theme.ts`
+
+```ts
+import { createTheme } from "@chamfer-css/core/theme";
+
+import tokens from "./_generated/tokens.js";
+import { focusRing } from "./utils/makeFocusRing.js";
+
+export const theme = createTheme(tokens) // every built-in util
+  // A util for a scale whose values live in tokens.json: "scales": { "radius": { "sm": "4px" } }
+  .use({ utils: ({ vars }) => ({ makeRadius: vars.radius }) })
+  // A util that brings its own tokens (tokens.json `scales.elevation` would replace them)
+  .use({
+    tokens: { elevation: { low: "0 1px 2px rgb(0 0 0 / 0.1)" } },
+    utils: ({ vars }) => ({ makeElevation: vars.elevation })
+  })
+  // A util with no tokens
+  .use({ utils: () => ({ makeTruncate: () => "overflow: hidden; text-overflow: ellipsis;" }) })
+  // A shareable util (see below)
+  .use(focusRing());
+
+export const { makeColor, makeSpace, makeRadius, makeElevation, makeTruncate, makeFocusRing } =
+  theme.utils;
+```
+
+- **`.use({ tokens?, utils? })` is the one concept.** `utils` is a pure function of `{ tokens, vars }`. `vars.radius("sm")` returns `var(--ds-radius-sm)`, and `tokens.radius.sm` is the value itself. Each `.use` sees every token added before it, plus its own.
+- **Values go in tokens.json; utils go in code.** Prefer `scales` in `tokens.json` for values someone might want to change in Studio. `chamfer add util radius` adds an empty `scales.radius` and the `makeRadius` util for you.
+- **Tokens added in code are defaults.** If `tokens.json` defines the same namespace, its values win.
+- **Two utils can't share a name.** The build stops if they do.
+
+### Shareable utils
+
+A util you want to reuse (or publish from a tokens package) is a generic function that names the namespaces it needs. It's typed by whichever theme uses it:
+
+```ts
+import type { Extension, Scale, Tokens } from "@chamfer-css/core/theme";
+
+const defaults = { focusRing: { width: "2px", offset: "2px" } } as const;
+
+export function focusRing<T extends Tokens & { color: Scale; radius: Scale }>(): Extension<
+  T,
+  typeof defaults,
+  {
+    makeFocusRing: (color: keyof T["color"] & string, radius: keyof T["radius"] & string) => string;
+  }
+> {
+  return {
+    tokens: defaults,
+    utils: ({ vars }) => ({
+      makeFocusRing: (color, radius) => `
+        outline: ${vars.focusRing("width")} solid ${vars.color(color)};
+        outline-offset: ${vars.focusRing("offset")};
+        border-radius: ${vars.radius(radius)};
+      `
+    })
+  };
+}
+```
+
+The built-ins are written the same way (see `src/theme/built-ins/`). Each built-in file holds everything about it: the tokens it makes from `tokens.json`, its checks, and its util.
+
+### More than one design system
+
+Each `createTheme` is typed by its own tokens only, so two design systems can live in one app without their names mixing.
+
+## The build
+
+`chamfer build` runs four steps, and writes nothing unless all of them succeed:
+
+1. **Load:** read and validate `tokens.json`; bundle `theme.ts`.
+2. **Compile:** resolve `tokens.json` into final values (color variants, space steps, fonts, …), run your theme against them in memory, and produce the files.
+3. **Report:** print warnings and errors; stop on errors.
+4. **Write:** format, then replace `_generated/` in one go.
+
+The pure parts are exported for tools such as Studio previews: `resolveTokens`, `checkBuiltIns` and `compile` from `@chamfer-css/core`, and `createTheme` and `toCss` from `@chamfer-css/core/theme`.
+
+## Package exports
+
+| Import                      | What                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `@chamfer-css/core/theme`   | `createTheme`, `toCss`, types for shareable utils. No Node dependencies: safe in apps, workers and SSR. |
+| `@chamfer-css/core`         | The `Chamfer` class (build, dev), the build steps, scaffolding                                          |
+| `@chamfer-css/core/schemas` | Zod schemas and types for `tokens.json`                                                                 |
+| `@chamfer-css/core/schema`  | The JSON Schema for `tokens.json`                                                                       |
+
+**Legacy:** a `.chamfer/` without a `theme.ts` still builds with the old template API (`defineTemplate`, `config.ts`, `@chamfer-css/core/built-ins`). It's deprecated and will be removed once existing token packages move to `theme.ts`.
 
 ## License
 

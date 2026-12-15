@@ -1,14 +1,15 @@
 import type { Extension, None, Tokens } from "../theme.js";
+import { defineBuiltIn } from "./define.js";
 
 export type ResetElement = "ul" | "button" | "body" | "anchor" | "input";
 
 /** `makeReset("button")`: CSS that strips an element's browser defaults. */
-export function reset<T extends Tokens>(): Extension<
-  T,
-  None,
-  { makeReset: (element: ResetElement) => string }
-> {
-  return {
+export const reset = defineBuiltIn({
+  util: <T extends Tokens>(): Extension<
+    T,
+    None,
+    { makeReset: (element: ResetElement) => string }
+  > => ({
     utils: () => ({
       makeReset: (element) => {
         switch (element) {
@@ -83,5 +84,5 @@ export function reset<T extends Tokens>(): Extension<
         }
       }
     })
-  };
-}
+  })
+});

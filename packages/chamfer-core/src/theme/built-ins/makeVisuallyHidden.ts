@@ -1,4 +1,5 @@
 import type { Extension, None, Tokens } from "../theme.js";
+import { defineBuiltIn } from "./define.js";
 
 const VISUALLY_HIDDEN = `
   clip-path: inset(100%);
@@ -15,12 +16,12 @@ const VISUALLY_HIDDEN = `
  * With `focusable: true` it shows again while it (or anything inside it) has
  * focus, e.g. a "Skip to content" link.
  */
-export function visuallyHidden<T extends Tokens>(): Extension<
-  T,
-  None,
-  { makeVisuallyHidden: (options?: { focusable?: boolean }) => string }
-> {
-  return {
+export const visuallyHidden = defineBuiltIn({
+  util: <T extends Tokens>(): Extension<
+    T,
+    None,
+    { makeVisuallyHidden: (options?: { focusable?: boolean }) => string }
+  > => ({
     utils: () => ({
       makeVisuallyHidden: (options) =>
         options?.focusable
@@ -31,5 +32,5 @@ export function visuallyHidden<T extends Tokens>(): Extension<
       `
           : VISUALLY_HIDDEN
     })
-  };
-}
+  })
+});

@@ -8,7 +8,7 @@
  * Types come straight from the token objects. Nothing is generated except
  * the resolved token data itself (`_generated/tokens.ts`, written by the build).
  */
-import { builtIns } from "./built-ins/index.js";
+import { BUILT_IN_NAMESPACES, builtIns, type BuiltInNamespace } from "./built-ins/index.js";
 
 /** An empty object type: no tokens added, no utils added. */
 export type None = Record<never, never>;
@@ -78,21 +78,6 @@ function build<T extends Tokens, U>(prefix: string, tokens: T, utils: U): Theme<
     }
   };
 }
-
-/** Namespaces the build fills from tokens.json's own sections, in CSS order. */
-export const BUILT_IN_NAMESPACES = [
-  "base",
-  "color",
-  "semantic",
-  "space",
-  "size",
-  "breakpoint",
-  "fontFamily",
-  "fontWeight",
-  "fontVariant",
-  "custom"
-] as const;
-export type BuiltInNamespace = (typeof BUILT_IN_NAMESPACES)[number];
 
 /** The namespaces built-in utils read. */
 export type BuiltInTokens = { [NS in BuiltInNamespace]: Scale };

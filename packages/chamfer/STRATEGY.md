@@ -136,8 +136,11 @@ Each phase ends with a check-in.
 - `createTheme(tokens).use(…)` in `src/theme/`, exported as `@chamfer-css/core/theme` (no Node dependencies).
 - The four-step build in `src/build/`; `chamfer build` and `chamfer dev` use it for any `.chamfer/` with a `theme.ts`. Projects without one still use the legacy build (`src/build-legacy/`) until they migrate.
 - `scales` in the token schema. The build also writes `_generated/tokens.schema.json`, and `tokens.json` points `$schema` at it, so editors validate tokens.json offline with the installed version's schema.
+- Each built-in is one file (`src/theme/built-ins/make*.ts`) that owns its tokens from tokens.json, its checks, and its util; the build loops over them.
 - All 14 built-ins ported as shareable utils: makeColor, makeSemanticColor, makeLightDark, makeSpace, makeSize, makeResponsive, makeFontFamily, makeFontWeight, makeFontVariant, makeCustom, makeRem, makePx, makeReset, makeVisuallyHidden.
 - CSS parity verified against both existing packages: documints-tokens matches all 89 variables; chamfer-studio-tokens matches all but its own custom `makeBorder` template (a `scales` entry once migrated).
+- Semantic contrast is checked where it matters: a role with `on` (text on a surface) must keep 4.5:1 against it in light and in dark mode. The old light-vs-dark comparison is gone.
+- The core and CLI READMEs describe the theme API.
 - `chamfer init` creates `tokens.json` + `theme.ts` and builds; `chamfer add util <name>` adds an empty `scales.<name>` and `make<Name>` to `theme.ts`. `chamfer add template` is gone.
 
 ### Phase 3: theming
@@ -158,7 +161,6 @@ Each phase ends with a check-in.
 ### Cleanup along the way
 
 - Retire the old template API (`defineTemplate`, `_generated/makeUtils.ts`), `chamfer-core/TEMPLATE_REFACTOR_SESSION.md`, `chamfer-core/REFACTOR.md` and `createTokenUtils`.
-- Fix the core README: it claims `.chamfer/templates/` files are auto-discovered, which isn't true (and won't be).
 - Fix package metadata: the license mismatch, repository URLs, author emails, and the broken README link.
 
 ## Definition of done (v1)

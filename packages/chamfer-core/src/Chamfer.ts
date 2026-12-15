@@ -33,7 +33,7 @@ export {
 // The theme build (projects with .chamfer/theme.ts)
 export { findChamferDir, hasTheme, load } from "./build/build.1.load.js";
 export type { EvaluateTheme, Loaded, ResolvedTokens } from "./build/build.1.load.js";
-export { checkScales, checkSemantic, compile, resolveTokens } from "./build/build.2.compile.js";
+export { checkBuiltIns, checkScales, compile, resolveTokens } from "./build/build.2.compile.js";
 export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
 // The legacy build (template API v1)
 export { loadChamferDefinition } from "./build-legacy/load.js";
