@@ -11,7 +11,8 @@ npm install -D chamfer
 ```sh
 chamfer init             # create .chamfer/tokens.json, then build
 chamfer build            # tokens.json + .chamfer/utils/ → .chamfer/_generated/
-chamfer dev              # build, then rebuild on every change
+chamfer build --dist dist  # also compile to dist/ as JavaScript + types, to publish
+chamfer dev              # build, then rebuild on every change (takes --dist too)
 chamfer add util <name>  # add .chamfer/utils/<name>.ts and custom.<name> in tokens.json, then build
 chamfer studio           # edit tokens.json in the local studio
 ```

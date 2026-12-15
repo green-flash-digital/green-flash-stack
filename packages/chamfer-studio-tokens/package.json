@@ -26,7 +26,7 @@
     "dev": "chamfer dev"
   },
   "dependencies": {
-    "@chamfer-css/core": "0.3.6"
+    "@chamfer-css/core": "workspace:*"
   },
   "devDependencies": {
     "chamfer": "workspace:*",

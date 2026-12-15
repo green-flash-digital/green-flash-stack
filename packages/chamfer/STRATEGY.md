@@ -234,7 +234,7 @@ Each phase ends with a check-in.
   - chamfer-studio-tokens (c3c819b): `utils/layout.ts` and `utils/radius.ts`; its `scripts/` and `config.ts` deleted; `build` is just `chamfer build`, and it exports `_generated/` directly. Studio uses the new names.
   - The legacy build is gone: `src/build-legacy/`, the template built-ins (`src/built-ins/`), `defineTemplate`, `defineTokens`, `createTokenUtils`, `TokenManifest`, the legacy fixture and its test, the `./built-ins`, `./token-utils` and `./bootstrap` exports, and the refactor notes. A `.chamfer/` is found by its `tokens.json` only.
   - Verified: CSS parity for both packages (documints-tokens 89/89, studio-tokens 136/136 variables; the only additions are `base-font-size` and `base-grid`); Studio typechecks, its 27 tests pass, and both its builds succeed; rebuilding both packages after the legacy removal changes nothing.
-  - Still open: documints-tokens publishes compiled JS, so its `build` still runs `tsc` and copies `root.css` into `dist/` after `chamfer build`.
+  - Publishing (done after Phase 3): `chamfer build --dist <dir>` (and `dev`) compiles `_generated/` + `utils/` to JS + `.d.ts` with the TypeScript API and copies the CSS (`src/build/build.5.dist.ts`); type errors fail the build and keep the previous output. documints-tokens' `build` is now just `chamfer build --dist dist`, with no tsconfig of its own for it. Both token packages depend on `@chamfer-css/core` via `workspace:*`, so a release pins them to the new core instead of npm's old 0.3.6.
 
 ### Phase 5: Studio alignment
 
@@ -248,6 +248,8 @@ Each phase ends with a check-in.
 ## Definition of done (v1)
 
 `@documints/tokens` builds with the plain `chamfer build`. It has no custom scripts, `tsc`/`cp` workarounds or restated generics, and its utils are written with `defineUtil`.
+
+**Met 2026-12-15:** its whole build is `chamfer build --dist dist`.
 
 ## Out of scope for now
 

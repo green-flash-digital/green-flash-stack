@@ -10,6 +10,7 @@ import { findChamferDir, load } from "./build/build.1.load.js";
 import { compile } from "./build/build.2.compile.js";
 import { reportDiagnostics } from "./build/build.3.report.js";
 import { writeCompiledFiles } from "./build/build.4.write.js";
+import { emitDist } from "./build/build.5.dist.js";
 import { writeProject } from "./scaffold.js";
 
 export { TokensFileSchema } from "./schemas/schema.tokens-file.js";
@@ -29,6 +30,7 @@ export { compile, helpersFor, resolveBuiltInVars } from "./build/build.2.compile
 export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
 export { formatDiagnostic, reportDiagnostics } from "./build/build.3.report.js";
 export { writeCompiledFiles } from "./build/build.4.write.js";
+export { emitDist } from "./build/build.5.dist.js";
 
 export type LogLevel = IsoScribeLogLevel;
 
@@ -65,6 +67,7 @@ export async function bootstrap(options?: { cwd?: string; prefix?: string }) {
 export class Chamfer {
   private _log: Isoscribe;
   private _autoInit: boolean;
+  private _dist: string | undefined;
   /** Local files the last build read; watched by `dev()`. */
   private _inputs: string[] = [];
 
@@ -73,12 +76,18 @@ export class Chamfer {
     env?: "development" | "production";
     /** Scaffold a `.chamfer/` directory when none is found. */
     autoInit?: boolean;
+    /**
+     * Also compile the output to JavaScript + types in this directory
+     * (relative to the folder that holds `.chamfer/`), for publishing.
+     */
+    dist?: string;
   }) {
     const logLevel =
       (process.env.CHAMFER_CSS_LOG_LEVEL as IsoScribeLogLevel) ?? options.logLevel ?? "info";
     process.env.CHAMFER_CSS_ENV = options.env ?? process.env.CHAMFER_CSS_ENV ?? "development";
 
     this._autoInit = options.autoInit ?? false;
+    this._dist = options.dist;
     this._log = new Isoscribe({
       name: "@chamfer-css/core",
       logFormat: "string",
@@ -104,6 +113,7 @@ export class Chamfer {
    *   2. compile — run every util's toVars, check, emit `_generated/` (make*.ts, root.css, …)
    *   3. report  — log diagnostics; stop on any error
    *   4. write   — format, then replace `_generated/` in one go
+   *   5. dist    — with `dist`: compile `_generated/` and `utils/` to JS + types there
    * Nothing is written unless every step succeeds. Returns `true` on success
    * and `false` on failure; the CLI uses the result to exit non-zero.
    */
@@ -139,6 +149,14 @@ export class Chamfer {
         clean: ["_generated"],
         onFormatError: (message) => this._log.warn(message)
       });
+      if (this._dist) {
+        const outDir = path.resolve(path.dirname(chamferDir), this._dist);
+        const distErrors = reportDiagnostics(await emitDist({ chamferDir, outDir }), this._log);
+        if (distErrors > 0) {
+          this._log.error(`Couldn't compile ${this._dist}/ (${distErrors} error(s)).`);
+          return false;
+        }
+      }
       this._log.success(`Built ${path.relative(process.cwd(), chamferDir) || ".chamfer"}`);
       return true;
     } catch (error) {

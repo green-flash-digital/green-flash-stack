@@ -902,7 +902,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@chamfer-css/studio-tokens@workspace:packages/chamfer-studio-tokens"
   dependencies:
-    "@chamfer-css/core": "npm:0.3.6"
+    "@chamfer-css/core": "workspace:*"
     chamfer: "workspace:*"
     typescript: "npm:6.0.3"
   languageName: unknown
@@ -1312,7 +1312,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@documints/tokens@workspace:packages/documints-tokens"
   dependencies:
-    "@chamfer-css/core": "npm:0.3.6"
+    "@chamfer-css/core": "workspace:*"
     "@green-flash/tsconfig": "workspace:*"
     "@types/node": "npm:26.1.1"
     chamfer: "workspace:*"

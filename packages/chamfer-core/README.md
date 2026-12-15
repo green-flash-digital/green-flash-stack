@@ -223,6 +223,26 @@ Each `.chamfer/` is typed by its own tokens only, so two design systems can live
 2. **Compile:** run every util's `toVars` against `tokens.json`, once per theme and color mode; check that every theme makes the same tokens; run the checks (grid, contrast, names, your own); and produce the files.
 3. **Report:** print warnings and errors; stop on errors.
 4. **Write:** format, then replace `_generated/` in one go.
+5. **Dist** (only with `--dist <dir>`): compile `_generated/` and `utils/` to JavaScript with type declarations in `<dir>`, and copy the CSS. A type error fails the build and keeps the previous `<dir>`.
+
+### Publishing a tokens package
+
+To share your utils, publish the package that holds `.chamfer/`. `chamfer build --dist dist` writes everything it needs, mirroring `.chamfer/`:
+
+```json
+{
+  "name": "@acme/tokens",
+  "type": "module",
+  "files": ["dist"],
+  "exports": {
+    ".": "./dist/_generated/index.js",
+    "./root.css": "./dist/_generated/root.css"
+  },
+  "scripts": { "build": "chamfer build --dist dist" }
+}
+```
+
+Add `@chamfer-css/core` to `dependencies`, not `devDependencies`: the published utils import their implementation from `@chamfer-css/core/runtime`. Apps then `import { makeColor } from "@acme/tokens"` and `import "@acme/tokens/root.css"`.
 
 The pure parts (`compile`, `resolveBuiltInVars`) are exported for tools such as Studio previews.
 
