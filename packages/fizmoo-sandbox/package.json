@@ -7,6 +7,9 @@
   "author": "Drew DeCarme (drew@greenflash.digital)",
   "bin": "./bin/index.js",
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "build": "yarn fizmoo build",
     "dev": "yarn fizmoo dev"

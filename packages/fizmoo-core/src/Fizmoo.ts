@@ -79,7 +79,7 @@ export class Fizmoo extends FizmooCommands {
       minify: process.env.FIZMOO_ENV === "production",
       format: "esm",
       platform: "node",
-      target: ["node23.3.0"],
+      target: ["node26"],
       packages: "external",
       logOverride: { "empty-glob": "silent" },
       entryPoints: this.entryPoints,
