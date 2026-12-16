@@ -11,7 +11,7 @@
  *      main / types / exports / bin point to is inside it
  *   5. `npm install` the tarballs into a blank project and import every entry
  *      point; run each CLI with --help
- *   6. when `chamfer` is released: build a token project with the installed
+ *   6. when `keyline` is released: build a token project with the installed
  *      CLI and bundle an app that uses its utils
  *
  * Exits non-zero on the first failure. Set KEEP=1 to keep the temp folder.
@@ -144,6 +144,20 @@ const onNpm = (name: string, version: string) => {
   }
 };
 
+/** The `workspace:` ranges `name@version` was published with, if any: a plain `npm publish` leaves them in, and nobody can install it then. */
+const publishedWorkspaceRanges = (name: string, version: string) => {
+  const manifest = JSON.parse(
+    execFileSync("npm", ["view", `${name}@${version}`, "--json"], {
+      encoding: "utf8",
+      stdio: "pipe"
+    })
+  ) as Record<string, Record<string, string> | undefined>;
+  return [manifest.dependencies, manifest.peerDependencies, manifest.optionalDependencies]
+    .flatMap((deps) => Object.entries(deps ?? {}))
+    .filter(([, range]) => range.startsWith("workspace:"))
+    .map(([dep, range]) => `${dep}@${range}`);
+};
+
 /**
  * The released packages, and the workspace packages they use that aren't on
  * npm at their version: those go out with this release too. Ones that are on
@@ -158,6 +172,13 @@ const visit = (name: string, isReleased: boolean) => {
     fail(`${name} is ${isReleased ? "released" : "used by a released package"} but private`);
   }
   if (!isReleased && onNpm(name, ws.pkg.version)) {
+    const broken = publishedWorkspaceRanges(name, ws.pkg.version);
+    if (broken.length) {
+      fail(
+        `${name}@${ws.pkg.version} on npm depends on ${broken.join(", ")}, which npm can't install. ` +
+          `Add a changeset that bumps ${name} so this release republishes it.`
+      );
+    }
     fromNpm.add(name);
     return;
   }
@@ -244,24 +265,25 @@ for (const name of released) {
   const packed = JSON.parse(
     readFileSync(path.join(app, "node_modules", name, "package.json"), "utf8")
   ) as Pkg;
-  const subpaths = packed.exports
-    ? [...new Set(exportTargets(packed.exports).map((t) => t.subpath))].filter(
-        (s) => !s.includes("*")
-      )
-    : packed.main
-      ? ["."]
-      : [];
-  for (const subpath of subpaths) {
-    const specifier = subpath === "." ? name : `${name}${subpath.slice(1)}`;
-    if (/\.(json|css)$/.test(specifier)) {
-      run(
-        "node",
-        ["--input-type=module", "-e", `import.meta.resolve(${JSON.stringify(specifier)})`],
-        app
-      );
-    } else {
-      run("node", ["--input-type=module", "-e", `await import(${JSON.stringify(specifier)})`], app);
+  // subpath → its target files (a conditional export has several)
+  const targets = new Map<string, string[]>();
+  if (packed.exports) {
+    for (const { subpath, target } of exportTargets(packed.exports)) {
+      if (!subpath.includes("*")) targets.set(subpath, [...(targets.get(subpath) ?? []), target]);
     }
+  } else if (packed.main) {
+    targets.set(".", [packed.main]);
+  }
+  for (const [subpath, files] of targets) {
+    const specifier = subpath === "." ? name : `${name}${subpath.slice(1)}`;
+    const quoted = JSON.stringify(specifier);
+    // JSON imports with its attribute; CSS is for bundlers, so it only has to resolve.
+    const code = files.some((f) => f.endsWith(".json"))
+      ? `await import(${quoted}, { with: { type: "json" } })`
+      : files.some((f) => f.endsWith(".css"))
+        ? `import.meta.resolve(${quoted})`
+        : `await import(${quoted})`;
+    run("node", ["--input-type=module", "-e", code], app);
     console.log(`  import ${specifier}`);
   }
   for (const bin of typeof packed.bin === "string"
@@ -272,13 +294,13 @@ for (const name of released) {
   }
 }
 
-if (released.has("chamfer")) {
-  step("Using it: chamfer init and build, then bundle an app with the generated utils");
-  run("npx", ["--no-install", "chamfer", "init", "--prefix", "demo"], app);
-  run("npx", ["--no-install", "chamfer", "build"], app);
+if (released.has("keyline")) {
+  step("Using it: keyline init and build, then bundle an app with the generated utils");
+  run("npx", ["--no-install", "keyline", "init", "--prefix", "demo"], app);
+  run("npx", ["--no-install", "keyline", "build"], app);
   writeFileSync(
     path.join(app, "main.ts"),
-    `import { makeSpace } from "./.chamfer/_generated/index.ts";\nconsole.log(makeSpace(16));\n`
+    `import { makeSpace } from "./.keyline/_generated/index.ts";\nconsole.log(makeSpace(16));\n`
   );
   run(
     "npx",

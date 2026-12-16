@@ -1,0 +1,36 @@
+import type { JSX } from "react";
+import { forwardRef } from "react";
+
+import { classes } from "@green-flash/ts-utils/isomorphic";
+import { css } from "@linaria/core";
+import { makeSpace, makeColor, makeLayout, makeRem } from "@keylinejs/studio-tokens";
+
+export type LayoutHeaderPropsNative = JSX.IntrinsicElements["header"];
+export type LayoutHeaderProps = LayoutHeaderPropsNative;
+
+const styles = css`
+  height: ${makeLayout("header-height")};
+  border-bottom: ${makeRem(1)} solid ${makeColor("neutral-dark", { opacity: 0.1 })};
+
+  & > div {
+    margin: 0 auto;
+    max-width: ${makeLayout("max-width")};
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: ${makeSpace(16)};
+    align-items: center;
+    margin: 0 auto;
+    padding: 0 ${makeLayout("gutters")};
+  }
+`;
+
+export const LayoutHeader = forwardRef<HTMLElement, LayoutHeaderProps>(function LayoutHeader(
+  { children, className, ...restProps },
+  ref
+) {
+  return (
+    <header {...restProps} className={classes(styles, className)} ref={ref}>
+      <div>{children}</div>
+    </header>
+  );
+});

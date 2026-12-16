@@ -22,7 +22,7 @@ that across a package boundary only adds indirection - a self-referencing import
 documints itself ever needs the shell on its own.
 
 The one piece that *is* split out is design tokens (`@documints/tokens`) - genuinely useful
-independent of the engine, so it's built and versioned separately with chamfer-css.
+independent of the engine, so it's built and versioned separately with keyline.
 
 ## The `Documints` class
 
@@ -113,7 +113,7 @@ static output, deployable anywhere.
 
 The app shell (nav, header, breadcrumbs, TOC) is a real React application living inside
 `documints` itself, styled with design tokens from `@documints/tokens`
-([chamfer-css](https://github.com/green-flash-digital/green-flash-stack)-generated CSS custom
+([keyline](https://github.com/green-flash-digital/green-flash-stack)-generated CSS custom
 properties) - which is what makes [Plugins](/guides/advanced/plugins) and future theming both possible
 without touching documints' own source: anything downstream can override a token by
 redeclaring the corresponding `--documints-*` CSS variable.

@@ -3,7 +3,7 @@
 # # First-cut CI/CD for documints' Cloudflare Worker. Not yet verified against
 # # a real run (no Cloudflare credentials available while authoring this) -
 # # expect to fix up exact wrangler output parsing after the first PR. Unlike
-# # chamfer-studio's preview workflow, there's no D1 database here (documints
+# # @keylinejs/studio's preview workflow, there's no D1 database here (documints
 # # is a static site, no per-PR resources are provisioned) - so there's also
 # # no matching "cleanup" job to delete anything when the PR closes.
 
