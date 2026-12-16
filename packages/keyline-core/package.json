@@ -1,6 +1,6 @@
 {
   "name": "@keylinejs/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The JS API for the keyline package that is used to distribute schemas, utils, and the main Keyline class.",
   "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
   "bugs": {

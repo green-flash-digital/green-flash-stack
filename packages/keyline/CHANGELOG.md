@@ -1,5 +1,15 @@
 # keyline
 
+## 0.4.1
+
+### Patch Changes
+
+- 7284e43: Published from GitHub Actions with npm trusted publishing (OIDC), so every version carries provenance. `repository` now points at this repo and the package's folder.
+- Updated dependencies [7284e43]
+  - fizmoo@0.1.6
+  - @keylinejs/core@1.0.1
+  - @keylinejs/studio@0.4.1
+
 ## 0.4.0
 
 ### Minor Changes

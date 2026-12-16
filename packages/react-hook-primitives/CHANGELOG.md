@@ -1,5 +1,12 @@
 # react-hook-primitives
 
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [7284e43]
+  - @green-flash/ts-utils@0.2.3
+
 ## 0.2.2
 
 ### Patch Changes

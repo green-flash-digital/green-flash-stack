@@ -1,6 +1,6 @@
 {
   "name": "logarhythm",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "An isomorphic logging utility for any JavaScript runtime, providing structured, styled, and extensible logs.",
   "keywords": [
     "console",
