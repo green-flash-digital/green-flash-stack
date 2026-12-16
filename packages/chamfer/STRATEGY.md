@@ -336,7 +336,8 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
         - The selection lives in the URL (`?item=primary`), so the Overview, previews and Back can point at items.
         - Port Palette, Roles, Fonts, Text styles and Sizes.
         - **Done 2026-12-15.** `?item=` is the item's tokens.json path (`color.palette.primary`, `semantic.text`, `font.sans`, `text.body`, `size.button`), so a build diagnostic's path maps straight to its item, and Type's two lists (fonts and text styles, which can share a name) never collide. Each row's dot is the worse of Studio's own check (contrast, target size, text grades, font availability) and the build's diagnostics under that path; its tooltip says why. With no `?item=`, the first item's form is open. Selecting pushes history; renames and removals replace it. Query-only navigation skips the config loaders.
-     3. Editor ↔ preview: clicking in a preview selects the item, and the selected item is highlighted and scrolled into view.
+     3. Editor ↔ preview (done): clicking in a preview selects the item, and the selected item is highlighted and scrolled into view.
+        - **Done 2026-12-15.** `editor/PreviewItem.tsx`: a `PreviewItem` block per item (palette rows, role pairs and "not checked" chips, text specimens, font families, size targets) selects it on click, and an `ItemLink` on its name does the same by keyboard (role pairs link both the role and the role it's drawn on; matrix row headers link too). The selected block is outlined and scrolled into view, also when a link arrives with `?item=` set. Space steps have no list, so they aren't linked.
      4. Modes: previews follow the top bar's mode; comparing both modes side by side is an explicit toggle (Roles, Type).
      5. Problems at the field:
         - Diagnostics are mapped to fields by path and shown inline.

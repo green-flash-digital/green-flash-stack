@@ -24,6 +24,7 @@ import {
   useTextSample,
   type TextSample
 } from "../contrast/ContrastUi";
+import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import { useStudio } from "../studio.context";
 import { colorTokens, paletteColors, type Swatch } from "./palette";
 
@@ -228,8 +229,10 @@ export function ColorPreview() {
         {count((g) => g.nonText)} are visible enough for borders and icons (3:1).
       </p>
       {palette.map((color) => (
-        <div key={color.name} className="row">
-          <div className="row-name">{color.name}</div>
+        <PreviewItem key={color.name} id={`color.palette.${color.name}`} className="row">
+          <div className="row-name">
+            <ItemLink id={`color.palette.${color.name}`}>{color.name}</ItemLink>
+          </div>
           <div className="cells">
             {color.base && <Cell swatch={color.base} background={background} text={text} base />}
             {color.variants.map((swatch) => (
@@ -242,7 +245,7 @@ export function ColorPreview() {
               />
             ))}
           </div>
-        </div>
+        </PreviewItem>
       ))}
     </div>
   );

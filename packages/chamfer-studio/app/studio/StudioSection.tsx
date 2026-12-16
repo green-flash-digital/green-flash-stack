@@ -2,12 +2,13 @@
  * One section's page: its editor on the left (with the live problems under
  * it) and its preview on the right.
  */
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { NavLink } from "react-router";
 
 import { makeColor, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
+import { useScrollSelectedIntoView } from "./editor/PreviewItem";
 import type { Section } from "./sections";
 import { useStudio } from "./studio.context";
 import { StudioDiagnostics } from "./StudioDiagnostics";
@@ -113,6 +114,9 @@ export function StudioSection({
   const { build, css } = useStudio();
   // css is the last good build; build.css is undefined while the draft has errors.
   const stale = build.css === undefined && css !== "";
+  // The selected item, outlined in the preview, scrolls into view.
+  const previewScroll = useRef<HTMLDivElement>(null);
+  useScrollSelectedIntoView(previewScroll, css !== "");
   return (
     <div className={styles}>
       <div className="config">
@@ -141,7 +145,7 @@ export function StudioSection({
             left to see your latest edits.
           </p>
         )}
-        <div className="preview-scroll">
+        <div className="preview-scroll" ref={previewScroll}>
           <StudioPreview>{preview}</StudioPreview>
         </div>
       </div>

@@ -19,6 +19,7 @@ import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import { previewPageStyles } from "../contrast/ContrastUi";
+import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import { useStudio } from "../studio.context";
 import {
   baseOf,
@@ -248,9 +249,11 @@ function Target({
   const grade = gradeTarget(size.px, steps);
   const square = { width: `var(${size.pxVar})`, height: `var(${size.pxVar})` };
   return (
-    <div className={classes("target", { under: !grade.aa })}>
+    <PreviewItem id={`size.${size.name}`} className={classes("target", { under: !grade.aa })}>
       <div className="target-name">
-        <strong>{size.name}</strong>
+        <strong>
+          <ItemLink id={`size.${size.name}`}>{size.name}</ItemLink>
+        </strong>
         <span className="mono">
           {size.px}px · {size.px / fontSize}rem
         </span>
@@ -317,7 +320,7 @@ function Target({
           </>
         )}
       </div>
-    </div>
+    </PreviewItem>
   );
 }
 

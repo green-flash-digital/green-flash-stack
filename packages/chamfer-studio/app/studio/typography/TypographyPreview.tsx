@@ -22,6 +22,7 @@ import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import { ContrastGrades, previewPageStyles, PreviewToolbar } from "../contrast/ContrastUi";
+import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import { MODES, semanticRoles, type SemanticRole } from "../semantic/semantic";
 import type { ColorMode } from "../studio.context";
 import { useStudio } from "../studio.context";
@@ -261,9 +262,11 @@ function TextRow({
   const paragraphGap = spacing ? "2em" : "0.75em";
 
   return (
-    <div className="variant">
+    <PreviewItem id={`text.${name}`} className="variant">
       <div className="meta">
-        <strong>{name}</strong>
+        <strong>
+          <ItemLink id={`text.${name}`}>{name}</ItemLink>
+        </strong>
         <span>
           {fontName ?? variant.font} · {variant.weight} {weight}
         </span>
@@ -323,7 +326,7 @@ function TextRow({
           );
         })}
       </div>
-    </div>
+    </PreviewItem>
   );
 }
 
@@ -418,9 +421,11 @@ export function TypographyPreview() {
       <p className="hint">Each font in every weight it&apos;s loaded in.</p>
       <div className="families">
         {Object.entries(font).map(([key, family]) => (
-          <div key={key} className="family">
+          <PreviewItem key={key} id={`font.${key}`} className="family">
             <div className="family-head">
-              <strong>{key}</strong>
+              <strong>
+                <ItemLink id={`font.${key}`}>{key}</ItemLink>
+              </strong>
               <span>“{family.name}”</span>
               {available(family.name) === false && (
                 <span className="bad">not in this browser; showing the fallback</span>
@@ -441,7 +446,7 @@ export function TypographyPreview() {
                 </span>
               </div>
             ))}
-          </div>
+          </PreviewItem>
         ))}
       </div>
     </div>

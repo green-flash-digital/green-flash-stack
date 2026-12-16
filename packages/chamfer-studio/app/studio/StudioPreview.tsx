@@ -7,8 +7,10 @@
 import type { ReactNode } from "react";
 
 import { makeSpace } from "@chamfer-css/studio-tokens";
+import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
+import { previewItemStyles } from "./editor/PreviewItem";
 import { useStudio } from "./studio.context";
 
 const styles = css`
@@ -26,7 +28,12 @@ const scope = (rootCss: string) => rootCss.replaceAll(":root", "[data-studio-pre
 export function StudioPreview({ children }: { children: ReactNode }) {
   const { css: rootCss, theme, mode } = useStudio();
   return (
-    <div className={styles} data-studio-preview="" data-theme={theme} style={{ colorScheme: mode }}>
+    <div
+      className={classes(styles, previewItemStyles)}
+      data-studio-preview=""
+      data-theme={theme}
+      style={{ colorScheme: mode }}
+    >
       <style>{scope(rootCss)}</style>
       {children}
     </div>

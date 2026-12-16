@@ -28,6 +28,7 @@ import {
   useTextSample,
   type TextSample
 } from "../contrast/ContrastUi";
+import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import type { ColorMode } from "../studio.context";
 import { useStudio } from "../studio.context";
 import { MODES, semanticRoles, type SemanticRole } from "./semantic";
@@ -270,9 +271,10 @@ function grade(fg: SemanticRole, bg: SemanticRole, mode: ColorMode, text?: TextS
 
 function Pair({ role, on, text }: { role: SemanticRole; on: SemanticRole; text: TextSample }) {
   return (
-    <div className="pair">
+    <PreviewItem id={`semantic.${role.name}`} className="pair">
       <div className="pair-title">
-        {role.name} on {on.name}
+        <ItemLink id={`semantic.${role.name}`}>{role.name}</ItemLink> on{" "}
+        <ItemLink id={`semantic.${on.name}`}>{on.name}</ItemLink>
       </div>
       <div className="modes">
         {MODES.map((mode) => (
@@ -309,7 +311,7 @@ function Pair({ role, on, text }: { role: SemanticRole; on: SemanticRole; text: 
           );
         })}
       </div>
-    </div>
+    </PreviewItem>
   );
 }
 
@@ -338,7 +340,9 @@ function Matrix({ roles, surfaces }: { roles: SemanticRole[]; surfaces: Semantic
             .filter((role) => surfaces.some((s) => s.name !== role.name))
             .map((role) => (
               <tr key={role.name}>
-                <th scope="row">{role.name}</th>
+                <th scope="row">
+                  <ItemLink id={`semantic.${role.name}`}>{role.name}</ItemLink>
+                </th>
                 {surfaces.map((surface) => (
                   <td key={surface.name}>
                     {surface.name === role.name ? null : (
@@ -455,7 +459,12 @@ export function SemanticPreview() {
           </p>
           <div className="unchecked">
             {unchecked.map((role) => (
-              <span key={role.name} className="role-chip">
+              <PreviewItem
+                key={role.name}
+                as="span"
+                id={`semantic.${role.name}`}
+                className="role-chip"
+              >
                 {MODES.map((mode) => (
                   <span
                     key={mode}
@@ -464,8 +473,8 @@ export function SemanticPreview() {
                     title={`${mode}: ${role[mode].token}`}
                   />
                 ))}
-                {role.name}
-              </span>
+                <ItemLink id={`semantic.${role.name}`}>{role.name}</ItemLink>
+              </PreviewItem>
             ))}
           </div>
         </>
