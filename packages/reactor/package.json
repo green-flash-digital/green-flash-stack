@@ -1,6 +1,6 @@
 {
   "name": "@green-flash/reactor",
-  "version": "0.2.4",
+  "version": "0.2.3",
   "description": "A type-safe event emitter and transactional state store with optimistic updates for managing state mutations",
   "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
   "bugs": {
