@@ -1,6 +1,6 @@
 {
   "name": "@green-flash/fetchify",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A complete typed HTTP toolkit — isomorphic fetch client, typed error system, SSR relay utilities, and Zod validation. Works in browsers, Node.js, and Cloudflare Workers.",
   "keywords": [
     "cloudflare-workers",

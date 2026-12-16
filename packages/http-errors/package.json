@@ -1,6 +1,6 @@
 {
   "name": "@green-flash/http-errors",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Typed HTTP error classes and serialization utilities for server-side use — HTTPError factory, serializeError, deserializeError, and the shared ErrorResponse type.",
   "keywords": [
     "discriminated-union",
