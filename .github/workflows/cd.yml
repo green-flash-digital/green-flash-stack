@@ -1,9 +1,9 @@
 name: CD - Version and Publish
 
 # On every push to main, changesets/action either:
-#   - opens (or updates) a "Version Packages" PR when there are pending
-#     changesets: it runs `yarn changeset:version`, which bumps versions,
-#     writes changelogs and updates yarn.lock to match, or
+#   - opens (or updates) the version PR, "chore(release): version packages",
+#     when there are pending changesets: it runs `yarn changeset:version`,
+#     which bumps versions, writes changelogs and updates yarn.lock, or
 #   - publishes, when that PR was just merged: `yarn release` publishes every
 #     public workspace whose version isn't on npm yet (with `yarn npm publish`,
 #     which replaces `workspace:` ranges with real versions), then tags them.
@@ -19,7 +19,7 @@ concurrency:
 
 permissions:
   contents: write # push the version branch and tags
-  pull-requests: write # open the Version Packages PR
+  pull-requests: write # open the version PR
 
 jobs:
   version-or-publish:
@@ -52,6 +52,8 @@ jobs:
         with:
           version: yarn changeset:version
           publish: yarn release
+          commit: "chore(release): Version packages"
+          title: "chore(release): Version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # `yarn npm publish` reads this; yarn 4 ignores ~/.npmrc.
