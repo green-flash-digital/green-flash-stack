@@ -25,6 +25,13 @@ jobs:
     name: Build, Test & Release Check
     runs-on: ubuntu-latest
 
+    # Turborepo remote cache (packages/turbo-cache). If it's unreachable,
+    # turbo warns and builds uncached.
+    env:
+      TURBO_API: ${{ vars.TURBO_API }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4

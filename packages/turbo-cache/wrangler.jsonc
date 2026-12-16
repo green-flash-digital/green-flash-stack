@@ -1,0 +1,25 @@
+/**
+ * Turborepo remote cache.
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ *
+ * Secret (not in this file): TURBO_TOKEN
+ *   wrangler secret put TURBO_TOKEN
+ */
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "turbo-cache",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-07",
+  "observability": {
+    "enabled": true
+  },
+  "workers_dev": false,
+  "routes": [{ "pattern": "turbo-cache.greenflash.digital", "custom_domain": true }],
+  "preview_urls": false,
+  "r2_buckets": [
+    {
+      "binding": "TURBO_CACHE",
+      "bucket_name": "turbo-cache"
+    }
+  ]
+}
