@@ -7,6 +7,7 @@
 import type { Diagnostic } from "@chamfer-css/core/client";
 
 import { breakpointCheck, breakpointTokens } from "./breakpoints/breakpoints";
+import { containersOf, widthCheck, widthList } from "./containers/containers";
 import {
   isUnder,
   itemStatus,
@@ -131,6 +132,17 @@ export function collectChecks({
     item(`breakpoint.${b.name}`, b.name, breakpointCheck(b.name, b.px, breakpoints))
   );
 
+  const containers = containersOf(draft);
+  const widths = widthList(containers);
+  const containerItems = [
+    ...containers.names.map((n) =>
+      item(`container.names.${n}`, n, { status: "ok", label: "A named container" })
+    ),
+    ...widths.map((w) =>
+      item(`container.widths.${w.name}`, w.name, widthCheck(w.name, w.px, widths))
+    )
+  ];
+
   const sections: SectionChecks[] = [
     { route: "foundations", title: "Foundations", items: [foundations] },
     { route: "color/palette", title: "Palette", items: palette },
@@ -138,7 +150,8 @@ export function collectChecks({
     { route: "type", title: "Type", items: [...fontItems, ...textItems] },
     { route: "space", title: "Space", items: [spaceItem] },
     { route: "sizes", title: "Sizes", items: sizes },
-    { route: "breakpoints", title: "Breakpoints", items: breakpointItems }
+    { route: "breakpoints", title: "Breakpoints", items: breakpointItems },
+    { route: "containers", title: "Containers", items: containerItems }
   ];
   const ids = sections.flatMap((s) => s.items.map((i) => i.id));
   const other = found.filter((d) => !ids.some((id) => isUnder(d.path, id)));

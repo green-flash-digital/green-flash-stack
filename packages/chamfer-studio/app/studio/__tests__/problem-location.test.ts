@@ -24,6 +24,8 @@ describe("problemLocation", () => {
     expect(problemLocation("space.values.2")).toEqual({ href: "/config/space", item: undefined });
     expect(problemLocation("base.grid")?.href).toBe("/config/foundations");
     expect(problemLocation("prefix")?.href).toBe("/config/foundations");
+    expect(problemLocation("container.widths.md")?.item).toBe("container.widths.md");
+    expect(problemLocation("container.names")?.href).toBe("/config/containers");
     expect(problemLocation("breakpoint.tablet")?.href).toBe(
       "/config/breakpoints?item=breakpoint.tablet"
     );

@@ -115,6 +115,10 @@ export function problemLocation(
       return at("sizes", second ? `size.${second}` : undefined);
     case "breakpoint":
       return at("breakpoints", second ? `breakpoint.${second}` : undefined);
+    case "container":
+      return (second === "names" || second === "widths") && third
+        ? at("containers", `container.${second}.${third}`)
+        : at("containers");
     case "base":
     case "prefix":
       return { href: "/config/foundations", item: undefined };

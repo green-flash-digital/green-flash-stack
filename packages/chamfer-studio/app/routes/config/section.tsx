@@ -10,6 +10,8 @@ import { BreakpointsEditor } from "~/studio/breakpoints/BreakpointsEditor";
 import { BreakpointsPreview } from "~/studio/breakpoints/BreakpointsPreview";
 import { ColorEditor } from "~/studio/color/ColorEditor";
 import { ColorPreview } from "~/studio/color/ColorPreview";
+import { ContainersEditor } from "~/studio/containers/ContainersEditor";
+import { ContainersPreview } from "~/studio/containers/ContainersPreview";
 import { FoundationsEditor } from "~/studio/foundations/FoundationsEditor";
 import { FoundationsPreview } from "~/studio/foundations/FoundationsPreview";
 import { MOVED_SECTIONS, resolveSection } from "~/studio/sections";
@@ -33,7 +35,8 @@ const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
   type: { editor: <TypographyEditor />, preview: <TypographyPreview /> },
   space: { editor: <SpaceStepsEditor />, preview: <SpacePreview /> },
   sizes: { editor: <SizesEditor />, preview: <SizesPreview /> },
-  breakpoints: { editor: <BreakpointsEditor />, preview: <BreakpointsPreview /> }
+  breakpoints: { editor: <BreakpointsEditor />, preview: <BreakpointsPreview /> },
+  containers: { editor: <ContainersEditor />, preview: <ContainersPreview /> }
 };
 
 export { skipQueryOnlyRevalidation as shouldRevalidate } from "~/studio/editor/ItemList";

@@ -4,6 +4,7 @@ import { IconColors } from "~/icons/IconColors";
 import { IconDashboardSquare3 } from "~/icons/IconDashboardSquare3";
 import { IconGrid } from "~/icons/IconGrid";
 import { IconLayout01 } from "~/icons/IconLayout01";
+import { IconLayoutO2 } from "~/icons/IconLayout02";
 import { IconLayout2Column } from "~/icons/IconLayout2Column";
 import { IconSettings05 } from "~/icons/IconSettings05";
 import { IconTextFont } from "~/icons/IconTextFont";
@@ -78,6 +79,12 @@ export const SECTIONS: Section[] = [
     title: "Breakpoints",
     description: "Viewport widths for makeResponsive.",
     Icon: IconLayout2Column
+  },
+  {
+    id: "containers",
+    title: "Containers",
+    description: "Named containers, and the widths their children respond at.",
+    Icon: IconLayoutO2
   }
 ];
 
