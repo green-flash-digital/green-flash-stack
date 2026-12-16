@@ -184,6 +184,25 @@ export const DEFAULT_BREAKPOINTS = {
   "ultra-wide": 1536
 };
 
+const ContainerSchema = z
+  .strictObject({
+    names: z
+      .array(TokenNameSchema)
+      .default([])
+      .refine((names) => new Set(names).size === names.length, {
+        error: "Each container name once"
+      })
+      .describe("Containers by name (card, sidebar), for makeContainer and makeContainerQuery."),
+    widths: z
+      .record(TokenNameSchema, z.number().positive())
+      .default({})
+      .describe("Container widths in px (sm, md, lg), for makeContainerQuery.")
+  })
+  .prefault({})
+  .describe(
+    "Container queries: elements named as containers, and the widths their children respond to. The same in every theme."
+  );
+
 // ---- font & text -------------------------------------------------------------
 
 /** Generic fallbacks a font can name, and the stacks they expand to. */
@@ -303,6 +322,7 @@ export const TokensFileSchema = z.strictObject({
     .record(TokenNameSchema, z.number().positive())
     .default(DEFAULT_BREAKPOINTS)
     .describe("Viewport widths in px, for makeResponsive."),
+  container: ContainerSchema,
   font: z
     .record(TokenNameSchema, FontSchema)
     .default({})

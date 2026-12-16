@@ -370,6 +370,36 @@
         "exclusiveMinimum": 0
       }
     },
+    "container": {
+      "description": "Container queries: elements named as containers, and the widths their children respond to. The same in every theme.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "names": {
+          "default": [],
+          "description": "Containers by name (card, sidebar), for makeContainer and makeContainerQuery.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "widths": {
+          "default": {},
+          "description": "Container widths in px (sm, md, lg), for makeContainerQuery.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "font": {
       "default": {},
       "description": "Fonts by the job they do (sans, mono, display), for makeFontFamily and makeFontWeight.",

@@ -6,6 +6,7 @@
  */
 import type { AnyUtilDefinition } from "../define.js";
 import { color } from "./makeColor.js";
+import { container, containerQuery } from "./makeContainer.js";
 import { fontFamily } from "./makeFontFamily.js";
 import { fontWeight } from "./makeFontWeight.js";
 import { lightDark } from "./makeLightDark.js";
@@ -27,6 +28,8 @@ export const builtIns = {
   makeSpace: space,
   makeSize: size,
   makeResponsive: responsive,
+  makeContainer: container,
+  makeContainerQuery: containerQuery,
   makeFontFamily: fontFamily,
   makeFontWeight: fontWeight,
   makeText: text,
@@ -45,6 +48,7 @@ export const RESERVED_UTIL_NAMES: readonly string[] = BUILT_INS.flatMap(([util, 
 ]);
 
 export type { MakeColor } from "./makeColor.js";
+export type { MakeContainer, MakeContainerQuery } from "./makeContainer.js";
 export type { MakeFontFamily } from "./makeFontFamily.js";
 export type { MakeFontWeight } from "./makeFontWeight.js";
 export type { ColorArg, MakeLightDark } from "./makeLightDark.js";

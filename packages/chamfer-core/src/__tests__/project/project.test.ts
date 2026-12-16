@@ -12,6 +12,8 @@ import {
 } from "../acme/.chamfer/_generated/index.js";
 import {
   makeColor,
+  makeContainer,
+  makeContainerQuery,
   makeElevation,
   makeFocusRing,
   makeFontFamily,
@@ -44,6 +46,12 @@ export const button = `
   ${makeTruncate()}
   &:focus-visible { ${makeFocusRing("secondary", "lg")} }
   ${makeResponsive({ from: "tablet", to: "ultra-wide" })} { ${makeTruncate(2)} }
+`;
+
+export const card = `
+  ${makeContainer("card")}
+  ${makeContainerQuery({ name: "card", from: "md" })} { .title { ${makeText("heading")}; } }
+  ${makeContainerQuery({ name: "sidebar", from: "sm", to: "lg" })} { display: none; }
 `;
 
 export const typography = `
@@ -81,6 +89,12 @@ makeElevation("mid");
 makeLayout("footer-height");
 // @ts-expect-error: breakpoint names come from tokens.json
 makeResponsive({ from: "phablet" });
+// @ts-expect-error: container names come from tokens.json
+makeContainer("main");
+// @ts-expect-error: …and so do container widths
+makeContainerQuery({ name: "card", from: "xl" });
+// @ts-expect-error: a container query names its container
+makeContainerQuery({ from: "md" });
 // @ts-expect-error: makeFocusRing's colors are typed…
 makeFocusRing("tertiary", "md");
 // @ts-expect-error: …and its radii

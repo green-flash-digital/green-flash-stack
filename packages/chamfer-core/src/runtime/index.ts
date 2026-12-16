@@ -18,6 +18,8 @@ export { BUILT_INS, builtIns, RESERVED_UTIL_NAMES } from "./built-ins/index.js";
 export type {
   ColorArg,
   MakeColor,
+  MakeContainer,
+  MakeContainerQuery,
   MakeFontFamily,
   MakeFontWeight,
   MakeLightDark,

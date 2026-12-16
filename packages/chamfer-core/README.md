@@ -62,22 +62,24 @@ Tokens live in `:root` as CSS custom properties: that's where they exist at runt
 
 Each section has a built-in util:
 
-| Section         | Util                 | Example                                              |
-| --------------- | -------------------- | ---------------------------------------------------- |
-| `color.palette` | `makeColor`          | `makeColor("primary-300", { opacity: 0.5 })`         |
-| `semantic`      | `makeSemanticColor`  | `makeSemanticColor("text")` (switches light/dark)    |
-| `color.palette` | `makeLightDark`      | `makeLightDark("neutral-50", "neutral-900")`         |
-| `space`         | `makeSpace`          | `makeSpace(8)` → rem, `makeSpace(8, { unit: "px" })` |
-| `size`          | `makeSize`           | `makeSize("button")`                                 |
-| `breakpoint`    | `makeResponsive`     | `makeResponsive({ from: "tablet", to: "desktop" })`  |
-| `font`          | `makeFontFamily`     | `makeFontFamily("sans")`                             |
-| `font`          | `makeFontWeight`     | `makeFontWeight("bold")`                             |
-| `text`          | `makeText`           | `makeText("heading")` (font + letter-spacing)        |
-| `base.fontSize` | `makeRem`            | `makeRem(24)` → `1.5rem`                             |
-|                 | `makePx`             | `makePx(2)` → `2px`                                  |
-|                 | `makeReset`          | `makeReset("button")`                                |
-|                 | `makeVisuallyHidden` | `makeVisuallyHidden({ focusable: true })`            |
-| `custom.<name>` | your own utils       | see below                                            |
+| Section         | Util                 | Example                                                    |
+| --------------- | -------------------- | ---------------------------------------------------------- |
+| `color.palette` | `makeColor`          | `makeColor("primary-300", { opacity: 0.5 })`               |
+| `semantic`      | `makeSemanticColor`  | `makeSemanticColor("text")` (switches light/dark)          |
+| `color.palette` | `makeLightDark`      | `makeLightDark("neutral-50", "neutral-900")`               |
+| `space`         | `makeSpace`          | `makeSpace(8)` → rem, `makeSpace(8, { unit: "px" })`       |
+| `size`          | `makeSize`           | `makeSize("button")`                                       |
+| `breakpoint`    | `makeResponsive`     | `makeResponsive({ from: "tablet", to: "desktop" })`        |
+| `container`     | `makeContainer`      | `makeContainer("card")` → `container: card / inline-size;` |
+| `container`     | `makeContainerQuery` | `makeContainerQuery({ name: "card", from: "md" })`         |
+| `font`          | `makeFontFamily`     | `makeFontFamily("sans")`                                   |
+| `font`          | `makeFontWeight`     | `makeFontWeight("bold")`                                   |
+| `text`          | `makeText`           | `makeText("heading")` (font + letter-spacing)              |
+| `base.fontSize` | `makeRem`            | `makeRem(24)` → `1.5rem`                                   |
+|                 | `makePx`             | `makePx(2)` → `2px`                                        |
+|                 | `makeReset`          | `makeReset("button")`                                      |
+|                 | `makeVisuallyHidden` | `makeVisuallyHidden({ focusable: true })`                  |
+| `custom.<name>` | your own utils       | see below                                                  |
 
 ```jsonc
 {
@@ -96,6 +98,7 @@ Each section has a built-in util:
   "space": { "steps": 10 }, // 4, 8 … 40 on a 4px grid; or { "values": [4, 8, 12, 24] }
   "size": { "button": 40, "input": 36 },
   "breakpoint": { "tablet": 768, "desktop": 1280 },
+  "container": { "names": ["card", "sidebar"], "widths": { "sm": 320, "md": 480, "lg": 640 } },
   "font": {
     "sans": { "name": "Source Sans 3", "fallback": "sans-serif", "weights": ["regular", "bold"] },
     "mono": { "name": "JetBrains Mono", "fallback": "monospace", "weights": ["regular"] }
@@ -118,6 +121,7 @@ Each section has a built-in util:
 - **Names:** token names are kebab-case (`primary-50`, `ultra-wide`), because they become CSS variables. Util names under `custom` are camelCase (`focusRing`), because they become `makeFocusRing`.
 - **Fonts are named by their job** (`sans`, `mono`, `display`), not their typeface, so a theme can swap Source Sans 3 for Inter behind `makeFontFamily("sans")`. `fallback` is `"sans-serif"`, `"serif"` or `"monospace"` (each becomes a full system stack) or your own CSS list. `weights` are the weights your app loads; chamfer doesn't load fonts.
 - **Text styles** (`text`) set a font, weight, size, line height and letter spacing at once. Each must use a real font, in a weight that font is loaded in. The build checks it, and so does your editor as you type: the `_generated/tokens.schema.json` the build writes lists your fonts, and each font's weights.
+- **Container queries.** `container.names` are the elements children respond to (`makeContainer("card")` on the card), and `container.widths` the widths they respond at: `makeContainerQuery({ name: "card", from: "md" })` writes `@container card (min-width: 480px)`. Queries always name their container, so one never lands on whichever container happens to be nearest. Like breakpoints, the widths are written into the queries (CSS can't use variables there), so they're the same in every theme.
 - **The grid.** Space steps are multiples of `base.grid`. Size values and exact space values must be too: a size of 11 on a 4px grid fails the build. Set `base.gridCheck` to `"warn"` to only warn, or to `"off"`.
 - **Semantic colors and contrast.** A semantic role picks a color per mode. Give a role `on` to say what it's drawn on, and the build warns when the pair drops below 4.5:1 (WCAG AA) in either mode:
 

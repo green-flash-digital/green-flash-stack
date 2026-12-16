@@ -68,6 +68,17 @@ for (const expected of [
 }
 if (rootCss.includes("font-weight-thin")) fail("root.css has a weight no font is loaded in");
 
+// Container queries: names and widths as variables; the queries write px themselves
+for (const expected of ["--documints-container-name-card: card;", "--documints-container-width-md: 480px;"]) {
+  if (!rootCss.includes(expected)) fail(`root.css is missing ${expected}`);
+}
+const { makeContainer, makeContainerQuery } = await import(path.resolve(generated, "index.ts"));
+if (makeContainer("card") !== "container: card / inline-size;")
+  fail(`makeContainer wrote ${makeContainer("card")}`);
+const query = makeContainerQuery({ name: "sidebar", from: "sm", to: "lg" });
+if (query !== "@container sidebar (min-width: 320px) and (max-width: 639px)")
+  fail(`makeContainerQuery wrote ${query}`);
+
 // The project's JSON Schema knows its fonts and each font's weights
 const projectSchema = JSON.parse(await readFile(path.resolve(generated, "tokens.schema.json"), "utf8"));
 const textSchema = projectSchema.properties.text.additionalProperties;
