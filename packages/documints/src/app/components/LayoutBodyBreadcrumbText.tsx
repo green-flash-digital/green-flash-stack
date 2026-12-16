@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
+import { makeColor, makeRem } from "@documints/tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
-
-import { makeColor, makeRem } from "@documints/tokens";
 
 export type LayoutBodyBreadcrumbTextPropsNative = JSX.IntrinsicElements["div"];
 export type LayoutBodyBreadcrumbTextPropsCustom = {

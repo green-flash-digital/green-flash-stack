@@ -1,0 +1,741 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.greenflash.digital/keyline-tokens.json",
+  "title": "KeylineTokens",
+  "description": "Token values for a keyline design system (.keyline/tokens.json). Studio edits the built-in sections; custom.<name> holds the values of .keyline/utils/<name>.ts.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Prefixes every CSS variable (--<prefix>-color-primary), so they can't clash with anyone else's."
+    },
+    "base": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "fontSize": {
+          "default": 16,
+          "description": "The root font size in px; rem values are px / fontSize.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grid": {
+          "default": 4,
+          "description": "The baseline grid in px. Space steps are multiples of it, and sizes and space values are checked against it (see gridCheck). 4 suits dense tools; 8 suits roomier sites.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "gridCheck": {
+          "default": "error",
+          "type": "string",
+          "enum": [
+            "error",
+            "warn",
+            "off"
+          ],
+          "description": "What happens when a size or space value isn't a multiple of `grid`: fail the build, warn, or nothing."
+        }
+      },
+      "additionalProperties": false
+    },
+    "color": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "vibe": {
+          "description": "The lightness and chroma every `hue` color shares. Required if any color uses `hue`.",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "jewel"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.4,
+                  "maximum": 0.65
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.14,
+                  "maximum": 0.22
+                }
+              },
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "pastel"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.8,
+                  "maximum": 0.92
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.04,
+                  "maximum": 0.1
+                }
+              },
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "earth"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.4,
+                  "maximum": 0.65
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 0.1
+                }
+              },
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "neutral"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 0.9
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.02
+                }
+              },
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "fluorescent"
+                },
+                "lightness": {
+                  "type": "number",
+                  "minimum": 0.75,
+                  "maximum": 0.9
+                },
+                "chroma": {
+                  "type": "number",
+                  "minimum": 0.22,
+                  "maximum": 0.28
+                }
+              },
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
+            }
+          ]
+        },
+        "palette": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hue": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360,
+                    "description": "Hue in degrees; lightness and chroma come from `vibe`."
+                  },
+                  "variants": {
+                    "default": 0,
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "How many variants to generate, named 50, 100 … 900. 0 for none."
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "description": "Variants to generate, light to dark, with these names (e.g. [\"light\", \"dark\"])."
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hue"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "hex": {
+                    "type": "string",
+                    "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
+                  },
+                  "variants": {
+                    "default": 0,
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "How many variants to generate, named 50, 100 … 900. 0 for none."
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "description": "Variants to generate, light to dark, with these names (e.g. [\"light\", \"dark\"])."
+                      },
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "pattern": "^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
+                        },
+                        "description": "Variants by name, each with its own hex."
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hex"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "semantic": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "light": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "The color token used in light mode (e.g. neutral-900)."
+          },
+          "dark": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "The color token used in dark mode."
+          },
+          "on": {
+            "description": "The role this one is drawn on (text on a surface). The build checks 4.5:1 contrast against it in each mode.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "light",
+          "dark"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "space": {
+      "default": {
+        "steps": 10
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "How many grid steps: 10 on a 4px grid gives 4, 8 … 40."
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "values": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "Exact px values. Checked against the grid."
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "size": {
+      "default": {},
+      "description": "Heights of inline elements in px (button, input). Checked against the grid.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "breakpoint": {
+      "default": {
+        "mobile": 480,
+        "tablet": 768,
+        "laptop": 1024,
+        "desktop": 1280,
+        "ultra-wide": 1536
+      },
+      "description": "Viewport widths in px, for makeResponsive.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "container": {
+      "description": "Container queries: elements named as containers, and the widths their children respond to. The same in every theme.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "names": {
+          "default": [],
+          "description": "Containers by name (card, sidebar), for makeContainer and makeContainerQuery.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "widths": {
+          "default": {},
+          "description": "Container widths in px (sm, md, lg), for makeContainerQuery.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "radius": {
+      "default": {},
+      "description": "Corner radii in px (sm, md, full), for makeRadius. 9999 makes a pill.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "motion": {
+      "description": "Durations and easings for transitions.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "duration": {
+          "default": {},
+          "description": "Durations in ms (fast, base, slow), for makeDuration and makeTransition. Under prefers-reduced-motion they all drop to 0.01ms.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "easing": {
+          "default": {},
+          "description": "Timing functions (standard, enter, exit), for makeEasing and makeTransition.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "focusRing": {
+      "description": "The focus ring, for makeFocusRing: an outline shown on :focus-visible.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "A semantic role (so the ring follows light/dark mode) or a palette color. Needs 3:1 against every surface role."
+        },
+        "width": {
+          "default": 2,
+          "description": "Thickness in px. 2 or more meets WCAG 2.4.13 (AAA).",
+          "type": "number",
+          "minimum": 1
+        },
+        "offset": {
+          "default": 2,
+          "description": "Gap between the element and the ring, in px.",
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "layer": {
+      "default": [],
+      "description": "Stacking layers, lowest first (dropdown, sticky, modal, toast, tooltip), for makeLayer. Each is a z-index 100 above the last.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "font": {
+      "default": {},
+      "description": "Fonts by the job they do (sans, mono, display), for makeFontFamily and makeFontWeight.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The typeface, as CSS knows it: \"Source Sans 3\"."
+          },
+          "fallback": {
+            "default": "sans-serif",
+            "description": "Used until (or unless) the typeface loads: \"sans-serif\", \"serif\" or \"monospace\" for a good system stack, or your own CSS list.",
+            "type": "string",
+            "minLength": 1
+          },
+          "weights": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "thin",
+                "extra-light",
+                "light",
+                "regular",
+                "medium",
+                "semi-bold",
+                "bold",
+                "extra-bold",
+                "black"
+              ]
+            },
+            "description": "The weights your app loads this typeface in. Text styles may only use these."
+          }
+        },
+        "required": [
+          "name",
+          "weights"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "text": {
+      "default": {},
+      "description": "Text styles (body, heading, caption): font, weight, size, line height, letter spacing. For makeText.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "font": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Which font (a key of `font`): sans, mono…"
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "thin",
+              "extra-light",
+              "light",
+              "regular",
+              "medium",
+              "semi-bold",
+              "bold",
+              "extra-bold",
+              "black"
+            ],
+            "description": "One of that font's weights."
+          },
+          "size": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "In px."
+          },
+          "lineHeight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "A multiple of the size: 1.5 is one and a half lines."
+          },
+          "letterSpacing": {
+            "default": 0,
+            "description": "In em, so it scales with the size: \"-0.02em\" (a bare number is em too).",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?(\\d+(\\.\\d*)?|\\.\\d+)em$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "font",
+          "weight",
+          "size",
+          "lineHeight"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "custom": {
+      "default": {},
+      "description": "Values for your own utils: custom.<name> is read by .keyline/utils/<name>.ts. Studio leaves this alone.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      }
+    },
+    "dark": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "Overrides for color (vibe, palette) in dark mode; anything left out is inherited.",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": false,
+      "description": "Dark mode: colors only. A color that differs from light is emitted as light-dark(<light>, <dark>), so it follows color-scheme."
+    },
+    "themes": {
+      "default": {},
+      "description": "Named themes, switched at runtime with data-theme=\"<name>\". The top-level values are the \"default\" theme.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "description": "Overrides for base; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "color": {
+            "description": "Overrides for color; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "semantic": {
+            "description": "Overrides for semantic; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "space": {
+            "description": "Overrides for space; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "size": {
+            "description": "Overrides for size; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "breakpoint": {
+            "description": "Overrides for breakpoint; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "radius": {
+            "description": "Overrides for radius; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "motion": {
+            "description": "Overrides for motion; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "focusRing": {
+            "description": "Overrides for focusRing; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "font": {
+            "description": "Overrides for font; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "text": {
+            "description": "Overrides for text; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "custom": {
+            "description": "Overrides for custom; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "dark": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "description": "Overrides for color (vibe, palette) in dark mode; anything left out is inherited.",
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": false,
+            "description": "Dark mode: colors only. A color that differs from light is emitted as light-dark(<light>, <dark>), so it follows color-scheme."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A theme: only what differs from the top-level values (the default theme). It must produce exactly the default's tokens, with different values."
+      }
+    }
+  },
+  "required": [
+    "prefix"
+  ],
+  "additionalProperties": false
+}

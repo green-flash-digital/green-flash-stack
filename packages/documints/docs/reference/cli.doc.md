@@ -24,11 +24,11 @@ setups.
 
 Starts the development server with hot module reloading.
 
-| Option        | Alias | Type    | Default     | Description                             |
-| ------------- | ----- | ------- | ----------- | ---------------------------------------- |
-| `--port`      | `-p`  | number  | `3000`      | Port to run the dev server on            |
-| `--host`      |       | string  | `localhost` | Host to bind the dev server to           |
-| `--open`      | `-o`  | boolean | `false`     | Open the dev server in your browser      |
+| Option        | Alias | Type    | Default     | Description                                                                 |
+| ------------- | ----- | ------- | ----------- | --------------------------------------------------------------------------- |
+| `--port`      | `-p`  | number  | `3000`      | Port to run the dev server on                                               |
+| `--host`      |       | string  | `localhost` | Host to bind the dev server to                                              |
+| `--open`      | `-o`  | boolean | `false`     | Open the dev server in your browser                                         |
 | `--auto-init` |       | boolean | `false`     | Bootstrap `.documints/` automatically if it's missing, instead of prompting |
 
 ```sh
@@ -40,7 +40,7 @@ documints dev --port 4000 --open
 Builds the site for production into `.documints/static/`: a complete, prerendered static
 site (real `index.html` per route, plus JS/CSS assets) ready to deploy to any static host.
 
-| Option        | Type    | Default | Description                                                                |
+| Option        | Type    | Default | Description                                                                 |
 | ------------- | ------- | ------- | --------------------------------------------------------------------------- |
 | `--auto-init` | boolean | `false` | Bootstrap `.documints/` automatically if it's missing, instead of prompting |
 

@@ -13,5 +13,8 @@
   },
   "dependencies": {
     "fizmoo": "workspace:*"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

@@ -79,7 +79,7 @@ export class Fizmoo extends FizmooCommands {
       minify: process.env.FIZMOO_ENV === "production",
       format: "esm",
       platform: "node",
-      target: ["node23.3.0"],
+      target: ["node26"],
       packages: "external",
       logOverride: { "empty-glob": "silent" },
       entryPoints: this.entryPoints,
@@ -172,7 +172,8 @@ export class Fizmoo extends FizmooCommands {
     if (res.success === false) throw res.error;
 
     const entryFilePath = path.resolve(this.dirs.binDir, "./index.js");
-    const entryFileContent = `import { FizmooRuntime } from "@fizmoo/core/runtime";
+    const entryFileContent = `#!/usr/bin/env node
+import { FizmooRuntime } from "@fizmoo/core/runtime";
 import manifest from "./fizmoo.manifest.json" with { type: "json" };
 
 const runtime = new FizmooRuntime(manifest, { cwd: import.meta.dirname });

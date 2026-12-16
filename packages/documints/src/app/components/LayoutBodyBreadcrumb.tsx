@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
+import { makeColor, makeLayout, makeRem, makeReset } from "@documints/tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
-
-import { makeColor, makeCustom, makeRem, makeReset } from "@documints/tokens";
 
 export type LayoutBodyBreadcrumbPropsNative = JSX.IntrinsicElements["nav"];
 export type LayoutBodyBreadcrumbProps = LayoutBodyBreadcrumbPropsNative;
@@ -12,7 +11,7 @@ export type LayoutBodyBreadcrumbProps = LayoutBodyBreadcrumbPropsNative;
 const styles = css`
   grid-area: layout-breadcrumb;
   position: sticky;
-  top: ${makeCustom("layout-header-height")};
+  top: ${makeLayout("header-height")};
   background: ${makeColor("background")};
   z-index: 10;
 

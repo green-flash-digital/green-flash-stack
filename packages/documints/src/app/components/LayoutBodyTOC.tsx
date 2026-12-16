@@ -2,9 +2,9 @@ import { type FC, type MouseEventHandler, useCallback, useMemo } from "react";
 
 import {
   makeColor,
-  makeCustom,
   makeFontFamily,
   makeFontWeight,
+  makeLayout,
   makeRem,
   makeReset,
   makeSpace
@@ -21,7 +21,7 @@ const layoutBodyStyles = css`
   & > div {
     padding: ${makeRem(32)};
     position: sticky;
-    top: ${makeCustom("layout-header-height")};
+    top: ${makeLayout("header-height")};
 
     &:before {
       content: "";
@@ -62,7 +62,7 @@ const ulStyles = css`
 
       &.active {
         color: ${makeColor("secondary")};
-        font-weight: ${makeFontWeight("source-sans-3-semiBold")};
+        font-weight: ${makeFontWeight("semi-bold")};
       }
     }
   }
@@ -77,8 +77,8 @@ const editLinkStyles = css`
   display: block;
   font-size: ${makeRem(13)};
   color: ${makeColor("neutral")};
-  font-family: ${makeFontFamily("source-sans-3")};
-  font-weight: ${makeFontWeight("source-sans-3-medium")};
+  font-family: ${makeFontFamily("sans")};
+  font-weight: ${makeFontWeight("medium")};
   margin-top: 0;
 
   &:hover {
@@ -92,8 +92,8 @@ const actionButtonStyles = css`
   display: block;
   font-size: ${makeRem(13)};
   color: ${makeColor("neutral")};
-  font-family: ${makeFontFamily("source-sans-3")};
-  font-weight: ${makeFontWeight("source-sans-3-medium")};
+  font-family: ${makeFontFamily("sans")};
+  font-weight: ${makeFontWeight("medium")};
   margin-top: 0;
   cursor: pointer;
 

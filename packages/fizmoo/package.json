@@ -14,6 +14,11 @@
     "directory": "packages/fizmoo"
   },
   "bin": "./bin/index.js",
+  "files": [
+    "dist",
+    "bin",
+    "docs"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -23,7 +28,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "yarn lib:build & yarn cli:build",
+    "build": "yarn lib:build && yarn cli:build",
     "cli:build": "yarn tsx ./scripts/build-fizmoo-cli-with-fizmoo.ts",
     "cli:dev": "yarn lib:build && yarn tsx ./scripts/dev-fizmoo-cli-with-fizmoo.ts",
     "lib:build": "yarn tsc --project ./tsconfig.build.json"
@@ -36,5 +41,8 @@
     "@types/node": "26.1.1",
     "tsx": "4.23.0",
     "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

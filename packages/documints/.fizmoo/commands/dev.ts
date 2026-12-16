@@ -1,5 +1,6 @@
-import { Documints } from "../../src/Documints.js";
 import { defineCommand } from "fizmoo";
+
+import { Documints } from "../../src/Documints.js";
 
 export default defineCommand({
   name: "dev",

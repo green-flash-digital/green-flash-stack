@@ -1,0 +1,32 @@
+{
+  "name": "@keylinejs/studio-tokens",
+  "version": "0.3.6",
+  "private": true,
+  "description": "A standalone package to test the APIs in @keylinejs/core and to establish the tokens for the @keylinejs/studio",
+  "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
+  "bugs": {
+    "url": "https://github.com/green-flash-digital/green-flash-stack/issues"
+  },
+  "license": "MIT",
+  "author": "Drew DeCarme (drew@greenflash.digital)",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/green-flash-digital/green-flash-stack.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./.keyline/_generated/index.ts",
+    "./ts": "./.keyline/_generated/index.ts",
+    "./root.css": "./.keyline/_generated/root.css"
+  },
+  "scripts": {
+    "build": "node scripts/keyline.ts",
+    "dev": "node scripts/keyline.ts --watch"
+  },
+  "dependencies": {
+    "@keylinejs/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

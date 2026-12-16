@@ -1,6 +1,7 @@
+import { defineCommand } from "fizmoo";
+
 import { Documints } from "../../src/Documints.js";
 import { LOG } from "../../src/utils/util.logger.js";
-import { defineCommand } from "fizmoo";
 
 export default defineCommand({
   name: "init",

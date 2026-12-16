@@ -1,5 +1,4 @@
 import type { DocumintRouteManifestGraphObject } from "../../utils/util.types.js";
-
 import { LOG } from "./LOG.js";
 
 /**

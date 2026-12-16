@@ -1,0 +1,9 @@
+node_modules
+
+/.cache
+/build
+/build-local
+.env
+.react-router/
+StudioServer.d.ts
+StudioServer.js

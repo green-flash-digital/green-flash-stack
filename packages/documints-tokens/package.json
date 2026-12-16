@@ -1,7 +1,7 @@
 {
   "name": "@documints/tokens",
   "version": "0.1.0",
-  "description": "Design tokens for documints, built with chamfer-css.",
+  "description": "Design tokens for documints, built with keyline.",
   "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
   "bugs": {
     "url": "https://github.com/green-flash-digital/green-flash-stack/issues"
@@ -19,20 +19,23 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./dist/index.js",
-    "./root.css": "./dist/root.css"
+    ".": "./dist/_generated/index.js",
+    "./root.css": "./dist/_generated/root.css"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "chamfer build && tsc --project tsconfig.tokens.json && cp .chamfer/_generated/root.css dist/root.css",
-    "dev": "chamfer dev"
+    "build": "keyline build --dist dist",
+    "dev": "keyline dev --dist dist"
+  },
+  "dependencies": {
+    "@keylinejs/core": "workspace:*"
   },
   "devDependencies": {
     "@green-flash/tsconfig": "workspace:*",
     "@types/node": "26.1.1",
-    "chamfer": "workspace:*",
+    "keyline": "workspace:*",
     "typescript": "6.0.3"
   }
 }

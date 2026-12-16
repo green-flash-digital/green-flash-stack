@@ -1,6 +1,7 @@
 {
   "name": "react-hook-primitives",
   "version": "0.2.2",
+  "private": true,
   "description": "A collection of foundational, lower-level hooks that can be used to progressively build complex components & interactions; built solely using baseline on web standards.",
   "homepage": "https://github.com/green-flash-digital/react-hook-primitives#readme",
   "bugs": {

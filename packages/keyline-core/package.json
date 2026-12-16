@@ -1,0 +1,64 @@
+{
+  "name": "@keylinejs/core",
+  "version": "0.3.6",
+  "description": "The JS API for the keyline package that is used to distribute schemas, utils, and the main Keyline class.",
+  "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
+  "bugs": {
+    "url": "https://github.com/green-flash-digital/green-flash-stack/issues"
+  },
+  "license": "MIT",
+  "author": "Drew DeCarme (drewdecarme@gmail.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/green-flash-digital/green-flash-stack.git",
+    "directory": "packages/core"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./node": "./dist/Keyline.js",
+    "./studio": "./dist/studio.js",
+    "./schema": "./dist/schemas/tokens.schema.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "yarn generate:schema && yarn build:lib && yarn copy:schema && yarn test",
+    "build:lib": "rm -rf dist && tsc --project tsconfig.build.json",
+    "generate:schema": "tsx scripts/generate-tokens-schema.ts",
+    "copy:schema": "cp src/schemas/tokens.schema.json dist/schemas/tokens.schema.json",
+    "test": "tsx scripts/generate-test-fixtures.ts && tsc -p tsconfig.test.json",
+    "test:ci": "yarn test",
+    "dev": "yarn build:lib --watch"
+  },
+  "dependencies": {
+    "@gfdigital/tsconfig": "0.3.1",
+    "@green-flash/ts-utils": "workspace:*",
+    "@inquirer/prompts": "8.5.2",
+    "chokidar": "5.0.0",
+    "chroma-js": "3.2.0",
+    "esbuild": "0.28.1",
+    "express": "5.2.1",
+    "globby": "16.2.1",
+    "isoscribe": "0.2.0",
+    "oxfmt": "0.58.0",
+    "ts-pattern": "5.9.0",
+    "typescript": "6.0.3",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/chroma-js": "3.1.2",
+    "@types/express": "5.0.6",
+    "@types/node": "26.1.1",
+    "tsx": "4.23.0",
+    "wrangler": "4.110.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

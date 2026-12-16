@@ -1,13 +1,13 @@
 import type { FC, ReactNode } from "react";
 
-import { makeColor, makeCustom, makeFontWeight, makeRem, makeReset } from "@documints/tokens";
+import { makeColor, makeFontWeight, makeLayout, makeRem, makeReset } from "@documints/tokens";
 import { css } from "@linaria/core";
 
 const layoutBodyMainStyles = css`
   grid-area: layout-main;
   background: ${makeColor("background")};
   position: sticky;
-  top: ${makeCustom("layout-header-height")};
+  top: ${makeLayout("header-height")};
 
   &:not(pre) {
     code {
@@ -139,7 +139,7 @@ const layoutBodyMainStyles = css`
         })};
         color: ${makeColor("secondary-700")} !important;
         padding: 0 ${makeRem(4)};
-        font-weight: ${makeFontWeight("source-sans-3-bold")};
+        font-weight: ${makeFontWeight("bold")};
         text-decoration: underline;
 
         &:hover {

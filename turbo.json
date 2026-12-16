@@ -4,7 +4,16 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "build/**"],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "build/**",
+        "bin/**",
+        "build-local/**",
+        "studio-server/*.js",
+        "studio-server/*.d.ts",
+        ".keyline/_generated/**"
+      ],
       "env": ["NODE_ENV"]
     },
     "dev": {

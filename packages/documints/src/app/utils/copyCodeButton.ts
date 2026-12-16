@@ -7,9 +7,7 @@ export function setupCopyCodeButtons(): void {
   if (typeof document === "undefined") return;
 
   document.addEventListener("click", async (event) => {
-    const button = (event.target as HTMLElement)?.closest<HTMLButtonElement>(
-      "[data-copy-code]"
-    );
+    const button = (event.target as HTMLElement)?.closest<HTMLButtonElement>("[data-copy-code]");
     if (!button) return;
 
     const code = button.getAttribute("data-copy-code") ?? "";

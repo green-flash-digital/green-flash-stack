@@ -1,10 +1,10 @@
-# @greenflash/http-errors
+# @green-flash/http-errors
 
-A typed HTTP error system for server-side Node.js and edge runtimes. Provides a factory class for constructing typed errors, a global serialization handler, and the shared `ErrorResponse` wire type used across `@greenflash/fetchify`.
+A typed HTTP error system for server-side Node.js and edge runtimes. Provides a factory class for constructing typed errors, a global serialization handler, and the shared `ErrorResponse` wire type used across `@green-flash/fetchify`.
 
 ## Table of contents
 
-- [@greenflash/http-errors](#greenflashhttp-errors)
+- [@green-flash/http-errors](#green-flashhttp-errors)
   - [Table of contents](#table-of-contents)
   - [Installation](#installation)
   - [Core concepts](#core-concepts)
@@ -35,7 +35,7 @@ A typed HTTP error system for server-side Node.js and edge runtimes. Provides a 
 ## Installation
 
 ```bash
-npm install @greenflash/http-errors zod
+npm install @green-flash/http-errors zod
 ```
 
 ---
@@ -44,7 +44,7 @@ npm install @greenflash/http-errors zod
 
 ### `ErrorResponse`
 
-The standardized error shape that travels over the wire as JSON. The API throws `HTTPError.*`; `serializeError` converts it to this shape; the client receives it as `result.error` from `@greenflash/fetchify`.
+The standardized error shape that travels over the wire as JSON. The API throws `HTTPError.*`; `serializeError` converts it to this shape; the client receives it as `result.error` from `@green-flash/fetchify`.
 
 ```typescript
 type ErrorResponse = {
@@ -79,7 +79,7 @@ Every `HTTPError.*` factory method returns an `ApiError` subclass instance. They
 `HTTPError` is a factory class for constructing typed errors. Use it on the **server** to throw from route handlers and on the **client** to construct error values to pass to `relay.error()`.
 
 ```typescript
-import { HTTPError } from "@greenflash/http-errors";
+import { HTTPError } from "@green-flash/http-errors";
 ```
 
 | Method                                 | Status | When to use                                            |
@@ -336,7 +336,7 @@ It handles all cases in order:
 4. Anything else → wraps as an `unknown` error
 
 ```typescript
-import { serializeError } from "@greenflash/http-errors";
+import { serializeError } from "@green-flash/http-errors";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 app.onError((err, c) => {
@@ -353,7 +353,7 @@ app.onError((err, c) => {
 `ApiClient` and `tryFetch` return `ErrorResponse` as a plain object — no class methods, no `instanceof`. If you need to branch using the class hierarchy, convert it with `deserializeError`.
 
 ```typescript
-import { deserializeError, UnauthenticatedError, NotFoundError } from "@greenflash/http-errors";
+import { deserializeError, UnauthenticatedError, NotFoundError } from "@green-flash/http-errors";
 
 const result = await tryFetch<User>("/api/profile");
 if (!result.success) {
@@ -373,7 +373,7 @@ if (!result.success) {
 Extend `ApiError` directly for domain-specific error types:
 
 ```typescript
-import { ApiError } from "@greenflash/http-errors";
+import { ApiError } from "@green-flash/http-errors";
 
 class RateLimitError extends ApiError<"bad_request"> {
   readonly retryAfter: number;

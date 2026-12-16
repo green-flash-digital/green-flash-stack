@@ -1,10 +1,5 @@
 {
-  "cSpell.words": [
-    "Documint",
-    "documints",
-    "Fizmoo",
-    "irida"
-  ],
+  "cSpell.words": ["Documint", "documints", "Fizmoo", "irida"],
   "eslint.enable": false,
   "editor.formatOnSave": false,
   "editor.formatOnSaveMode": "file",
@@ -34,5 +29,6 @@
   "files.associations": {
     "wrangler.json": "jsonc"
   },
-  "js/ts.tsdk.path": "node_modules/typescript/lib"
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "python.terminal.useEnvFile": true
 }

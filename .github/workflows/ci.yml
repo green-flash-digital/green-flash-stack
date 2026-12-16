@@ -1,37 +1,64 @@
-# name: CI - Test & Build
+name: CI - Build, Test & Release Check
 
-# on:
-#   pull_request:
-#     branches:
-#       - main
+# On every PR to main: a changeset is included, the repo builds, typechecks
+# and passes its tests, and the pending changesets would release packages
+# that install and work
+# (`yarn release:check`: packs them, installs the tarballs into a blank npm
+# project, imports every entry point and runs every CLI).
+#
+# Not yet: `yarn lint`. It has errors from before this workflow existed; add
+# it once `yarn lint` passes.
 
-# jobs:
-#   test-and-build:
-#     name: CI - Test & Build Distribution
-#     runs-on: ubuntu-latest
+on:
+  pull_request:
+    branches:
+      - main
 
-#     steps:
-#       - name: Checkout Repository
-#         uses: actions/checkout@v4
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
-#       - name: Read Node.js Version
-#         id: node_version
-#         run: echo "NODE_VERSION=$(cat .nvmrc)" >> $GITHUB_ENV
+permissions:
+  contents: read
 
-#       - name: Enable Corepack # Ensures the correct version of yarn is used
-#         run: corepack enable
+jobs:
+  build-and-test:
+    name: Build, Test & Release Check
+    runs-on: ubuntu-latest
 
-#       - name: Set Up Node.js
-#         uses: actions/setup-node@v4
-#         with:
-#           node-version: ${{ env.NODE_VERSION }}
-#           cache: "yarn"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # changeset status compares against origin/main
 
-#       - name: Install Dependencies
-#         run: yarn install --immutable
+      # No corepack (Node 25+ doesn't bundle it): the runner's global yarn
+      # hands off to the release committed at .yarn/releases (yarnPath).
+      - name: Set Up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: "yarn"
 
-#       - name: Run Tests
-#         run: yarn test:ci
+      - name: Install Dependencies
+        run: yarn install --immutable
 
-#       - name: Build Project
-#         run: yarn build
+      # Fails when packages changed but the PR has no changeset at all. For a
+      # change that shouldn't release anything: `yarn changeset add --empty`.
+      - name: Check for Changesets
+        run: yarn changeset status --since=origin/main
+
+      - name: Check Formatting
+        run: yarn format:check
+
+      - name: Build
+        run: yarn build
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Test
+        run: yarn test:ci
+
+      - name: Release Check
+        run: yarn release:check

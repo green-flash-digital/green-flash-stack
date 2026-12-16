@@ -1,34 +1,44 @@
-name: CD - Build and Deploy
+name: CD - Version and Publish
+
+# On every push to main, changesets/action either:
+#   - opens (or updates) the version PR, "chore(release): version packages",
+#     when there are pending changesets: it runs `yarn changeset:version`,
+#     which bumps versions, writes changelogs and updates yarn.lock, or
+#   - publishes, when that PR was just merged: `yarn release` publishes every
+#     public workspace whose version isn't on npm yet (with `yarn npm publish`,
+#     which replaces `workspace:` ranges with real versions), then tags them.
 
 on:
   push:
     branches:
-      - NOOP # Triggers when a PR is merged into main
+      - main
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write # push the version branch and tags
+  pull-requests: write # open the version PR
 
 jobs:
-  build-and-deploy:
-    name: Build and Deploy
+  version-or-publish:
+    name: Version or Publish
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Read Node.js Version
-        id: node_version
-        run: echo "NODE_VERSION=$(cat .nvmrc)" >> $GITHUB_ENV
-
-      - name: Enable Corepack # Ensures the correct version of yarn is used
-        run: corepack enable
-
+      # No corepack (Node 25+ doesn't bundle it): the runner's global yarn
+      # hands off to the release committed at .yarn/releases (yarnPath).
       - name: Set Up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: "yarn"
-
-      - name: Authenticate NPM
-        run: echo "//registry.npmjs.org/:_authToken=${{ secrets.GREEN_FLASH_NPM_TOKEN }}" > ~/.npmrc
 
       - name: Install Dependencies
         run: yarn install --immutable
@@ -37,10 +47,15 @@ jobs:
         run: yarn build
 
       - name: Create a Release PR --or-- Publish to NPM
-        id: changesets
         uses: changesets/action@v1
         with:
+          version: yarn changeset:version
           publish: yarn release
+          commit: "chore(release): Version packages"
+          title: "chore(release): Version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # `yarn npm publish` reads this; yarn 4 ignores ~/.npmrc.
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.GREEN_FLASH_NPM_TOKEN }}
+          # changesets/action writes ~/.npmrc from this (npm, for `npm view`).
           NPM_TOKEN: ${{ secrets.GREEN_FLASH_NPM_TOKEN }}

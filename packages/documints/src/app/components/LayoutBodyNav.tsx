@@ -1,16 +1,10 @@
 import type { FC } from "react";
 import { NavLink } from "react-router";
 
-import type { DocumintRouteManifestGraphObject } from "../../utils/util.types.js";
+import { makeColor, makeFontWeight, makeLayout, makeRem, makeReset } from "@documints/tokens";
 import { css } from "@linaria/core";
 
-import {
-  makeColor,
-  makeCustom,
-  makeFontWeight,
-  makeRem,
-  makeReset
-} from "@documints/tokens";
+import type { DocumintRouteManifestGraphObject } from "../../utils/util.types.js";
 import { LayoutBodyNavItem } from "./LayoutBodyNavItem.js";
 import { LayoutTextOverline } from "./LayoutTextOverline.js";
 
@@ -18,17 +12,17 @@ const navStyles = css`
   grid-area: layout-sidebar;
   align-self: start;
   border-right: ${makeRem(1)} solid ${makeColor("neutral-50", { opacity: 0.5 })};
-  max-height: ${`calc(100% - ${makeCustom("layout-header-height")})`};
+  max-height: ${`calc(100% - ${makeLayout("header-height")})`};
   overflow-y: auto;
   position: sticky;
-  top: ${makeCustom("layout-header-height")};
+  top: ${makeLayout("header-height")};
   align-self: start;
 `;
 
 const navContentStyles = css`
   position: sticky;
   padding: ${makeRem(32)};
-  top: ${makeCustom("layout-header-height")};
+  top: ${makeLayout("header-height")};
   h1 {
     margin: 0;
   }
@@ -48,7 +42,7 @@ const anchorOverlineCSS = css`
   &.active,
   &:hover {
     & > * {
-      font-weight: ${makeFontWeight("source-sans-3-bold")};
+      font-weight: ${makeFontWeight("bold")};
       color: ${makeColor("primary")};
     }
   }

@@ -4,7 +4,6 @@ import { RouterProvider, createBrowserRouter } from "react-router";
 import ReactDOMClient from "react-dom/client";
 
 import { DocumintsMetaProvider } from "../meta/DocumintsMeta.provider.js";
-
 import { routes } from "./routes.js";
 import { setupCopyCodeButtons } from "./utils/copyCodeButton.js";
 import { setupCopyMarkdownButtons } from "./utils/copyMarkdownButton.js";

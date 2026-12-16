@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
+import { makeColor, makeFontWeight, makeRem, makeReset } from "@documints/tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
-
-import { makeColor, makeFontWeight, makeRem, makeReset } from "@documints/tokens";
 
 export type LayoutTextOverlinePropsNative = JSX.IntrinsicElements["div"];
 export type LayoutTextOverlineProps = LayoutTextOverlinePropsNative;
@@ -13,7 +12,7 @@ export const layoutNavOverlineCSS = css`
   ${makeReset("anchor")};
   font-size: ${makeRem(12)};
   text-transform: uppercase;
-  font-weight: ${makeFontWeight("source-sans-3-bold")};
+  font-weight: ${makeFontWeight("bold")};
   color: ${makeColor("neutral-900")};
 `;
 

@@ -1,7 +1,7 @@
+import type { ErrorResponse } from "@green-flash/http-errors";
 import { describe, it, expect, vi } from "vitest";
 import { z } from "zod";
 
-import type { ErrorResponse } from "../error.js";
 import { relay } from "../relay.js";
 
 const mockError: ErrorResponse = {
@@ -38,7 +38,9 @@ describe("relay.validationError()", () => {
   it("extracts fieldErrors from a z.flattenError result", () => {
     const schema = z.object({ name: z.string().min(1), email: z.string().email() });
     const parsed = schema.safeParse({ name: "", email: "not-valid" });
-    const flattened = z.flattenError((parsed as { success: false; error: z.ZodError }).error);
+    const flattened = z.flattenError(
+      (parsed as { success: false; error: z.ZodError<z.infer<typeof schema>> }).error
+    );
     const result = relay.validationError(flattened);
 
     expect(result.data).toBeUndefined();

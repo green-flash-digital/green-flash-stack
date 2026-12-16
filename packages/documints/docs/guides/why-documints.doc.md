@@ -8,7 +8,7 @@ Documints is a static site generator built for exactly one thing: technical docu
 Point it at Markdown, MDX, or React files, and it turns them into a fast, static site with
 navigation, hierarchy, and a header that stay correct on their own. The mechanics are
 covered elsewhere - [Routing](/guides/customization/routing), [Configuration](/guides/configuration),
-[Writing Docs](/guides/writing/writing-docs). This page is the *why*.
+[Writing Docs](/guides/writing/writing-docs). This page is the _why_.
 
 ## A narrow scope, on purpose
 
@@ -39,8 +39,8 @@ decides where a page ends up - a page's `title` does. That has a real consequenc
 folder, in the same PR - without that location dictating anything about the site's
 structure or degrading the result into a flat, unstyled dump. The nav, hierarchy, and design
 are exactly as polished whether your docs live in one tidy `docs/` folder or scattered
-across a real codebase next to what they describe. Docs that are easy to find *while
-writing code* are docs that actually stay up to date, and you can reorganize freely later -
+across a real codebase next to what they describe. Docs that are easy to find _while
+writing code_ are docs that actually stay up to date, and you can reorganize freely later -
 moving a file never breaks a route or a link.
 
 ## Built AI-first
@@ -54,7 +54,7 @@ longer true, and documints is built around that shift rather than bolting it on 
   no separate "SEO mode" or prerender flag to remember; it's just what building the site
   produces.
 - **The source was never anything other than what an LLM already reads and writes best.**
-  A `.doc.md`/`.doc.mdx` file's content *is* plain Markdown - the same format most language
+  A `.doc.md`/`.doc.mdx` file's content _is_ plain Markdown - the same format most language
   models are already fluent in, with no proprietary CMS schema standing between an agent and
   the actual prose. That cuts both ways: an AI agent reading your docs to answer a question
   is reading the real thing, and an AI agent asked to write or restructure a doc is writing
@@ -82,7 +82,7 @@ longer true, and documints is built around that shift rather than bolting it on 
 documints isn't a Markdown tool with React bolted on for embeds - it's a React application
 that happens to render Markdown as one of its content types. The nav, header, and layout
 are real React components; `.doc.mdx` embeds real React components; and `.doc.tsx` lets a
-page *be* a React component, full stop, with real state and real interactivity (see
+page _be_ a React component, full stop, with real state and real interactivity (see
 [Writing Docs](/guides/writing/writing-docs)).
 
 The payoff shows up whenever you need to go past what Markdown can express. There's no
@@ -93,7 +93,7 @@ side; it's what "just use React" looks like when you need a live, working exampl
 its source.
 
 And it's not limited to enhancing Markdown - a page doesn't have to be Markdown at all.
-Write a `.doc.tsx` file instead of `.doc.md`/`.doc.mdx` and the page *is* a full React
+Write a `.doc.tsx` file instead of `.doc.md`/`.doc.mdx` and the page _is_ a full React
 component, with nothing standing between you and the DOM. That's the escape hatch for
 whatever doesn't fit nicely into prose: a landing page like this site's own home page, an
 interactive playground, a live demo with real state - anything that needs to be an

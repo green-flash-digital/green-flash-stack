@@ -13,6 +13,9 @@
     "url": "git+ssh://git@github.com/green-flash-digital/fizmoo.git",
     "directory": "packages/fizmoo-core"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -42,5 +45,8 @@
     "@types/picomatch": "4.0.3",
     "tsx": "4.23.0",
     "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

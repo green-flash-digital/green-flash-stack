@@ -1,20 +1,19 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
+import { makeColor, makeFontFamily, makeLayout, makeRem } from "@documints/tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
-import { makeColor, makeCustom, makeFontFamily, makeRem } from "@documints/tokens";
-
 export const bodyStyles = css`
-  font-family: ${makeFontFamily("source-sans-3")};
+  font-family: ${makeFontFamily("sans")};
   margin: 0;
 
   display: grid;
   min-height: 100vh;
   margin: 0 auto;
   // desktop
-  grid-template-rows: ${makeCustom("layout-header-height")} auto;
+  grid-template-rows: ${makeLayout("header-height")} auto;
   grid-template-columns: 1fr;
   grid-template-areas:
     "layout-header"

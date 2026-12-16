@@ -1,0 +1,61 @@
+{
+  "name": "@keylinejs/studio",
+  "version": "0.3.6",
+  "files": [
+    "build-local",
+    "studio-server/StudioServer.js",
+    "studio-server/StudioServer.d.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./server": "./studio-server/StudioServer.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "react-router build && yarn tsc --project tsconfig.studio-server.json",
+    "dev": "NODE_ENV=development yarn tsx ./scripts/dev.ts",
+    "typecheck": "react-router typegen && tsc -b",
+    "test": "vitest run",
+    "test:ci": "yarn test",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@green-flash/ts-utils": "workspace:*",
+    "@keylinejs/core": "workspace:*",
+    "@react-router/express": "8.2.0",
+    "@react-router/node": "8.2.0",
+    "express": "5.2.1",
+    "immer": "11.1.11",
+    "isbot": "5.2.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-router": "8.2.0",
+    "ts-pattern": "5.9.0"
+  },
+  "devDependencies": {
+    "@babel/core": "8.0.1",
+    "@babel/preset-react": "8.0.1",
+    "@babel/preset-typescript": "8.0.1",
+    "@gfdigital/tsconfig": "0.3.1",
+    "@keylinejs/studio-tokens": "workspace:*",
+    "@linaria/core": "8.0.0",
+    "@react-router/dev": "8.2.0",
+    "@types/babel__core": "7.20.5",
+    "@types/express": "5.0.6",
+    "@types/node": "26.1.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@wyw-in-js/vite": "2.1.4",
+    "tsx": "4.23.0",
+    "typescript": "6.0.3",
+    "vite": "8.1.4",
+    "vite-plugin-devtools-json": "1.0.0",
+    "vitest": "4.1.10"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

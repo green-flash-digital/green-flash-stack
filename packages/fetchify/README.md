@@ -1,10 +1,10 @@
-# @greenflash/fetchify
+# @green-flash/fetchify
 
-A complete typed HTTP toolkit for building and consuming APIs. It gives you a base class for writing feature-scoped API clients, a relay utility for returning consistent responses from SSR route handlers, and re-exports the typed error system from [`@greenflash/http-errors`](../http-errors/README.md).
+A complete typed HTTP toolkit for building and consuming APIs. It gives you a base class for writing feature-scoped API clients, a relay utility for returning consistent responses from SSR route handlers, and re-exports the typed error system from [`@green-flash/http-errors`](../http-errors/README.md).
 
 ## Table of contents
 
-- [@greenflash/fetchify](#greenflashfetchify)
+- [@green-flash/fetchify](#green-flashfetchify)
   - [Table of contents](#table-of-contents)
   - [Installation](#installation)
   - [Getting Started](#getting-started)
@@ -61,7 +61,7 @@ A complete typed HTTP toolkit for building and consuming APIs. It gives you a ba
 ## Installation
 
 ```bash
-npm install @greenflash/fetchify zod
+npm install @green-flash/fetchify zod
 ```
 
 ---
@@ -73,7 +73,7 @@ The core of fetchify is `ApiClient`. You extend it to create a typed client for 
 **Step 1** — Create a client for your feature:
 
 ```typescript
-import { ApiClient, type ApiClientArgs } from "@greenflash/fetchify";
+import { ApiClient, type ApiClientArgs } from "@green-flash/fetchify";
 import { z } from "zod";
 
 const CreatePlaylistSchema = z.object({ name: z.string().min(1) });
@@ -122,7 +122,7 @@ Every method returns `{ success: true; data: T } | { success: false; error: Erro
 **Step 3** — Wire it into a React Router loader:
 
 ```typescript
-import { relay } from "@greenflash/fetchify";
+import { relay } from "@green-flash/fetchify";
 
 export async function loader(args: Route.LoaderArgs) {
   const api = new PlaylistsClient({ baseURL: args.context.env.API_URL });
@@ -157,7 +157,7 @@ It never throws. You check `result.success` and TypeScript narrows the type from
 
 ### `ErrorResponse`
 
-The standardized error shape that travels over the wire as JSON. Defined in and re-exported from [`@greenflash/http-errors`](../http-errors/README.md#errorresponse).
+The standardized error shape that travels over the wire as JSON. Defined in and re-exported from [`@green-flash/http-errors`](../http-errors/README.md#errorresponse).
 
 ```typescript
 type ErrorResponse = {
@@ -356,15 +356,15 @@ const result = await api.playlists.getList(args.request);
 
 ## Using `HTTPError`
 
-`HTTPError`, `serializeError`, `deserializeError`, and all error classes are provided by [`@greenflash/http-errors`](../http-errors/README.md) and re-exported from `@greenflash/fetchify` for convenience.
+`HTTPError`, `serializeError`, `deserializeError`, and all error classes are provided by [`@green-flash/http-errors`](../http-errors/README.md) and re-exported from `@green-flash/fetchify` for convenience.
 
 ```typescript
-import { HTTPError, serializeError } from "@greenflash/fetchify";
+import { HTTPError, serializeError } from "@green-flash/fetchify";
 // equivalent to:
-import { HTTPError, serializeError } from "@greenflash/http-errors";
+import { HTTPError, serializeError } from "@green-flash/http-errors";
 ```
 
-See the [`@greenflash/http-errors` README](../http-errors/README.md) for:
+See the [`@green-flash/http-errors` README](../http-errors/README.md) for:
 
 - All `HTTPError.*` factory methods with examples
 - How to wire `serializeError` into a global error handler
@@ -378,7 +378,7 @@ See the [`@greenflash/http-errors` README](../http-errors/README.md) for:
 `relay` builds a consistent `{ data, valError, error }` envelope from SSR loaders and actions. The component always receives the same shape — it just checks whichever field it needs.
 
 ```typescript
-import { relay } from "@greenflash/fetchify";
+import { relay } from "@green-flash/fetchify";
 ```
 
 ### `relay.data(data)` — success
@@ -643,7 +643,7 @@ export default async function PlaylistDetailPage({ params }: { params: { id: str
 // actions/playlist.ts
 "use server";
 import { cookies } from "next/headers";
-import { relay } from "@greenflash/fetchify";
+import { relay } from "@green-flash/fetchify";
 import { z } from "zod";
 import { PlaylistsClient } from "@/clients/playlists";
 
@@ -709,7 +709,7 @@ In a browser-only context omit the `request` argument entirely. `ApiClient` fall
 
 ```typescript
 import { useEffect, useState } from "react";
-import type { ErrorResponse } from "@greenflash/fetchify";
+import type { ErrorResponse } from "@green-flash/fetchify";
 
 export function PlaylistsPage() {
   const [playlists, setPlaylists] = useState<Playlist[] | null>(null);
@@ -739,7 +739,7 @@ The cleanest SPA pattern — throw `result.error` so React Query treats it as a 
 
 ```typescript
 import { useQuery } from "@tanstack/react-query";
-import type { ErrorResponse } from "@greenflash/fetchify";
+import type { ErrorResponse } from "@green-flash/fetchify";
 
 export function usePlaylistsQuery() {
   return useQuery({
@@ -811,7 +811,7 @@ export function CreatePlaylistForm() {
 Use when you need to call a URL directly and don't want to build a full client class.
 
 ```typescript
-import { tryFetch } from "@greenflash/fetchify";
+import { tryFetch } from "@green-flash/fetchify";
 
 const result = await tryFetch<{ status: string }>("/api/health");
 if (!result.success) console.error(result.error.message);
@@ -823,7 +823,7 @@ else console.log(result.data.status);
 Wraps any promise in the same discriminated union pattern. Useful for database queries, file I/O, or third-party calls where you want to avoid try/catch.
 
 ```typescript
-import { tryHandle } from "@greenflash/fetchify";
+import { tryHandle } from "@green-flash/fetchify";
 
 const result = await tryHandle(
   db.select().from(schema.playlist).where(eq(schema.playlist.id, id)).limit(1)
@@ -844,9 +844,9 @@ if (!playlist) throw HTTPError.notFound(`Playlist '${id}' not found`);
 The package ships with a Vitest test suite covering all public surface area.
 
 ```bash
-yarn workspace @greenflash/fetchify test         # run once
-yarn workspace @greenflash/fetchify test:watch   # watch mode
-yarn workspace @greenflash/fetchify test:coverage
+yarn workspace @green-flash/fetchify test         # run once
+yarn workspace @green-flash/fetchify test:watch   # watch mode
+yarn workspace @green-flash/fetchify test:coverage
 ```
 
 **What's covered:**
@@ -907,7 +907,7 @@ Setting `_retryDelay = 0` removes the 1-second delay between retries so your ret
 | `retries` | `number?`                                | Times to retry on `server_error` / `service_unavailable`. Default: `0`   |
 | `timeout` | `number?`                                | Per-call timeout in ms. Overrides the constructor default.               |
 
-For `HTTPError`, `serializeError`, error classes, and `ErrorResponse` — see the [`@greenflash/http-errors` API reference](../http-errors/README.md#api-reference).
+For `HTTPError`, `serializeError`, error classes, and `ErrorResponse` — see the [`@green-flash/http-errors` API reference](../http-errors/README.md#api-reference).
 
 ---
 

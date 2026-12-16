@@ -19,9 +19,7 @@ export function setupOpenInAiButtons(): void {
   if (typeof document === "undefined") return;
 
   document.addEventListener("click", (event) => {
-    const button = (event.target as HTMLElement)?.closest<HTMLButtonElement>(
-      "[data-open-in-ai]"
-    );
+    const button = (event.target as HTMLElement)?.closest<HTMLButtonElement>("[data-open-in-ai]");
     if (!button) return;
 
     const provider = button.getAttribute("data-open-in-ai") ?? "";
