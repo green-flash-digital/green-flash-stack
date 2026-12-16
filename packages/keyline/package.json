@@ -10,7 +10,8 @@
   "author": "Drew DeCarme (drew@greenflash.digital)",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/green-flash-digital/green-flash-stack.git"
+    "url": "git+https://github.com/green-flash-digital/green-flash-stack.git",
+    "directory": "packages/keyline"
   },
   "bin": "./bin/index.js",
   "files": [

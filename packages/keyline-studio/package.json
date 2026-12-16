@@ -6,6 +6,11 @@
     "studio-server/StudioServer.js",
     "studio-server/StudioServer.d.ts"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/green-flash-digital/green-flash-stack.git",
+    "directory": "packages/keyline-studio"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

@@ -1,6 +1,6 @@
 {
   "name": "@stratum-ui/react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "UI components and utilities for stratum",
   "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
   "bugs": {
@@ -11,7 +11,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/green-flash-digital/green-flash-stack.git",
-    "directory": "packages/stratum-ui/react"
+    "directory": "packages/stratum-ui-react"
   },
   "files": [
     "dist"

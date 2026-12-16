@@ -20,6 +20,7 @@ concurrency:
 permissions:
   contents: write # push the version branch and tags
   pull-requests: write # open the version PR
+  id-token: write # npm trusted publishing (OIDC): no npm token is stored
 
 jobs:
   version-or-publish:
@@ -55,7 +56,7 @@ jobs:
           title: "chore(release): Version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # `yarn npm publish` reads this; yarn 4 ignores ~/.npmrc.
-          YARN_NPM_AUTH_TOKEN: ${{ secrets.GREEN_FLASH_NPM_TOKEN }}
-          # changesets/action writes ~/.npmrc from this (npm, for `npm view`).
-          NPM_TOKEN: ${{ secrets.GREEN_FLASH_NPM_TOKEN }}
+          # No npm token: `yarn npm publish` exchanges this job's GitHub OIDC
+          # token for a short-lived npm one, per package. Each package needs a
+          # trusted publisher on npmjs.com for this repo and cd.yml. Setting a
+          # token (YARN_NPM_AUTH_TOKEN) would make yarn skip OIDC.
