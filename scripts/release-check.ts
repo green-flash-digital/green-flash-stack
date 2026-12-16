@@ -44,6 +44,7 @@ type Pkg = {
   dependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
+  publishConfig?: { access?: string };
 };
 type Workspace = { name: string; dir: string; pkg: Pkg };
 
@@ -134,6 +135,19 @@ if (releases.length === 0) {
   finish(0);
 }
 for (const r of releases) console.log(`  ${r.name} ${r.from} → ${r.to}`);
+
+// npm publishes a scoped package (@scope/name) as private unless it says
+// otherwise, and private packages need a paid plan: the publish fails with
+// "402 Payment Required". `yarn release` publishes every public workspace.
+const restricted = [...workspaces.values()]
+  .filter((ws) => !ws.pkg.private && ws.name.startsWith("@"))
+  .filter((ws) => ws.pkg.publishConfig?.access !== "public")
+  .map((ws) => ws.name);
+if (restricted.length) {
+  fail(
+    `Scoped packages npm would publish as private (402 Payment Required). Add "publishConfig": { "access": "public" } to:\n  ${restricted.join("\n  ")}`
+  );
+}
 
 // ---- 2. what gets published ---------------------------------------------------
 
