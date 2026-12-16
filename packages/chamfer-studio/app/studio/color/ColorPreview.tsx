@@ -5,19 +5,12 @@
  */
 import { useState } from "react";
 
-import { bestTextColor, gradeContrast, type ContrastGrade } from "@chamfer-css/core/color";
-import {
-  makeColor,
-  makeFontFamily,
-  makeFontWeight,
-  makeRem,
-  makeSpace
-} from "@chamfer-css/studio-tokens";
+import { bestTextColor, gradeContrast, toHex, type ContrastGrade } from "@chamfer-css/core/color";
+import { makeFontFamily, makeFontWeight, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import {
-  ContrastGrades,
   previewPageStyles,
   PreviewToolbar,
   TextSampleFields,
@@ -40,136 +33,136 @@ function defaultBackground(tokens: Swatch[]): string {
 
 const styles = css`
   .row {
-    display: grid;
-    grid-template-columns: ${makeRem(120)} 1fr;
-    gap: ${makeSpace(16)};
-    align-items: start;
     margin-bottom: ${makeSpace(24)};
   }
 
   .row-name {
-    padding-top: ${makeSpace(8)};
+    margin-bottom: ${makeSpace(8)};
     font-family: ${makeFontFamily("mono")};
     font-size: ${makeRem(13)};
     font-weight: ${makeFontWeight("bold")};
     overflow-wrap: anywhere;
   }
 
+  /* One line of tiles per color, sharing the width (columns set per row). */
   .cells {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(${makeRem(104)}, 1fr));
-    gap: ${makeSpace(8)};
+    gap: ${makeSpace(12)} ${makeSpace(8)};
   }
 `;
 
 const cellStyles = css`
-  border-radius: ${makeRem(8)};
-  overflow: hidden;
-  border: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
-  background: white;
-  color: ${makeColor("neutral-dark")};
+  display: grid;
+  min-width: 0;
   font-size: ${makeRem(11)};
+  line-height: 1.35;
 
+  /* A plain block of the color; the text to put on it shows on hover. */
   .chip {
-    position: relative;
-    height: ${makeRem(64)};
-    padding: ${makeSpace(8)};
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .token {
-    font-family: ${makeFontFamily("mono")};
-    font-weight: ${makeFontWeight("bold")};
+    height: ${makeRem(40)};
+    display: grid;
+    place-items: center;
+    border-radius: ${makeRem(6)};
+    /* A hairline, so a swatch the same as the background still has an edge. */
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
   }
 
   .on-chip {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    opacity: 0.9;
-  }
-
-  .sample {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: ${makeSpace(4)};
-    padding: ${makeSpace(8)};
-    line-height: 1;
-  }
-
-  .ratio {
-    font-family: ${makeFontFamily("mono")};
+    font-size: ${makeRem(14)};
     font-weight: ${makeFontWeight("bold")};
+    opacity: 0;
+    transition: opacity 0.15s ease-in-out;
+  }
+
+  .chip:hover .on-chip {
+    opacity: 1;
+  }
+
+  .step {
+    margin-top: ${makeRem(6)};
+    font-weight: ${makeFontWeight("semi-bold")};
     font-size: ${makeRem(12)};
   }
 
-  .grades {
-    padding: 0 ${makeSpace(8)} ${makeSpace(8)};
+  .hex,
+  .level {
+    font-family: ${makeFontFamily("mono")};
+    font-size: ${makeRem(10)};
+    opacity: 0.65;
   }
 
-  &.base {
-    grid-column: span 2;
+  .level {
+    opacity: 1;
+    white-space: nowrap;
   }
 
-  &.unreadable {
-    outline: ${makeRem(2)} solid ${makeColor("danger")};
-    outline-offset: -${makeRem(2)};
+  .failing {
+    opacity: 0.45;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 `;
+
+const swatchCount = (color: { base?: Swatch | null; variants: Swatch[] }) =>
+  (color.base ? 1 : 0) + color.variants.length;
+
+/** The best level a color reaches as text on the background: AAA, AA, UI (3:1) or none. */
+function bestLevel(grade: ContrastGrade): string {
+  if (grade.aaa) return "AAA";
+  if (grade.aa) return "AA";
+  if (grade.nonText) return "UI";
+  return "fail";
+}
+
+/** "AA: pass, AAA: fail, UI: pass": the full grade, for the tooltip and screen readers. */
+function describe(grade: ContrastGrade, background: string): string {
+  const text = grade.large ? "large text" : "text";
+  const mark = (pass: boolean) => (pass ? "pass" : "fail");
+  return `${grade.ratio}:1 as ${text} on ${background}. AA ${mark(grade.aa)} (${grade.aaTarget}:1), AAA ${mark(grade.aaa)} (${grade.aaaTarget}:1), borders and icons ${mark(grade.nonText)} (3:1).`;
+}
 
 function Cell({
   swatch,
   background,
-  text,
-  base
+  backgroundName,
+  text
 }: {
   swatch: Swatch;
   background: string;
+  backgroundName: string;
   text: TextSample;
-  base: boolean;
 }) {
   const grade: ContrastGrade | null = gradeContrast(swatch.value, background, text);
   const onChip = bestTextColor(swatch.value);
+  const hex = toHex(swatch.value);
   return (
-    <div
-      className={classes(cellStyles, { base, unreadable: grade ? !grade.nonText : false })}
-      title={`${swatch.token}: ${swatch.value}`}
-    >
+    <div className={cellStyles} title={grade ? describe(grade, backgroundName) : "Not a color"}>
       <div className="chip" style={{ background: `var(${swatch.cssVar})`, color: onChip?.color }}>
-        <span className="token">{swatch.variant || swatch.token}</span>
         {onChip && (
           <span
             className="on-chip"
-            title={`Best text on this color: ${onChip.color}, ${onChip.ratio}:1`}
+            title={`${onChip.color === "white" ? "White" : "Black"} text on this color: ${onChip.ratio}:1`}
           >
-            <span>{onChip.color === "white" ? "white text" : "black text"}</span>
-            <span>{onChip.ratio}</span>
+            Aa
           </span>
         )}
       </div>
+      <span className="step">{swatch.variant || "base"}</span>
+      <span className="hex">{(hex ?? swatch.value).toLowerCase()}</span>
       {grade ? (
-        <>
-          <div className="sample" style={{ background }}>
-            <span
-              style={{
-                color: `var(${swatch.cssVar})`,
-                fontSize: text.px,
-                fontWeight: text.weight
-              }}
-            >
-              Aa
-            </span>
-            <span className="ratio" style={{ color: bestTextColor(background)?.color }}>
-              {grade.ratio}:1
-            </span>
-          </div>
-          <ContrastGrades grade={grade} className="grades" />
-        </>
+        <span className={classes("level", { failing: !grade.nonText })}>
+          {bestLevel(grade)} {grade.ratio}
+          <span className="sr-only">{describe(grade, backgroundName)}</span>
+        </span>
       ) : (
-        <div className="sample">Not a color</div>
+        <span className="level failing">not a color</span>
       )}
     </div>
   );
@@ -187,6 +180,7 @@ export function ColorPreview() {
   const choice = backgroundChoice ?? defaultBackground(tokens);
   const backgroundToken = tokens.find((t) => t.token === choice);
   const background = backgroundToken?.value ?? customBackground;
+  const backgroundName = backgroundToken ? backgroundToken.token : customBackground;
 
   const all = palette.flatMap((color) => [...(color.base ? [color.base] : []), ...color.variants]);
   const grades = all.map((swatch) => gradeContrast(swatch.value, background, text));
@@ -223,25 +217,31 @@ export function ColorPreview() {
         <TextSampleFields text={text} onChange={setText} />
       </PreviewToolbar>
       <p className="summary">
-        On {backgroundToken ? backgroundToken.token : customBackground}, {count((g) => g.aa)} of{" "}
-        {all.length} colors pass AA as {large ? "large " : ""}text at {text.px}px
+        On {backgroundName}, {count((g) => g.aa)} of {all.length} colors pass AA as{" "}
+        {large ? "large " : ""}text at {text.px}px
         {text.weight >= 700 ? " bold" : ""}, {count((g) => g.aaa)} pass AAA, and{" "}
-        {count((g) => g.nonText)} are visible enough for borders and icons (3:1).
+        {count((g) => g.nonText)} are visible enough for borders and icons (3:1). Under each swatch:
+        its best grade as text on {backgroundName}. Hover a swatch for the text to put on it.
       </p>
       {palette.map((color) => (
         <PreviewItem key={color.name} id={`color.palette.${color.name}`} className="row">
           <div className="row-name">
             <ItemLink id={`color.palette.${color.name}`}>{color.name}</ItemLink>
           </div>
-          <div className="cells">
-            {color.base && <Cell swatch={color.base} background={background} text={text} base />}
-            {color.variants.map((swatch) => (
+          <div
+            className="cells"
+            style={{
+              // Up to 14 to a line, each at most 120px; past 14 they wrap rather than shrink.
+              gridTemplateColumns: `repeat(${Math.min(swatchCount(color), 14)}, minmax(0, 7.5rem))`
+            }}
+          >
+            {[...(color.base ? [color.base] : []), ...color.variants].map((swatch) => (
               <Cell
                 key={swatch.token}
                 swatch={swatch}
                 background={background}
+                backgroundName={backgroundName}
                 text={text}
-                base={false}
               />
             ))}
           </div>
