@@ -25,6 +25,7 @@ import {
   useSelectedItem,
   type ListItem
 } from "../editor/ItemList";
+import { FieldProblems } from "../editor/Problems";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio } from "../studio.context";
 import { colorTokens } from "./palette";
@@ -444,6 +445,7 @@ function ColorCard({
             }
           />
         )}
+        <FieldProblems at={`${PATH}.${name}.${isHue ? "hue" : "hex"}`} />
       </div>
       <VariantsEditor name={name} entry={entry} />
     </div>

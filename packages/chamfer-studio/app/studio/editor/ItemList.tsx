@@ -13,6 +13,7 @@ import { css } from "@linaria/core";
 import { ButtonRegular } from "~/components/ButtonRegular";
 
 import type { ItemStatus } from "./item-status";
+import { ProblemScope } from "./Problems";
 
 export {
   diagnosticsAt,
@@ -258,7 +259,7 @@ export function ItemList({
         </ul>
       )}
       <div className="detail" ref={detail}>
-        {children}
+        {selected && children ? <ProblemScope at={selected}>{children}</ProblemScope> : children}
       </div>
     </section>
   );

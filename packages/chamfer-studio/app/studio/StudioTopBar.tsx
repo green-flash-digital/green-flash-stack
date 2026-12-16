@@ -1,4 +1,4 @@
-/** File, theme and mode switchers, and Save. */
+/** File, theme and mode switchers, the problem count, and Save. */
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
@@ -7,6 +7,7 @@ import { IconMoon2 } from "~/icons/IconMoon2";
 import { IconSun03 } from "~/icons/IconSun03";
 
 import { useStudio } from "./studio.context";
+import { StudioProblems } from "./StudioProblems";
 
 const styles = css`
   grid-area: top;
@@ -74,7 +75,7 @@ function saveStatus(studio: ReturnType<typeof useStudio>): { text: string; error
   if (studio.dirty) return { text: "Unsaved changes" };
   if (studio.lastSave?.error) return { text: studio.lastSave.error, error: true };
   if (studio.lastSave && !studio.lastSave.ok) {
-    return { text: "Saved, but the build failed; see below", error: true };
+    return { text: "Saved, but the build failed; see the problems", error: true };
   }
   if (studio.lastSave) return { text: "Saved and built" };
   return { text: "" };
@@ -108,6 +109,7 @@ export function StudioTopBar() {
         >
           {mode === "light" ? <IconSun03 dxSize={16} /> : <IconMoon2 dxSize={16} />}
         </button>
+        <StudioProblems />
         <span className={status.error ? "status error" : "status"}>{status.text}</span>
         <ButtonRegular
           dxVariant="contained"

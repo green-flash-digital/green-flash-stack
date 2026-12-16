@@ -59,3 +59,65 @@ export function skipQueryOnlyRevalidation({
 export function pickSelected(selected: string | null, ids: string[]): string | undefined {
   return selected && ids.includes(selected) ? selected : ids[0];
 }
+
+/** `path` is `at` or inside it (`semantic.text.on` is under `semantic.text`). */
+export const isUnder = (path: string | undefined, at: string) =>
+  path !== undefined && (path === at || path.startsWith(`${at}.`));
+
+/**
+ * Every problem to show: the live build's, plus the last save's real build
+ * while the draft still matches it (the real build can find more, such as
+ * missing util files). Duplicates are dropped.
+ */
+export function currentProblems(
+  live: Diagnostic[],
+  lastSave: Diagnostic[] | undefined,
+  dirty: boolean
+): Diagnostic[] {
+  const all = [...live, ...(!dirty && lastSave ? lastSave : [])];
+  const seen = new Set<string>();
+  return all.filter((d) => {
+    const key = [d.level, d.code, d.path, d.message].join("\u0000");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/**
+ * Where a problem's tokens.json path is edited: the section (and item) to
+ * link to. Theme and dark-mode prefixes ("themes.glass.dark.") are dropped;
+ * the item is the same one.
+ */
+export function problemLocation(
+  path: string | undefined
+): { href: string; item?: string } | undefined {
+  if (!path) return undefined;
+  const p = path.replace(/^themes\.[^.]+\./, "").replace(/^dark\./, "");
+  const [head, second, third] = p.split(".");
+  const at = (section: string, item?: string) => ({
+    href: item ? `/config/${section}?item=${encodeURIComponent(item)}` : `/config/${section}`,
+    item
+  });
+  switch (head) {
+    case "color":
+      return second === "palette" && third
+        ? at("color/palette", `color.palette.${third}`)
+        : at("color/palette");
+    case "semantic":
+      return at("color/roles", second ? `semantic.${second}` : undefined);
+    case "font":
+    case "text":
+      return at("type", second ? `${head}.${second}` : undefined);
+    case "space":
+      return at("space");
+    case "size":
+      return at("sizes", second ? `size.${second}` : undefined);
+    case "breakpoints":
+      return at("breakpoints");
+    case "base":
+      return at("foundations");
+    default:
+      return undefined;
+  }
+}

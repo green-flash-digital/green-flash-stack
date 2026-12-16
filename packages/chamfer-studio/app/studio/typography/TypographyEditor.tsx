@@ -24,6 +24,7 @@ import {
   type ItemStatus,
   type ListItem
 } from "../editor/ItemList";
+import { FieldProblems } from "../editor/Problems";
 import { useStudio } from "../studio.context";
 import { useFontAvailability } from "./StudioFonts";
 import {
@@ -209,6 +210,7 @@ function FontCard({
             <p className="hint">Not in this browser, so the preview shows the fallback.</p>
           )}
         </div>
+        <FieldProblems at={`font.${role}.name`} />
       </div>
       <div className="field">
         <span className="field-label">Fallback</span>
@@ -242,6 +244,7 @@ function FontCard({
             />
           )}
         </div>
+        <FieldProblems at={`font.${role}.fallback`} />
       </div>
       <div className="field">
         <span className="field-label">Weights</span>
@@ -273,6 +276,7 @@ function FontCard({
             );
           })}
         </div>
+        <FieldProblems at={`font.${role}.weights`} />
       </div>
       <p className="hint">The weights your app loads. Text styles can only use these.</p>
     </div>
@@ -345,6 +349,7 @@ function TextCard({
             </option>
           ))}
         </InputSelect>
+        <FieldProblems at={`text.${name}.font`} />
       </div>
       <div className="field">
         <span className="field-label">Weight</span>
@@ -367,6 +372,7 @@ function TextCard({
             </option>
           ))}
         </InputSelect>
+        <FieldProblems at={`text.${name}.weight`} />
       </div>
       <div className="field">
         <span className="field-label">Size</span>
@@ -382,6 +388,7 @@ function TextCard({
           />
           <span>px</span>
         </div>
+        <FieldProblems at={`text.${name}.size`} />
       </div>
       <div className="field">
         <span className="field-label">Line height</span>
@@ -399,6 +406,7 @@ function TextCard({
           />
           <span>× size</span>
         </div>
+        <FieldProblems at={`text.${name}.lineHeight`} />
       </div>
       <div className="field">
         <span className="field-label">Tracking</span>
@@ -418,6 +426,7 @@ function TextCard({
           />
           <span>em</span>
         </div>
+        <FieldProblems at={`text.${name}.letterSpacing`} />
       </div>
       <p className="status">
         <span className={grade.size === "ok" ? "ok" : grade.size === "small" ? "meh" : "bad"}>

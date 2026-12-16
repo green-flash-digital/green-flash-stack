@@ -21,6 +21,7 @@ import {
   type ItemStatus,
   type ListItem
 } from "../editor/ItemList";
+import { FieldProblems } from "../editor/Problems";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio, type ColorMode } from "../studio.context";
 import { MODES } from "./semantic";
@@ -117,7 +118,7 @@ function Check({
   values: Record<ColorMode, Map<string, string>>;
 }) {
   if (!role.on) return <p className="hint">Not checked. Set On if this is text or an icon.</p>;
-  if (!on) return <p className="error">&quot;{role.on}&quot; isn&apos;t a role.</p>;
+  if (!on) return null;
   return (
     <div className="check">
       {MODES.map((mode) => {
@@ -184,6 +185,7 @@ function RoleCard({
               })
             }
           />
+          <FieldProblems at={`semantic.${name}.${mode}`} />
         </div>
       ))}
       <div className="field">
@@ -209,6 +211,7 @@ function RoleCard({
             </option>
           ))}
         </InputSelect>
+        <FieldProblems at={`semantic.${name}.on`} />
       </div>
       <Check role={role} on={role.on ? roles[role.on] : undefined} values={values} />
     </div>

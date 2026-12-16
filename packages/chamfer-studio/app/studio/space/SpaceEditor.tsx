@@ -21,6 +21,7 @@ import {
   type ItemStatus,
   type ListItem
 } from "../editor/ItemList";
+import { FieldProblems } from "../editor/Problems";
 import { useStudio } from "../studio.context";
 import {
   baseOf,
@@ -204,6 +205,7 @@ function SpaceEditor({ grid }: { grid: number }) {
           </ButtonRegular>
         </>
       )}
+      <FieldProblems at="space" />
     </section>
   );
 }
@@ -262,6 +264,7 @@ function SizeCard({
           />
           <span>px = {px / fontSize}rem</span>
         </div>
+        <FieldProblems at={`${PATH}.${name}`} />
       </div>
       <p className="status">
         <span className={grade.aaa ? "ok" : grade.aa ? "meh" : "bad"}>

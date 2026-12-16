@@ -11,7 +11,6 @@ import { css } from "@linaria/core";
 import { useScrollSelectedIntoView } from "./editor/PreviewItem";
 import type { Section } from "./sections";
 import { useStudio } from "./studio.context";
-import { StudioDiagnostics } from "./StudioDiagnostics";
 import { StudioPreview } from "./StudioPreview";
 
 const styles = css`
@@ -136,7 +135,6 @@ export function StudioSection({
           </header>
           {editor}
         </div>
-        <StudioDiagnostics />
       </div>
       <div className="preview">
         {stale && (
