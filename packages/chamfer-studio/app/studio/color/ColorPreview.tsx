@@ -55,49 +55,46 @@ const styles = css`
     overflow-wrap: anywhere;
   }
 
-  .cells {
+  /* One box per color: the base across the top, the variants edge to edge below it. */
+  .group {
+    border-radius: ${makeRem(8)};
+    overflow: hidden;
+    border: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
+    background: white;
+    color: ${makeColor("neutral-dark")};
+  }
+
+  .variants {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(${makeRem(104)}, 1fr));
-    gap: ${makeSpace(8)};
   }
 `;
 
 const cellStyles = css`
-  border-radius: ${makeRem(8)};
-  overflow: hidden;
-  border: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
-  background: white;
-  color: ${makeColor("neutral-dark")};
+  min-width: 0;
   font-size: ${makeRem(11)};
 
   .chip {
-    position: relative;
-    height: ${makeRem(64)};
-    padding: ${makeSpace(8)};
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: ${makeSpace(4)};
+    min-height: ${makeRem(64)};
+    padding: ${makeSpace(8)};
   }
 
   .token {
     font-family: ${makeFontFamily("mono")};
     font-weight: ${makeFontWeight("bold")};
+    overflow-wrap: anywhere;
   }
 
   .on-chip {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
+    column-gap: ${makeSpace(4)};
     opacity: 0.9;
-  }
-
-  .sample {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: ${makeSpace(4)};
-    padding: ${makeSpace(8)};
-    line-height: 1;
   }
 
   .ratio {
@@ -106,19 +103,101 @@ const cellStyles = css`
     font-size: ${makeRem(12)};
   }
 
+  .sample {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: ${makeSpace(4)};
+    padding: ${makeSpace(8)};
+    line-height: 1;
+  }
+
   .grades {
+    flex-wrap: wrap;
     padding: 0 ${makeSpace(8)} ${makeSpace(8)};
   }
 
-  &.base {
-    grid-column: span 2;
+  /* The base: the color on the left, its check against the background inset on the right. */
+  &.base .chip {
+    flex-direction: row;
+    align-items: stretch;
+    min-height: ${makeRem(88)};
   }
 
-  &.unreadable {
-    outline: ${makeRem(2)} solid ${makeColor("danger")};
-    outline-offset: -${makeRem(2)};
+  &.base .chip-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+
+  &.base .on-chip {
+    justify-content: flex-start;
+    gap: ${makeSpace(8)};
+  }
+
+  &.base .check {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: ${makeRem(160)};
+    border-radius: ${makeRem(6)};
+    overflow: hidden;
+    color: ${makeColor("neutral-dark")};
+  }
+
+  &.base .grades {
+    padding-top: 0;
+  }
+
+  /* Variants: lines only between the white parts, never between the colors. */
+  &.variant .below {
+    background: white;
+  }
+
+  &.variant + &.variant .below {
+    border-left: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
+  }
+
+  &.unreadable .below,
+  &.unreadable .check {
+    box-shadow: inset 0 ${makeRem(3)} 0 ${makeColor("danger")};
   }
 `;
+
+function Check({
+  swatch,
+  background,
+  text,
+  grade
+}: {
+  swatch: Swatch;
+  background: string;
+  text: TextSample;
+  grade: ContrastGrade | null;
+}) {
+  if (!grade) return <div className="sample">Not a color</div>;
+  return (
+    <>
+      <div className="sample" style={{ background }}>
+        <span
+          style={{
+            color: `var(${swatch.cssVar})`,
+            fontSize: text.px,
+            fontWeight: text.weight
+          }}
+        >
+          Aa
+        </span>
+        <span className="ratio" style={{ color: bestTextColor(background)?.color }}>
+          {grade.ratio}:1
+        </span>
+      </div>
+      <ContrastGrades grade={grade} className="grades" />
+    </>
+  );
+}
 
 function Cell({
   swatch,
@@ -133,44 +212,41 @@ function Cell({
 }) {
   const grade: ContrastGrade | null = gradeContrast(swatch.value, background, text);
   const onChip = bestTextColor(swatch.value);
+  const label = (
+    <>
+      <span className="token">{swatch.variant || swatch.token}</span>
+      {onChip && (
+        <span
+          className="on-chip"
+          title={`Best text on this color: ${onChip.color}, ${onChip.ratio}:1`}
+        >
+          <span>{onChip.color === "white" ? "white text" : "black text"}</span>
+          <span>{onChip.ratio}</span>
+        </span>
+      )}
+    </>
+  );
+  const check = <Check swatch={swatch} background={background} text={text} grade={grade} />;
   return (
     <div
-      className={classes(cellStyles, { base, unreadable: grade ? !grade.nonText : false })}
+      className={classes(cellStyles, base ? "base" : "variant", {
+        unreadable: grade ? !grade.nonText : false
+      })}
       title={`${swatch.token}: ${swatch.value}`}
     >
       <div className="chip" style={{ background: `var(${swatch.cssVar})`, color: onChip?.color }}>
-        <span className="token">{swatch.variant || swatch.token}</span>
-        {onChip && (
-          <span
-            className="on-chip"
-            title={`Best text on this color: ${onChip.color}, ${onChip.ratio}:1`}
-          >
-            <span>{onChip.color === "white" ? "white text" : "black text"}</span>
-            <span>{onChip.ratio}</span>
-          </span>
+        {base ? (
+          <>
+            <div className="chip-text">{label}</div>
+            <div className="check" style={{ background }}>
+              {check}
+            </div>
+          </>
+        ) : (
+          label
         )}
       </div>
-      {grade ? (
-        <>
-          <div className="sample" style={{ background }}>
-            <span
-              style={{
-                color: `var(${swatch.cssVar})`,
-                fontSize: text.px,
-                fontWeight: text.weight
-              }}
-            >
-              Aa
-            </span>
-            <span className="ratio" style={{ color: bestTextColor(background)?.color }}>
-              {grade.ratio}:1
-            </span>
-          </div>
-          <ContrastGrades grade={grade} className="grades" />
-        </>
-      ) : (
-        <div className="sample">Not a color</div>
-      )}
+      {!base && <div className="below">{check}</div>}
     </div>
   );
 }
@@ -233,17 +309,26 @@ export function ColorPreview() {
           <div className="row-name">
             <ItemLink id={`color.palette.${color.name}`}>{color.name}</ItemLink>
           </div>
-          <div className="cells">
+          <div className="group">
             {color.base && <Cell swatch={color.base} background={background} text={text} base />}
-            {color.variants.map((swatch) => (
-              <Cell
-                key={swatch.token}
-                swatch={swatch}
-                background={background}
-                text={text}
-                base={false}
-              />
-            ))}
+            {color.variants.length > 0 && (
+              <div
+                className="variants"
+                style={{
+                  gridTemplateColumns: `repeat(${color.variants.length}, minmax(0, 1fr))`
+                }}
+              >
+                {color.variants.map((swatch) => (
+                  <Cell
+                    key={swatch.token}
+                    swatch={swatch}
+                    background={background}
+                    text={text}
+                    base={false}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </PreviewItem>
       ))}
