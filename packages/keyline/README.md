@@ -1,10 +1,12 @@
-# keyline
+# keylinejs
 
-The CLI for [`@keylinejs/core`](../keyline-core/README.md).
+The `keyline` CLI for [`@keylinejs/core`](../keyline-core/README.md).
 
 ```sh
-npm install -D keyline
+npm install -D keylinejs
 ```
+
+Or start a project without installing first: `npx keylinejs init`.
 
 ## Commands
 

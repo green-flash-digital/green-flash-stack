@@ -1046,7 +1046,7 @@ __metadata:
     "@green-flash/tsconfig": "workspace:*"
     "@keylinejs/core": "workspace:*"
     "@types/node": "npm:26.1.1"
-    keyline: "workspace:*"
+    keylinejs: "workspace:*"
     typescript: "npm:6.0.3"
   languageName: unknown
   linkType: soft
@@ -7695,9 +7695,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"keyline@workspace:*, keyline@workspace:packages/keyline":
+"keylinejs@workspace:*, keylinejs@workspace:packages/keyline":
   version: 0.0.0-use.local
-  resolution: "keyline@workspace:packages/keyline"
+  resolution: "keylinejs@workspace:packages/keyline"
   dependencies:
     "@gfdigital/tsconfig": "npm:0.3.1"
     "@keylinejs/core": "npm:1.0.0"

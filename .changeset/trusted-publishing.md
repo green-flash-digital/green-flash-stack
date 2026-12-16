@@ -7,7 +7,7 @@
 "@green-flash/http-errors": patch
 "@keylinejs/core": patch
 "@keylinejs/studio": patch
-"keyline": patch
+"keylinejs": patch
 "logarhythm": patch
 "@green-flash/reactor": patch
 "@stratum-ui/react": patch
