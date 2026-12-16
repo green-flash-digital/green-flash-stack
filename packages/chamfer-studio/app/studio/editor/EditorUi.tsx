@@ -18,7 +18,8 @@ export const TOKEN_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const editorStyles = css`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: ${makeSpace(24)};
+  /* Sections are far apart; things inside one stay close. */
+  gap: ${makeSpace(40)};
   font-size: ${makeRem(14)};
   min-width: 0;
 
@@ -27,7 +28,7 @@ export const editorStyles = css`
   }
 
   h2 {
-    margin: 0 0 ${makeSpace(8)};
+    margin: 0 0 ${makeSpace(12)};
     font-size: ${makeRem(16)};
     font-weight: ${makeFontWeight("bold")};
     line-height: 1.4;
@@ -46,7 +47,7 @@ export const editorStyles = css`
     grid-template-columns: ${makeRem(80)} minmax(0, 1fr);
     align-items: center;
     gap: ${makeSpace(8)};
-    margin-bottom: ${makeSpace(8)};
+    margin-bottom: ${makeSpace(12)};
   }
 
   .field-label {
@@ -60,8 +61,17 @@ export const editorStyles = css`
     opacity: 0.7;
   }
 
+  /* A heading's hint belongs to the heading; the fields start after it. */
+  h2:has(+ .hint) {
+    margin-bottom: ${makeSpace(4)};
+  }
+
+  h2 + .hint {
+    margin-bottom: ${makeSpace(12)};
+  }
+
   .card {
-    padding: ${makeSpace(12)};
+    padding: ${makeSpace(16)};
     border: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
     border-radius: ${makeRem(8)};
     margin-bottom: ${makeSpace(8)};
@@ -71,7 +81,7 @@ export const editorStyles = css`
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: ${makeSpace(8)};
-    margin-bottom: ${makeSpace(8)};
+    margin-bottom: ${makeSpace(16)};
   }
 
   .error {

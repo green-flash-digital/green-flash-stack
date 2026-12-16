@@ -74,19 +74,23 @@ const styles = css`
     gap: ${makeSpace(8)};
     margin-bottom: ${makeSpace(4)};
 
+    &:not(:has(+ .hint)) {
+      margin-bottom: ${makeSpace(12)};
+    }
+
     h2 {
       margin: 0;
     }
   }
 
   && > p.hint {
-    margin-bottom: ${makeSpace(8)};
+    margin-bottom: ${makeSpace(12)};
   }
 
   ul {
     list-style: none;
     /* Rows bleed into the gutter, so dots line up with the heading's text. */
-    margin: 0 -${makeSpace(8)} ${makeSpace(8)};
+    margin: 0 calc(-1 * ${makeSpace(8)});
     padding: 0;
     display: grid;
     gap: ${makeRem(2)};
@@ -170,7 +174,7 @@ const styles = css`
   }
 
   .detail:not(:empty) {
-    margin-top: ${makeSpace(12)};
+    margin-top: ${makeSpace(16)};
   }
 `;
 

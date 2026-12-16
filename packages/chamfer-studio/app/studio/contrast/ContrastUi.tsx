@@ -11,7 +11,7 @@ import { css } from "@linaria/core";
 
 /** The preview's page: fills StudioPreview edge to edge, toolbar stuck to the top. */
 export const previewPageStyles = css`
-  margin: -${makeSpace(32)};
+  margin: calc(-1 * ${makeSpace(32)});
   min-height: calc(100% + ${makeSpace(32)} * 2);
   padding: 0 ${makeSpace(32)} ${makeSpace(32)};
   transition: background 0.15s ease-in-out;
@@ -30,7 +30,7 @@ const toolbarStyles = css`
   flex-wrap: wrap;
   align-items: center;
   gap: ${makeSpace(16)};
-  margin: 0 -${makeSpace(32)} ${makeSpace(16)};
+  margin: 0 calc(-1 * ${makeSpace(32)}) ${makeSpace(16)};
   padding: ${makeSpace(12)} ${makeSpace(32)};
   background: white;
   color: ${makeColor("neutral-dark")};

@@ -51,5 +51,5 @@ export default function SectionRoute({ params }: Route.ComponentProps) {
     editor: <p>The {section.title.toLowerCase()} editor comes next.</p>,
     preview: <TokenOverview />
   };
-  return <StudioSection section={section} tab={tab} editor={view.editor} preview={view.preview} />;
+  return <StudioSection section={section} editor={view.editor} preview={view.preview} />;
 }

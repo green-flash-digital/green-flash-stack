@@ -117,7 +117,7 @@ function SpaceEditor({ grid }: { grid: number }) {
 
   return (
     <section>
-      <h2>Space</h2>
+      <h2>Steps</h2>
       <p className="hint">
         Padding, gaps and margins. On the {grid}px grid (
         <Link to="/config/foundations">change it in Foundations</Link>).

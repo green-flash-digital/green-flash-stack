@@ -8,7 +8,7 @@ import { NavLink } from "react-router";
 import { makeColor, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 
-import type { Section, SectionTab } from "./sections";
+import type { Section } from "./sections";
 import { useStudio } from "./studio.context";
 import { StudioDiagnostics } from "./StudioDiagnostics";
 import { StudioPreview } from "./StudioPreview";
@@ -32,13 +32,25 @@ const styles = css`
     padding: ${makeSpace(16)};
   }
 
+  /* The page's title sits above every section: a divider, then the sections. */
+  .page-head {
+    margin: 0 0 ${makeSpace(24)};
+    padding-bottom: ${makeSpace(16)};
+    border-bottom: 1px solid ${makeColor("neutral", { opacity: 0.12 })};
+
+    /* Tabs sit on the divider, so it doubles as their baseline. */
+    &:has(.tabs) {
+      padding-bottom: 0;
+    }
+  }
+
   h1 {
     margin: 0 0 ${makeSpace(4)};
     font-size: ${makeRem(20)};
   }
 
   .description {
-    margin: 0 0 ${makeSpace(16)};
+    margin: 0;
     font-size: ${makeRem(13)};
     opacity: 0.7;
   }
@@ -46,12 +58,10 @@ const styles = css`
   .tabs {
     display: flex;
     gap: ${makeSpace(4)};
-    margin: 0 0 ${makeSpace(12)};
-    border-bottom: 1px solid ${makeColor("neutral", { opacity: 0.12 })};
+    margin: ${makeSpace(12)} 0 -1px;
 
     a {
       padding: ${makeSpace(8)} ${makeSpace(12)};
-      margin-bottom: -1px;
       border-bottom: 2px solid transparent;
       font-size: ${makeRem(14)};
       color: inherit;
@@ -93,13 +103,10 @@ const styles = css`
 
 export function StudioSection({
   section,
-  tab,
   editor,
   preview
 }: {
   section: Section;
-  /** The open tab, for sections that have tabs. */
-  tab?: SectionTab;
   editor: ReactNode;
   preview: ReactNode;
 }) {
@@ -110,17 +117,19 @@ export function StudioSection({
     <div className={styles}>
       <div className="config">
         <div className="editor">
-          <h1>{section.title}</h1>
-          {section.tabs && (
-            <nav className="tabs" aria-label={`${section.title} pages`}>
-              {section.tabs.map((t) => (
-                <NavLink key={t.id} to={`/config/${section.id}/${t.id}`}>
-                  {t.title}
-                </NavLink>
-              ))}
-            </nav>
-          )}
-          <p className="description">{tab?.description ?? section.description}</p>
+          <header className="page-head">
+            <h1>{section.title}</h1>
+            <p className="description">{section.description}</p>
+            {section.tabs && (
+              <nav className="tabs" aria-label={`${section.title} pages`}>
+                {section.tabs.map((t) => (
+                  <NavLink key={t.id} to={`/config/${section.id}/${t.id}`}>
+                    {t.title}
+                  </NavLink>
+                ))}
+              </nav>
+            )}
+          </header>
           {editor}
         </div>
         <StudioDiagnostics />
