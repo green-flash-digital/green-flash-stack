@@ -3,6 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { build as bundle } from "esbuild";
+
 import { addUtil, Chamfer, TokensFileSchema } from "../src/Chamfer.js";
 import { focusRing } from "../src/runtime/built-ins/makeFocusRing.js";
 import { utilFileContents, writeProject } from "../src/scaffold.js";
@@ -134,6 +136,60 @@ const unknown = focusRing.check!({
   mode: "light"
 });
 if (unknown[0]?.code !== "focus-ring-unknown-color") fail("focus ring accepted an unknown color");
+
+// Apps bundle only the utils they use: each built-in's runtime half, never
+// its build half (toVars, checks) or what that imports (zod, chroma). This
+// breaks if a definition loses its @__PURE__ mark or core its sideEffects: false.
+async function bundleApp(utils: string[]) {
+  const result = await bundle({
+    stdin: {
+      contents: `import { ${utils.join(", ")} } from "./.chamfer/_generated/index.js";\nconsole.log(${utils.join(", ")});`,
+      resolveDir: path.resolve(tests, "project"),
+      loader: "ts"
+    },
+    bundle: true,
+    minify: true,
+    format: "esm",
+    platform: "browser",
+    write: false,
+    metafile: true,
+    logLevel: "silent"
+  });
+  // The files that made it into the output (metafile.inputs also lists
+  // files that were read and then tree-shaken away)
+  const [output] = Object.values(result.metafile.outputs);
+  return {
+    bytes: result.outputFiles[0].contents.length,
+    inputs: Object.entries(output.inputs)
+      .filter(([, { bytesInOutput }]) => bytesInOutput > 0)
+      .map(([input]) => input)
+  };
+}
+const MAX_SINGLE_UTIL_BYTES = 3000;
+const single = await bundleApp(["makeSpace"]);
+if (single.bytes > MAX_SINGLE_UTIL_BYTES)
+  fail(
+    `An app using only makeSpace bundles ${single.bytes} bytes (limit ${MAX_SINGLE_UTIL_BYTES})`
+  );
+const many = await bundleApp([
+  "makeColor",
+  "makeSemanticColor",
+  "makeText",
+  "makeFocusRing",
+  "makeTransition",
+  "makeFontFamily",
+  "makeContainerQuery"
+]);
+for (const heavy of [
+  "zod",
+  "chroma-js",
+  "schema.tokens-file",
+  "color/contrast",
+  "color/variants"
+]) {
+  const found = [single, many].some((b) => b.inputs.some((input) => input.includes(heavy)));
+  if (found) fail(`An app bundle includes build-time code: ${heavy}`);
+}
 
 // Easings are checked
 const easingIssues = TokensFileSchema.safeParse({

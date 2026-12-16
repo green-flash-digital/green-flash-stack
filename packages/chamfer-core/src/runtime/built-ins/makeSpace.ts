@@ -1,6 +1,28 @@
-import { createMakeSpace } from "../create.js";
-import { defineUtil, type Config, type CSSVars } from "../define.js";
+import {
+  defineUtil,
+  type Config,
+  type CSSVars,
+  type TokenMap,
+  type UtilHelpers
+} from "../define.js";
 import { checkGrid } from "./grid.js";
+
+// ---- in apps: what the generated make*.ts calls ----------------------------
+
+/** "4-px" | "4-rem" | … → 4 | … */
+type StepOf<K> = K extends `${infer N extends number}-px` ? N : never;
+export type MakeSpace<T extends TokenMap = TokenMap> = (
+  px: StepOf<T["space"]>,
+  options?: { unit?: "px" | "rem" }
+) => string;
+
+/** `makeSpace(8)` → rem; `makeSpace(8, { unit: "px" })` → px */
+export const createMakeSpace =
+  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeSpace =>
+  (px, options) =>
+    cssVar(`${px}-${options?.unit ?? "rem"}`);
+
+// ---- at build time: the definition (tree-shaken out of apps) -----------------
 
 const stepsOf = ({ base, space }: Config) =>
   "values" in space
@@ -8,7 +30,7 @@ const stepsOf = ({ base, space }: Config) =>
     : Array.from({ length: space.steps }, (_, i) => base.grid * (i + 1));
 
 /** `makeSpace(8)` → rem; `makeSpace(8, { unit: "px" })` → px */
-export const space = defineUtil({
+export const space = /* @__PURE__ */ defineUtil({
   name: "space",
   /** Grid steps (or exact values), each as px and rem. */
   toVars: (config) => {

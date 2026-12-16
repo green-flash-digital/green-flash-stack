@@ -1,8 +1,23 @@
-import { createMakeColor } from "../create.js";
-import { defineUtil, type CSSVars } from "../define.js";
+import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { withOpacity, type OpacityOptions } from "./shared.js";
+
+// ---- in apps: what the generated make*.ts calls ----------------------------
+
+export type MakeColor<T extends TokenMap = TokenMap> = (
+  token: T["color"],
+  options?: OpacityOptions
+) => string;
 
 /** `makeColor("primary-300", { opacity: 0.5 })` */
-export const color = defineUtil({
+export const createMakeColor =
+  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeColor =>
+  (token, options) =>
+    withOpacity(cssVar(token), options?.opacity);
+
+// ---- at build time: the definition (tree-shaken out of apps) -----------------
+
+/** `makeColor("primary-300", { opacity: 0.5 })` */
+export const color = /* @__PURE__ */ defineUtil({
   name: "color",
   /** The flat palette: `primary`, `primary-50` … `primary-900`. */
   toVars: async ({ color }) => {

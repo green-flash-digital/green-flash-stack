@@ -1,6 +1,38 @@
 import { gradeContrast } from "../../color/contrast.js";
-import { createMakeFocusRing } from "../create.js";
-import { cssVarName, defineUtil, type CSSVars, type UtilProblem } from "../define.js";
+import {
+  cssVarName,
+  defineUtil,
+  type CSSVars,
+  type UtilProblem,
+  type TokenMap,
+  type UtilHelpers
+} from "../define.js";
+
+// ---- in apps: what the generated make*.ts calls ----------------------------
+
+export type FocusRingOptions = {
+  /** Draw the ring inside the element, for ones a container clips (overflow: hidden, a list's edge). */
+  inset?: boolean;
+};
+
+/** Not typed by token names: the ring is one per theme. */
+export type MakeFocusRing<_T extends TokenMap = TokenMap> = (options?: FocusRingOptions) => string;
+
+/**
+ * `&:focus-visible { ${makeFocusRing()} }` → `outline: … solid …;
+ * outline-offset: …;`. An outline, not a box-shadow: outlines follow
+ * border-radius, take no space, and survive forced-colors mode.
+ */
+export const createMakeFocusRing =
+  (_vars: CSSVars, { config, prefix }: UtilHelpers): MakeFocusRing =>
+  (options) => {
+    if (!config.focusRing) throw new Error("makeFocusRing needs focusRing in tokens.json");
+    const v = (token: string) => `var(${cssVarName(prefix, "focusRing", token)})`;
+    const offset = options?.inset ? `calc(-1 * (${v("width")} + ${v("offset")}))` : v("offset");
+    return `outline: ${v("width")} solid ${v("color")}; outline-offset: ${offset};`;
+  };
+
+// ---- at build time: the definition (tree-shaken out of apps) -----------------
 
 /** WCAG 2.4.13 Focus Appearance (AAA) asks for a ring at least this thick. */
 export const FOCUS_RING_MIN_WIDTH = 2;
@@ -24,7 +56,7 @@ export function surfaceRoles(semantic: Record<string, { on?: string }>): string[
  * Contrast), where box-shadows vanish. tokens.json `focusRing.color` names a
  * semantic role (so the ring follows light/dark) or a palette color.
  */
-export const focusRing = defineUtil({
+export const focusRing = /* @__PURE__ */ defineUtil({
   name: "focusRing",
   toVars: ({ prefix, focusRing, semantic }): CSSVars => {
     if (!focusRing) return {};
