@@ -1,0 +1,17 @@
+{
+  "name": "@keylinejs/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The keyline documentation site, built with documints and served at keyline.greenflash.digital.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "documints dev",
+    "build": "documints build",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "documints": "workspace:*",
+    "wrangler": "4.110.0"
+  }
+}

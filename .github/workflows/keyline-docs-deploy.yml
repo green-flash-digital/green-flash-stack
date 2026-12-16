@@ -1,0 +1,66 @@
+name: keyline-docs - Deploy
+
+# Builds packages/keyline-docs (the keyline documentation site, made with
+# documints) and deploys it to keyline.greenflash.digital.
+#
+# The site depends on documints and the workspace packages documints uses,
+# so this runs on any package change rather than only packages/keyline-docs:
+# turbo rebuilds only what changed (usually a remote cache hit), and wrangler
+# uploads only assets that differ.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/**"
+      - "yarn.lock"
+      - "turbo.json"
+      - ".github/workflows/keyline-docs-deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: keyline-docs-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    # Turborepo remote cache (packages/turbo-cache). If it's unreachable,
+    # turbo warns and builds uncached.
+    env:
+      TURBO_API: ${{ vars.TURBO_API }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # No corepack (Node 25+ doesn't bundle it): the runner's global yarn
+      # hands off to the release committed at .yarn/releases (yarnPath).
+      - name: Set Up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: "yarn"
+
+      - name: Install Dependencies
+        run: yarn install --immutable
+
+      # Builds documints and its workspace dependencies first (^build).
+      - name: Build Site
+        run: npx turbo run build --filter=@keylinejs/docs
+
+      # Uses the wrangler pinned in package.json; it reads both from env.
+      - name: Deploy
+        working-directory: packages/keyline-docs
+        run: yarn deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

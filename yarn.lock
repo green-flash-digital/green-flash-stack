@@ -2212,6 +2212,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@keylinejs/docs@workspace:packages/keyline-docs":
+  version: 0.0.0-use.local
+  resolution: "@keylinejs/docs@workspace:packages/keyline-docs"
+  dependencies:
+    documints: "workspace:*"
+    wrangler: "npm:4.110.0"
+  languageName: unknown
+  linkType: soft
+
 "@keylinejs/studio-tokens@workspace:*, @keylinejs/studio-tokens@workspace:packages/keyline-studio-tokens":
   version: 0.0.0-use.local
   resolution: "@keylinejs/studio-tokens@workspace:packages/keyline-studio-tokens"
@@ -6184,7 +6193,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"documints@workspace:packages/documints":
+"documints@workspace:*, documints@workspace:packages/documints":
   version: 0.0.0-use.local
   resolution: "documints@workspace:packages/documints"
   dependencies:

@@ -12,7 +12,8 @@
         "build-local/**",
         "studio-server/*.js",
         "studio-server/*.d.ts",
-        ".keyline/_generated/**"
+        ".keyline/_generated/**",
+        ".documints/static/**"
       ],
       "env": ["NODE_ENV"]
     },

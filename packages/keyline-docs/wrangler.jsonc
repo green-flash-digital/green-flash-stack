@@ -1,0 +1,20 @@
+/**
+ * The keyline docs site: documints' static build, served as Worker static assets.
+ * https://developers.cloudflare.com/workers/static-assets/binding/
+ */
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "keyline-docs",
+  "compatibility_date": "2026-07-07",
+  "observability": {
+    "enabled": true
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "keyline.greenflash.digital", "custom_domain": true }],
+  "assets": {
+    "directory": "./.documints/static",
+    // Serves the prerendered /404.html for unmatched routes.
+    "not_found_handling": "404-page"
+  }
+}
