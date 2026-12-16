@@ -1,8 +1,7 @@
 name: CI - Build, Test & Release Check
 
-# On every PR to main: a changeset is included, the repo builds, typechecks
-# and passes its tests, and the pending changesets would release packages
-# that install and work
+# On every PR to main: the repo builds, typechecks and passes its tests, and
+# the pending changesets would release packages that install and work
 # (`yarn release:check`: packs them, installs the tarballs into a blank npm
 # project, imports every entry point and runs every CLI).
 #
@@ -29,8 +28,6 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # changeset status compares against origin/main
 
       # No corepack (Node 25+ doesn't bundle it): the runner's global yarn
       # hands off to the release committed at .yarn/releases (yarnPath).
@@ -42,14 +39,6 @@ jobs:
 
       - name: Install Dependencies
         run: yarn install --immutable
-
-      # Fails when packages changed but the PR has no changeset at all. For a
-      # change that shouldn't release anything: `yarn changeset add --empty`.
-      # Skipped on the version PR (changesets/action's branch), which bumps
-      # packages by consuming the changesets, so it never has any.
-      - name: Check for Changesets
-        if: github.head_ref != 'changeset-release/main'
-        run: yarn changeset status --since=origin/main
 
       - name: Check Formatting
         run: yarn format:check
