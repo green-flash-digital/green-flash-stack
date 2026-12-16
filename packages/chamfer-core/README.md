@@ -72,6 +72,8 @@ Each section has a built-in util:
 | `breakpoint`    | `makeResponsive`     | `makeResponsive({ from: "tablet", to: "desktop" })`        |
 | `container`     | `makeContainer`      | `makeContainer("card")` → `container: card / inline-size;` |
 | `container`     | `makeContainerQuery` | `makeContainerQuery({ name: "card", from: "md" })`         |
+| `radius`        | `makeRadius`         | `makeRadius("md")` (px; 9999 for a pill)                   |
+| `layer`         | `makeLayer`          | `z-index: ${makeLayer("modal")}`                           |
 | `font`          | `makeFontFamily`     | `makeFontFamily("sans")`                                   |
 | `font`          | `makeFontWeight`     | `makeFontWeight("bold")`                                   |
 | `text`          | `makeText`           | `makeText("heading")` (font + letter-spacing)              |
@@ -99,6 +101,8 @@ Each section has a built-in util:
   "size": { "button": 40, "input": 36 },
   "breakpoint": { "tablet": 768, "desktop": 1280 },
   "container": { "names": ["card", "sidebar"], "widths": { "sm": 320, "md": 480, "lg": 640 } },
+  "radius": { "sm": 4, "md": 8, "full": 9999 },
+  "layer": ["dropdown", "sticky", "modal", "toast", "tooltip"], // lowest first
   "font": {
     "sans": { "name": "Source Sans 3", "fallback": "sans-serif", "weights": ["regular", "bold"] },
     "mono": { "name": "JetBrains Mono", "fallback": "monospace", "weights": ["regular"] }
@@ -113,7 +117,7 @@ Each section has a built-in util:
       "letterSpacing": "-0.02em"
     }
   },
-  "custom": { "radius": { "sm": 4, "md": 8 } }
+  "custom": { "elevation": { "low": "0 1px 2px rgb(0 0 0 / 0.1)" } }
 }
 ```
 
@@ -122,6 +126,7 @@ Each section has a built-in util:
 - **Fonts are named by their job** (`sans`, `mono`, `display`), not their typeface, so a theme can swap Source Sans 3 for Inter behind `makeFontFamily("sans")`. `fallback` is `"sans-serif"`, `"serif"` or `"monospace"` (each becomes a full system stack) or your own CSS list. `weights` are the weights your app loads; chamfer doesn't load fonts.
 - **Text styles** (`text`) set a font, weight, size, line height and letter spacing at once. Each must use a real font, in a weight that font is loaded in. The build checks it, and so does your editor as you type: the `_generated/tokens.schema.json` the build writes lists your fonts, and each font's weights.
 - **Container queries.** `container.names` are the elements children respond to (`makeContainer("card")` on the card), and `container.widths` the widths they respond at: `makeContainerQuery({ name: "card", from: "md" })` writes `@container card (min-width: 480px)`. Queries always name their container, so one never lands on whichever container happens to be nearest. Like breakpoints, the widths are written into the queries (CSS can't use variables there), so they're the same in every theme.
+- **Layers** are listed lowest first, and each is a z-index 100 above the last (`dropdown` 100, `sticky` 200 …), leaving room for z-indexes inside a layer. Only the order is yours, so two layers can't tie and nobody reaches for 9999. Elements in the browser's top layer (`<dialog>` opened with `showModal()`, popovers) sit above every z-index.
 - **The grid.** Space steps are multiples of `base.grid`. Size values and exact space values must be too: a size of 11 on a 4px grid fails the build. Set `base.gridCheck` to `"warn"` to only warn, or to `"off"`.
 - **Semantic colors and contrast.** A semantic role picks a color per mode. Give a role `on` to say what it's drawn on, and the build warns when the pair drops below 4.5:1 (WCAG AA) in either mode:
 
@@ -141,12 +146,12 @@ The top-level values are the `default` theme. A theme under `themes` lists only 
   "color": {
     "palette": { "primary": { "hue": 172, "variants": 10 }, "surface": { "hex": "#ffffff" } }
   },
-  "custom": { "radius": { "md": 8 } },
+  "radius": { "md": 8 },
   "dark": { "color": { "palette": { "surface": { "hex": "#16161d" } } } },
   "themes": {
     "glass": {
       "color": { "palette": { "primary": { "hue": 210 } } },
-      "custom": { "radius": { "md": 16 } },
+      "radius": { "md": 16 },
       "dark": { "color": { "palette": { "surface": { "hex": "#1e2433" } } } }
     }
   }
@@ -178,48 +183,48 @@ A util that should follow themes returns `cssVar(token)` (a `var()` reference), 
 
 ## Your own utils: `defineUtil`
 
-A util is one file in `.chamfer/utils/`, named after it. Its values go in `tokens.json` under `custom.<name>`. `chamfer add util radius` creates both:
+A util is one file in `.chamfer/utils/`, named after it. Its values go in `tokens.json` under `custom.<name>`. `chamfer add util border` creates both:
 
 ```ts
-// .chamfer/utils/radius.ts
+// .chamfer/utils/border.ts
 import { defineUtil } from "@chamfer-css/core/runtime";
 
 import type { Token } from "../_generated/tokens.js";
 
 export default defineUtil({
-  name: "radius", // makeRadius; --ds-radius-*; tokens.json custom.radius
+  name: "border", // makeBorder; --ds-border-*; tokens.json custom.border
   // build time: the whole tokens.json → this util's CSS variables
   toVars: (config) =>
-    Object.fromEntries(Object.entries(config.custom.radius).map(([name, px]) => [name, `${px}px`])),
+    Object.fromEntries(Object.entries(config.custom.border).map(([name, px]) => [name, `${px}px`])),
   // what toVars returned, then helpers → the util itself
   toUtil:
     (vars, { cssVar }) =>
-    (size: Token<"radius">) =>
-      cssVar(size)
+    (width: Token<"border">) =>
+      cssVar(width)
 });
 ```
 
 ```ts
-makeRadius("md"); // "var(--ds-radius-md)"
-makeRadius("xl"); // ✖ type error
+makeBorder("thin"); // "var(--ds-border-thin)"
+makeBorder("xl"); // ✖ type error
 ```
 
 - **`toVars(config)`** gets the whole `tokens.json` (typed, with defaults filled in) and returns this util's CSS variables: token name → CSS value. It runs at build time only, so it can do real work.
-- **`toUtil(vars, { config, cssVar, prefix })`** returns the util. `makeRadius` is exactly that function, so its type is the signature you wrote. **A util always returns a string**; anything else is a type error.
-- **`Token<"radius">`** is the util's token names, written out by the build from your real values. Rename a value in `tokens.json` and every call site that used it is a type error after the next build.
-- **`check`** (optional) reports problems with the values at build time: `check: ({ config, vars, all, mode }) => [{ level: "error", message: "…", path: "custom.radius" }]`. It runs once per theme and color mode (`mode` is `"light"` or `"dark"`), with that theme's values; paths are relative to the theme, so `custom.radius` is reported as `themes.glass.custom.radius` when glass is the problem.
+- **`toUtil(vars, { config, cssVar, prefix })`** returns the util. `makeBorder` is exactly that function, so its type is the signature you wrote. **A util always returns a string**; anything else is a type error.
+- **`Token<"border">`** is the util's token names, written out by the build from your real values. Rename a value in `tokens.json` and every call site that used it is a type error after the next build.
+- **`check`** (optional) reports problems with the values at build time: `check: ({ config, vars, all, mode }) => [{ level: "error", message: "…", path: "custom.border" }]`. It runs once per theme and color mode (`mode` is `"light"` or `"dark"`), with that theme's values; paths are relative to the theme, so `custom.border` is reported as `themes.glass.custom.border` when glass is the problem.
 - **Composed utils** import other utils: `import { makeColor } from "../_generated/makeColor.js"`.
 - **No values?** A util doesn't need any: `toVars: () => ({})`.
 
-The build writes `_generated/makeRadius.ts`, which calls your `toUtil` with the vars written in, so nothing is computed when your app loads:
+The build writes `_generated/makeBorder.ts`, which calls your `toUtil` with the vars written in, so nothing is computed when your app loads:
 
 ```ts
-import definition from "../utils/radius.js";
+import definition from "../utils/border.js";
 import { config } from "./config.js";
 
-export const makeRadius = definition.toUtil(
-  { sm: "4px", md: "8px" },
-  { config, prefix: config.prefix, cssVar: (token) => `var(--ds-radius-${token})` }
+export const makeBorder = definition.toUtil(
+  { thin: "1px", thick: "2px" },
+  { config, prefix: config.prefix, cssVar: (token) => `var(--ds-border-${token})` }
 );
 ```
 

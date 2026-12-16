@@ -294,6 +294,7 @@ const ThemeSchema = z
     space: override("space"),
     size: override("size"),
     breakpoint: override("breakpoint"),
+    radius: override("radius"),
     font: override("font"),
     text: override("text"),
     custom: override("custom"),
@@ -323,6 +324,17 @@ export const TokensFileSchema = z.strictObject({
     .default(DEFAULT_BREAKPOINTS)
     .describe("Viewport widths in px, for makeResponsive."),
   container: ContainerSchema,
+  radius: z
+    .record(TokenNameSchema, z.number().min(0))
+    .default({})
+    .describe("Corner radii in px (sm, md, full), for makeRadius. 9999 makes a pill."),
+  layer: z
+    .array(TokenNameSchema)
+    .default([])
+    .refine((names) => new Set(names).size === names.length, { error: "Each layer once" })
+    .describe(
+      "Stacking layers, lowest first (dropdown, sticky, modal, toast, tooltip), for makeLayer. Each is a z-index 100 above the last."
+    ),
   font: z
     .record(TokenNameSchema, FontSchema)
     .default({})

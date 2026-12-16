@@ -19,6 +19,7 @@ import {
   makeFontFamily,
   makeFontWeight,
   makeText,
+  makeLayer,
   makeLayout,
   makeLightDark,
   makePx,
@@ -50,6 +51,8 @@ export const button = `
 
 export const card = `
   ${makeContainer("card")}
+  position: sticky;
+  z-index: ${makeLayer("sticky")};
   ${makeContainerQuery({ name: "card", from: "md" })} { .title { ${makeText("heading")}; } }
   ${makeContainerQuery({ name: "sidebar", from: "sm", to: "lg" })} { display: none; }
 `;
@@ -81,7 +84,9 @@ makeColor("tertiary");
 makeColor("background-50");
 // @ts-expect-error: accent's variants are named: light | dark
 makeColor("accent-50");
-// @ts-expect-error: radius (from tokens.json custom) is sm | md | lg | full
+// @ts-expect-error: no "popover" layer
+makeLayer("popover");
+// @ts-expect-error: radius (tokens.json radius) is sm | md | lg | full
 makeRadius("xl");
 // @ts-expect-error: elevation is low | high
 makeElevation("mid");

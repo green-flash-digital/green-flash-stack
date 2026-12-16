@@ -9,8 +9,10 @@ import { color } from "./makeColor.js";
 import { container, containerQuery } from "./makeContainer.js";
 import { fontFamily } from "./makeFontFamily.js";
 import { fontWeight } from "./makeFontWeight.js";
+import { layer } from "./makeLayer.js";
 import { lightDark } from "./makeLightDark.js";
 import { px } from "./makePx.js";
+import { radius } from "./makeRadius.js";
 import { rem } from "./makeRem.js";
 import { reset } from "./makeReset.js";
 import { responsive } from "./makeResponsive.js";
@@ -30,6 +32,8 @@ export const builtIns = {
   makeResponsive: responsive,
   makeContainer: container,
   makeContainerQuery: containerQuery,
+  makeRadius: radius,
+  makeLayer: layer,
   makeFontFamily: fontFamily,
   makeFontWeight: fontWeight,
   makeText: text,
@@ -51,8 +55,10 @@ export type { MakeColor } from "./makeColor.js";
 export type { MakeContainer, MakeContainerQuery } from "./makeContainer.js";
 export type { MakeFontFamily } from "./makeFontFamily.js";
 export type { MakeFontWeight } from "./makeFontWeight.js";
+export type { MakeLayer } from "./makeLayer.js";
 export type { ColorArg, MakeLightDark } from "./makeLightDark.js";
 export type { MakePx } from "./makePx.js";
+export type { MakeRadius } from "./makeRadius.js";
 export type { MakeRem } from "./makeRem.js";
 export type { MakeReset, ResetElement } from "./makeReset.js";
 export type { MakeResponsive } from "./makeResponsive.js";

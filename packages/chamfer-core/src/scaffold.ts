@@ -70,7 +70,7 @@ export async function addUtil(chamferDir: string, rawName: string) {
   const name = toUtilKey(rawName);
   if (!UtilNameSchema.safeParse(name).success) {
     throw new Error(
-      `"${rawName}" can't be a util name: use letters and numbers (focus-ring, radius).`
+      `"${rawName}" can't be a util name: use letters and numbers (focus-ring, elevation).`
     );
   }
   if (RESERVED_UTIL_NAMES.includes(name)) {

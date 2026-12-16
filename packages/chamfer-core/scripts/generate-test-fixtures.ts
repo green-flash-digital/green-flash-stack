@@ -69,7 +69,13 @@ for (const expected of [
 if (rootCss.includes("font-weight-thin")) fail("root.css has a weight no font is loaded in");
 
 // Container queries: names and widths as variables; the queries write px themselves
-for (const expected of ["--documints-container-name-card: card;", "--documints-container-width-md: 480px;"]) {
+for (const expected of [
+  "--documints-container-name-card: card;",
+  "--documints-container-width-md: 480px;",
+  "--documints-radius-md: 8px;",
+  "--documints-layer-dropdown: 100;",
+  "--documints-layer-tooltip: 500;"
+]) {
   if (!rootCss.includes(expected)) fail(`root.css is missing ${expected}`);
 }
 const { makeContainer, makeContainerQuery } = await import(path.resolve(generated, "index.ts"));
