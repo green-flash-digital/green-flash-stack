@@ -13,6 +13,7 @@ import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";
 
 import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import { InfoTip } from "../editor/InfoTip";
 import {
   ItemList,
   itemStatus,
@@ -118,11 +119,13 @@ function SpaceEditor({ grid }: { grid: number }) {
 
   return (
     <section>
-      <h2>Steps</h2>
-      <p className="hint">
-        Padding, gaps and margins. On the {grid}px grid (
-        <Link to="/config/foundations">change it in Foundations</Link>).
-      </p>
+      <h2>
+        Steps{" "}
+        <InfoTip label="Steps">
+          Padding, gaps and margins. On the {grid}px grid (
+          <Link to="/config/foundations">change it in Foundations</Link>).
+        </InfoTip>
+      </h2>
       <div className="field">
         <span className="field-label">Steps</span>
         <InputSelect

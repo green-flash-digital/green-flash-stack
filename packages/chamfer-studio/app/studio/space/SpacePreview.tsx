@@ -19,6 +19,7 @@ import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import { previewPageStyles } from "../contrast/ContrastUi";
+import { InfoTip } from "../editor/InfoTip";
 import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import { useStudio } from "../studio.context";
 import {
@@ -174,15 +175,14 @@ const styles = css`
     }
   }
 
+  /* In a heading's info popover: one entry per line. */
   .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: ${makeSpace(16)};
+    display: grid;
+    gap: ${makeSpace(4)};
     margin-top: ${makeSpace(8)};
     font-size: ${makeRem(12)};
-    opacity: 0.8;
 
-    span::before {
+    span:not(.note)::before {
       content: "";
       display: inline-block;
       width: ${makeRem(10)};
@@ -344,27 +344,27 @@ export function SizesPreview() {
         Sizes are written in rem too, so they grow with the browser&apos;s text size (WCAG 1.4.4).
       </p>
 
-      <h2>Sizes as targets</h2>
-      <p className="hint">
-        Each size at its real size, against the {TARGET_AA}px minimum (WCAG 2.5.8, AA) and the{" "}
-        {TARGET_AAA}px enhanced target (2.5.5, AAA).
-      </p>
-      {sizes.length > 0 ? (
-        <>
-          <div className="targets">
-            {sizes.map((size) => (
-              <Target key={size.name} size={size} steps={stepPx} grid={grid} fontSize={fontSize} />
-            ))}
-          </div>
-          <div className="legend">
+      <h2>
+        Sizes as targets{" "}
+        <InfoTip label="Sizes as targets">
+          Each size at its real size, against the {TARGET_AA}px minimum (WCAG 2.5.8, AA) and the{" "}
+          {TARGET_AAA}px enhanced target (2.5.5, AAA).
+          <span className="legend">
             <span style={{ "--swatch": makeColor("warning") } as CSSProperties}>
               {TARGET_AA}px minimum (AA)
             </span>
             <span style={{ "--swatch": makeColor("success-600") } as CSSProperties}>
               {TARGET_AAA}px enhanced (AAA)
             </span>
-          </div>
-        </>
+          </span>
+        </InfoTip>
+      </h2>
+      {sizes.length > 0 ? (
+        <div className="targets">
+          {sizes.map((size) => (
+            <Target key={size.name} size={size} steps={stepPx} grid={grid} fontSize={fontSize} />
+          ))}
+        </div>
       ) : (
         <p className="hint">Add a size (a button or input height) to see it here.</p>
       )}
@@ -395,11 +395,13 @@ export function SpacePreview() {
         in rem too, so they grow with the browser&apos;s text size (WCAG 1.4.4).
       </p>
 
-      <h2>Space steps</h2>
-      <p className="hint">
-        Each step over the {grid}px grid{scale > 1 ? `, shown ×${scale}` : ""}. Off-grid steps are
-        red.
-      </p>
+      <h2>
+        Space steps{" "}
+        <InfoTip label="Space steps">
+          Each step over the {grid}px grid{scale > 1 ? `, shown ×${scale}` : ""}. Off-grid steps are
+          red.
+        </InfoTip>
+      </h2>
       <div className="ruler" style={{ "--grid": `${grid * scale}px` } as CSSProperties}>
         {steps.map((step) => {
           const on = onGrid(step.px, grid);

@@ -340,10 +340,11 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
         - **Done 2026-12-15.** `editor/PreviewItem.tsx`: a `PreviewItem` block per item (palette rows, role pairs and "not checked" chips, text specimens, font families, size targets) selects it on click, and an `ItemLink` on its name does the same by keyboard (role pairs link both the role and the role it's drawn on; matrix row headers link too). The selected block is outlined and scrolled into view, also when a link arrives with `?item=` set. Space steps have no list, so they aren't linked.
      4. Modes (done): previews follow the top bar's mode; comparing both modes side by side is an explicit toggle (Roles, Type).
         - **Done 2026-12-15.** The Studio state holds `compareModes` and derives `previewModes` (the top bar's mode, or light and dark). Roles (pairs, matrix, "not checked" dots, pass count) and Type (specimen panels) draw `previewModes`; a "Light and dark side by side" switch in their toolbars sets it, and it carries across sections. Mode labels show only when comparing. The palette already followed the mode.
-     5. Problems at the field:
+     5. Problems at the field (done):
         - Diagnostics are mapped to fields by path and shown inline.
         - The top bar shows a problem count that opens the full list; the bottom panel goes.
         - Hints and legends move behind info icons.
+        - **Done 2026-12-15.** `editor/Problems.tsx`: `FieldProblems at=<path>` under a field; `ProblemScope` (wrapping each item's form in ItemList) shows the item's problems no field claimed, so none is lost. Problems are the live build's plus the last save's until the next edit. `StudioProblems` in the top bar: a count that opens every problem, each linking to its item (`problemLocation` drops theme and dark prefixes). The bottom panel is gone from sections (Overview keeps it until step 6). `editor/InfoTip.tsx`: heading explanations and legends sit behind an (i) popover; status messages and empty states stay visible.
      6. Overview: each section exposes its checks, and the Overview lists them all for the current theme, in both modes, each linking to its item.
 
      Then Breakpoints and Base (in Foundations), built in the new pattern.

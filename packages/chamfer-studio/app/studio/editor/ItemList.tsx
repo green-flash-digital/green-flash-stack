@@ -12,6 +12,7 @@ import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 
+import { InfoTip } from "./InfoTip";
 import type { ItemStatus } from "./item-status";
 import { ProblemScope } from "./Problems";
 
@@ -216,7 +217,9 @@ export function ItemList({
   return (
     <section className={styles}>
       <div className="head">
-        <h2>{title}</h2>
+        <h2>
+          {title} {hint && <InfoTip label={title}>{hint}</InfoTip>}
+        </h2>
         <ButtonRegular
           dxVariant="outlined"
           dxSize="dense"
@@ -227,7 +230,6 @@ export function ItemList({
           {addLabel}
         </ButtonRegular>
       </div>
-      {hint && <p className="hint">{hint}</p>}
       {items.length === 0 ? (
         <p className="hint">No {label}s yet.</p>
       ) : (

@@ -28,6 +28,7 @@ import {
   previewPageStyles,
   PreviewToolbar
 } from "../contrast/ContrastUi";
+import { InfoTip } from "../editor/InfoTip";
 import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import { semanticRoles, type SemanticRole } from "../semantic/semantic";
 import type { ColorMode } from "../studio.context";
@@ -407,11 +408,13 @@ export function TypographyPreview() {
         </p>
       )}
 
-      <h2>Text styles</h2>
-      <p className="hint">
-        Each style with <code>makeText</code>, in the colors picked above. Contrast targets depend
-        on the style&apos;s own size and weight.
-      </p>
+      <h2>
+        Text styles{" "}
+        <InfoTip label="Text styles">
+          Each style with <code>makeText</code>, in the colors picked above. Contrast targets depend
+          on the style&apos;s own size and weight.
+        </InfoTip>
+      </h2>
       {variants.map(([name, v]) => (
         <TextRow
           key={name}
@@ -424,8 +427,9 @@ export function TypographyPreview() {
         />
       ))}
 
-      <h2>Fonts</h2>
-      <p className="hint">Each font in every weight it&apos;s loaded in.</p>
+      <h2>
+        Fonts <InfoTip label="Fonts">Each font in every weight it&apos;s loaded in.</InfoTip>
+      </h2>
       <div className="families">
         {Object.entries(font).map(([key, family]) => (
           <PreviewItem key={key} id={`font.${key}`} className="family">

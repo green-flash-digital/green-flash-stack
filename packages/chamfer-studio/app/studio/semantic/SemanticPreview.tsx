@@ -29,6 +29,7 @@ import {
   useTextSample,
   type TextSample
 } from "../contrast/ContrastUi";
+import { InfoTip } from "../editor/InfoTip";
 import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import type { ColorMode } from "../studio.context";
 import { useStudio } from "../studio.context";
@@ -216,15 +217,14 @@ const styles = css`
     }
   }
 
+  /* In a heading's info popover: one entry per line. */
   .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: ${makeSpace(16)};
-    margin: ${makeSpace(8)} 0 0;
+    display: grid;
+    gap: ${makeSpace(4)};
+    margin-top: ${makeSpace(8)};
     font-size: ${makeRem(12)};
-    opacity: 0.8;
 
-    span::before {
+    span:not(.note)::before {
       content: "";
       display: inline-block;
       width: ${makeRem(10)};
@@ -392,20 +392,23 @@ function Matrix({
             ))}
         </tbody>
       </table>
-      <div className="legend">
-        <span style={{ "--swatch": makeColor("success-600") } as CSSProperties}>
-          AA text (4.5:1)
-        </span>
-        <span style={{ "--swatch": makeColor("warning") } as CSSProperties}>
-          Large text and UI only (3:1)
-        </span>
-        <span style={{ "--swatch": makeColor("danger") } as CSSProperties}>Under 3:1</span>
-        <span>
-          {modes.length > 1 ? "Each pair: light, then dark. " : ""}Dashed: a pair you declared with
-          on.
-        </span>
-      </div>
     </>
+  );
+}
+
+function MatrixLegend({ modes }: { modes: ColorMode[] }) {
+  return (
+    <span className="legend">
+      <span style={{ "--swatch": makeColor("success-600") } as CSSProperties}>AA text (4.5:1)</span>
+      <span style={{ "--swatch": makeColor("warning") } as CSSProperties}>
+        Large text and UI only (3:1)
+      </span>
+      <span style={{ "--swatch": makeColor("danger") } as CSSProperties}>Under 3:1</span>
+      <span className="note">
+        {modes.length > 1 ? "Each pair: light, then dark. " : ""}Dashed: a pair you declared with
+        on.
+      </span>
+    </span>
   );
 }
 
@@ -457,10 +460,13 @@ export function SemanticPreview() {
 
       {pairs.length > 0 && (
         <>
-          <h2>Pairs</h2>
-          <p className="hint">
-            Each role on the role it says it&apos;s drawn on. The build warns when one is under AA.
-          </p>
+          <h2>
+            Pairs{" "}
+            <InfoTip label="Pairs">
+              Each role on the role it says it&apos;s drawn on. The build warns when one is under
+              AA.
+            </InfoTip>
+          </h2>
           <div className="pairs">
             {pairs.map(({ role, on }) => (
               <Pair key={role.name} role={role} on={on} text={text} modes={modes} />
@@ -469,21 +475,26 @@ export function SemanticPreview() {
         </>
       )}
 
-      <h2>Every role on every surface</h2>
-      <p className="hint">
-        {surfaceNames.size > 0
-          ? "Against every role something is drawn on, so a pairing nobody declared shows up too."
-          : "Against every role, until roles say what they're drawn on."}
-      </p>
+      <h2>
+        Every role on every surface{" "}
+        <InfoTip label="Every role on every surface">
+          {surfaceNames.size > 0
+            ? "Against every role something is drawn on, so a pairing nobody declared shows up too."
+            : "Against every role, until roles say what they're drawn on."}
+          <MatrixLegend modes={modes} />
+        </InfoTip>
+      </h2>
       <Matrix roles={roles} surfaces={surfaces} modes={modes} />
 
       {unchecked.length > 0 && (
         <>
-          <h2>Not checked</h2>
-          <p className="hint">
-            Nothing is drawn on these and they don&apos;t say what they&apos;re drawn on. If one is
-            text or an icon, set its <code>On</code>.
-          </p>
+          <h2>
+            Not checked{" "}
+            <InfoTip label="Not checked">
+              Nothing is drawn on these and they don&apos;t say what they&apos;re drawn on. If one
+              is text or an icon, set its <code>On</code>.
+            </InfoTip>
+          </h2>
           <div className="unchecked">
             {unchecked.map((role) => (
               <PreviewItem

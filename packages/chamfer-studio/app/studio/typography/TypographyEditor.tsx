@@ -15,6 +15,7 @@ import { InputSelect } from "~/components/InputSelect";
 import { InputText } from "~/components/InputText";
 
 import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import { InfoTip } from "../editor/InfoTip";
 import {
   ItemList,
   itemStatus,
@@ -247,7 +248,12 @@ function FontCard({
         <FieldProblems at={`font.${role}.fallback`} />
       </div>
       <div className="field">
-        <span className="field-label">Weights</span>
+        <span className="field-label">
+          Weights{" "}
+          <InfoTip label="Weights">
+            The weights your app loads. Text styles can only use these.
+          </InfoTip>
+        </span>
         <div className="weights">
           {WEIGHT_NAMES.map((weight) => {
             const users = usedBy.filter((u) => u.weight === weight).map((u) => u.style);
@@ -278,7 +284,6 @@ function FontCard({
         </div>
         <FieldProblems at={`font.${role}.weights`} />
       </div>
-      <p className="hint">The weights your app loads. Text styles can only use these.</p>
     </div>
   );
 }

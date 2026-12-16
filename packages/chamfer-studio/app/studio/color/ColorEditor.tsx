@@ -18,6 +18,7 @@ import { InputSelect } from "~/components/InputSelect";
 import { InputText } from "~/components/InputText";
 
 import { editorStyles, NameInput, PreviewingNote, TOKEN_NAME } from "../editor/EditorUi";
+import { InfoTip } from "../editor/InfoTip";
 import {
   ItemList,
   itemStatus,
@@ -123,10 +124,12 @@ function VibeEditor() {
   const preset = vibe ? vibePresets[vibe.type] : undefined;
   return (
     <section>
-      <h2>Vibe</h2>
-      <p className="hint">
-        The lightness and chroma every hue color shares, so they read as one family.
-      </p>
+      <h2>
+        Vibe{" "}
+        <InfoTip label="Vibe">
+          The lightness and chroma every hue color shares, so they read as one family.
+        </InfoTip>
+      </h2>
       <div className="field">
         <span className="field-label">Type</span>
         <InputSelect
