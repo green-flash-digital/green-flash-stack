@@ -121,3 +121,20 @@ export function problemLocation(
       return undefined;
   }
 }
+
+/**
+ * The problems that apply to `theme`, with paths as its items use them: the
+ * default's (also inherited by the theme), and the theme's own with its
+ * "themes.<name>." prefix dropped. Other themes' problems are left out, and
+ * "dark." is dropped, since an item covers both modes.
+ */
+export function problemsForTheme(problems: Diagnostic[], theme: string): Diagnostic[] {
+  const own = `themes.${theme}.`;
+  return problems.flatMap((d) => {
+    if (d.path === undefined) return [d];
+    let path = d.path;
+    if (path.startsWith(own)) path = path.slice(own.length);
+    else if (path.startsWith("themes.")) return [];
+    return [{ ...d, path: path.replace(/^dark\./, "") }];
+  });
+}

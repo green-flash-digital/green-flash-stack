@@ -24,7 +24,7 @@ import {
 import { FieldProblems } from "../editor/Problems";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio, type ColorMode } from "../studio.context";
-import { MODES } from "./semantic";
+import { MODES, pairCheck } from "./semantic";
 import { freeRoleName, removeRole, renameRole } from "./semantic-edit";
 
 type Role = NonNullable<TokensDraft["semantic"]>[string];
@@ -227,22 +227,12 @@ function roleCheck(
   if (!role.on) return { status: "unchecked", label: "Not checked: no On role" };
   const on = roles[role.on];
   if (!on) return { status: "error", label: `"${role.on}" isn't a role` };
-  const grades = MODES.map((mode) => {
-    const fg = values[mode].get(role[mode]);
-    const bg = values[mode].get(on[mode]);
-    return { mode, grade: fg && bg ? gradeContrast(fg, bg) : null };
-  });
-  const failing = grades.find((g) => !g.grade?.aa);
-  if (failing) {
-    return {
-      status: "error",
-      label: failing.grade
-        ? `Under AA in ${failing.mode} mode (${failing.grade.ratio}:1)`
-        : `No color in ${failing.mode} mode`
-    };
-  }
-  const aaa = grades.every((g) => g.grade?.aaa);
-  return { status: "ok", label: `${aaa ? "AAA" : "AA"} on ${role.on} in both modes` };
+  const side = (r: Role) =>
+    Object.fromEntries(MODES.map((mode) => [mode, values[mode].get(r[mode])])) as Record<
+      ColorMode,
+      string | undefined
+    >;
+  return pairCheck(side(role), side(on), role.on);
 }
 
 const PATH = "semantic";

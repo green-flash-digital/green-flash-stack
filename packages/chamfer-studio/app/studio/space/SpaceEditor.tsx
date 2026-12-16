@@ -19,12 +19,12 @@ import {
   itemStatus,
   pickSelected,
   useSelectedItem,
-  type ItemStatus,
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
 import { useStudio } from "../studio.context";
 import {
+  sizeCheck,
   baseOf,
   freeSizeName,
   gradeTarget,
@@ -295,20 +295,6 @@ export function SpaceStepsEditor() {
       <SpaceEditor grid={grid} />
     </div>
   );
-}
-
-/** A size's own check: big enough to tap, and on the grid. */
-function sizeCheck(
-  px: number,
-  grid: number,
-  steps: number[]
-): { status: ItemStatus; label: string } {
-  if (!onGrid(px, grid)) return { status: "error", label: `Off the ${grid}px grid` };
-  const grade = gradeTarget(px, steps);
-  if (grade.aaa) return { status: "ok", label: `Target ${TARGET_AAA}px+ (AAA)` };
-  if (grade.aa)
-    return { status: "warning", label: `Target ${TARGET_AA}px+ (AA), under ${TARGET_AAA}px` };
-  return { status: "error", label: `Under the ${TARGET_AA}px target minimum` };
 }
 
 const PATH = "size";

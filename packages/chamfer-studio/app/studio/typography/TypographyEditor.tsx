@@ -21,14 +21,13 @@ import {
   itemStatus,
   pickSelected,
   useSelectedItem,
-  worse,
-  type ItemStatus,
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
 import { useStudio } from "../studio.context";
 import { useFontAvailability } from "./StudioFonts";
 import {
+  textCheck,
   BODY_LINE_HEIGHT,
   FONT_WEIGHTS,
   freeName,
@@ -462,34 +461,6 @@ function TextCard({
       </p>
     </div>
   );
-}
-
-/** A text style's own checks, worst first: size, line height, tracking. */
-function textCheck(style: TextStyle): { status: ItemStatus; label: string } {
-  const grade = gradeText(style);
-  const problems: { status: ItemStatus; label: string }[] = [];
-  if (grade.size === "small") problems.push({ status: "warning", label: "Small (captions)" });
-  else if (grade.size !== "ok") problems.push({ status: "error", label: "Under 12px" });
-  if (!grade.lineHeight.pass) {
-    problems.push(
-      grade.lineHeight.target === BODY_LINE_HEIGHT
-        ? { status: "warning", label: `Line height under ${BODY_LINE_HEIGHT}` }
-        : { status: "error", label: "Lines collide" }
-    );
-  }
-  if (grade.tightTracking)
-    problems.push({ status: "warning", label: "Tight tracking at this size" });
-  const worst = problems.reduce<ItemStatus>((acc, p) => worse(acc, p.status), "ok");
-  if (worst === "ok") {
-    return { status: "ok", label: `${grade.large ? "Large text" : "Body size"}, line height OK` };
-  }
-  return {
-    status: worst,
-    label: problems
-      .filter((p) => p.status === worst)
-      .map((p) => p.label)
-      .join("; ")
-  };
 }
 
 export function TypographyEditor() {

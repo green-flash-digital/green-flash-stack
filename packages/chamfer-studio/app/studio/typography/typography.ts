@@ -19,6 +19,7 @@ import {
 import { isLargeText } from "@chamfer-css/core/color";
 import { cssVarName } from "@chamfer-css/core/runtime";
 
+import { worse, type ItemStatus } from "../editor/item-status";
 import type { TokensDraft } from "../studio.compile";
 
 export { FONT_FALLBACKS, FONT_WEIGHTS, letterSpacingEm, type FontWeightName };
@@ -166,4 +167,32 @@ export function removeText(draft: TokensDraft, name: string) {
 export function freeName(names: string[], base: string): string {
   if (!names.includes(base)) return base;
   for (let i = 2; ; i++) if (!names.includes(`${base}-${i}`)) return `${base}-${i}`;
+}
+
+/** A text style's own checks, worst first: size, line height, tracking. */
+export function textCheck(style: TextStyle): { status: ItemStatus; label: string } {
+  const grade = gradeText(style);
+  const problems: { status: ItemStatus; label: string }[] = [];
+  if (grade.size === "small") problems.push({ status: "warning", label: "Small (captions)" });
+  else if (grade.size !== "ok") problems.push({ status: "error", label: "Under 12px" });
+  if (!grade.lineHeight.pass) {
+    problems.push(
+      grade.lineHeight.target === BODY_LINE_HEIGHT
+        ? { status: "warning", label: `Line height under ${BODY_LINE_HEIGHT}` }
+        : { status: "error", label: "Lines collide" }
+    );
+  }
+  if (grade.tightTracking)
+    problems.push({ status: "warning", label: "Tight tracking at this size" });
+  const worst = problems.reduce<ItemStatus>((acc, p) => worse(acc, p.status), "ok");
+  if (worst === "ok") {
+    return { status: "ok", label: `${grade.large ? "Large text" : "Body size"}, line height OK` };
+  }
+  return {
+    status: worst,
+    label: problems
+      .filter((p) => p.status === worst)
+      .map((p) => p.label)
+      .join("; ")
+  };
 }

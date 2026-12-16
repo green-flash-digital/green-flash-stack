@@ -10,6 +10,7 @@
 import { cssVarName } from "@chamfer-css/core/runtime";
 
 import { varsForTheme } from "../css-vars";
+import type { ItemStatus } from "../editor/item-status";
 import type { TokensDraft } from "../studio.compile";
 
 export const TARGET_AA = 24;
@@ -116,4 +117,18 @@ export function freeSizeName(draft: TokensDraft, base = "size"): string {
   const names = new Set(Object.keys(draft.size ?? {}));
   if (!names.has(base)) return base;
   for (let i = 2; ; i++) if (!names.has(`${base}-${i}`)) return `${base}-${i}`;
+}
+
+/** A size's own check: big enough to tap, and on the grid. */
+export function sizeCheck(
+  px: number,
+  grid: number,
+  steps: number[]
+): { status: ItemStatus; label: string } {
+  if (!onGrid(px, grid)) return { status: "error", label: `Off the ${grid}px grid` };
+  const grade = gradeTarget(px, steps);
+  if (grade.aaa) return { status: "ok", label: `Target ${TARGET_AAA}px+ (AAA)` };
+  if (grade.aa)
+    return { status: "warning", label: `Target ${TARGET_AA}px+ (AA), under ${TARGET_AAA}px` };
+  return { status: "error", label: `Under the ${TARGET_AA}px target minimum` };
 }

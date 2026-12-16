@@ -4,10 +4,12 @@
  * (`light-dark(var(--p-color-a), var(--p-color-b))`), so theme overrides of
  * both the roles and the palette are already applied.
  */
+import { gradeContrast } from "@chamfer-css/core/color";
 import { cssVarName } from "@chamfer-css/core/runtime";
 
 import { colorTokens, valueInMode } from "../color/palette";
 import { varsForTheme } from "../css-vars";
+import type { ItemStatus } from "../editor/item-status";
 import type { TokensDraft } from "../studio.compile";
 import type { ColorMode } from "../studio.context";
 
@@ -79,4 +81,31 @@ export function semanticRoles(rootCss: string, draft: TokensDraft, theme: string
 /** Every color token name, in build order (the same in every theme and mode). */
 export function colorTokenNames(rootCss: string, prefix: string): string[] {
   return colorTokens(rootCss, prefix, "default", "light").map((t) => t.token);
+}
+
+/**
+ * A role's check against the role it's drawn on, at body-text size, in both
+ * modes: an error if either mode is under AA or has no color.
+ */
+export function pairCheck(
+  fg: Record<ColorMode, string | undefined>,
+  bg: Record<ColorMode, string | undefined>,
+  onName: string
+): { status: ItemStatus; label: string } {
+  const grades = MODES.map((mode) => {
+    const a = fg[mode];
+    const b = bg[mode];
+    return { mode, grade: a && b ? gradeContrast(a, b) : null };
+  });
+  const failing = grades.find((g) => !g.grade?.aa);
+  if (failing) {
+    return {
+      status: "error",
+      label: failing.grade
+        ? `Under AA in ${failing.mode} mode (${failing.grade.ratio}:1)`
+        : `No color in ${failing.mode} mode`
+    };
+  }
+  const aaa = grades.every((g) => g.grade?.aaa);
+  return { status: "ok", label: `${aaa ? "AAA" : "AA"} on ${onName} in both modes` };
 }

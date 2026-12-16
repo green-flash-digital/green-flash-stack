@@ -16,7 +16,8 @@ const styles = css`
 
   button {
     display: inline-flex;
-    align-items: center;
+    /* align-items: center; */
+    align-items: start;
     padding: ${makeRem(2)};
     margin: 0;
     border: 0;

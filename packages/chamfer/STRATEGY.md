@@ -345,7 +345,8 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
         - The top bar shows a problem count that opens the full list; the bottom panel goes.
         - Hints and legends move behind info icons.
         - **Done 2026-12-15.** `editor/Problems.tsx`: `FieldProblems at=<path>` under a field; `ProblemScope` (wrapping each item's form in ItemList) shows the item's problems no field claimed, so none is lost. Problems are the live build's plus the last save's until the next edit. `StudioProblems` in the top bar: a count that opens every problem, each linking to its item (`problemLocation` drops theme and dark prefixes). The bottom panel is gone from sections (Overview keeps it until step 6). `editor/InfoTip.tsx`: heading explanations and legends sit behind an (i) popover; status messages and empty states stay visible.
-     6. Overview: each section exposes its checks, and the Overview lists them all for the current theme, in both modes, each linking to its item.
+     6. Overview (done): each section exposes its checks, and the Overview lists them all for the current theme, in both modes, each linking to its item.
+        - **Done 2026-12-15.** `overview-checks.ts` `collectChecks` gathers every section's items for the top bar's theme with the same statuses as their lists (the checks moved into the section modules: `pairCheck` in semantic.ts, `textCheck` in typography.ts, `sizeCheck` in space.ts), and the build's problems that fit no item (`problemsForTheme` keeps the default's and that theme's own, as item paths). The Overview shows totals, one card per section (worst first, each row linking to its item) and "Other problems". The old bottom panel (StudioDiagnostics) is deleted. Step 3b is complete.
 
      Then Breakpoints and Base (in Foundations), built in the new pattern.
 4. Theme editing.

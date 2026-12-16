@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { currentProblems, isUnder, problemLocation } from "../editor/item-status";
+import { currentProblems, isUnder, problemLocation, problemsForTheme } from "../editor/item-status";
 
 describe("problemLocation", () => {
   it("links an item's problem to its item", () => {
@@ -42,5 +42,29 @@ describe("currentProblems", () => {
   it("adds the last save's problems until the next edit, without duplicates", () => {
     expect(currentProblems([d("one")], [d("one"), d("two")], false)).toHaveLength(2);
     expect(currentProblems([d("one")], [d("two")], true)).toHaveLength(1);
+  });
+});
+
+describe("problemsForTheme", () => {
+  const at = (path?: string) => ({ level: "error" as const, code: "x", message: "m", path });
+  it("keeps the default's and the theme's own problems, as item paths", () => {
+    const found = problemsForTheme(
+      [
+        at("semantic.text"),
+        at("dark.semantic.link"),
+        at("themes.glass.semantic.text.on"),
+        at("themes.glass.dark.size.button"),
+        at("themes.other.semantic.text"),
+        at()
+      ],
+      "glass"
+    ).map((d) => d.path);
+    expect(found).toEqual([
+      "semantic.text",
+      "semantic.link",
+      "semantic.text.on",
+      "size.button",
+      undefined
+    ]);
   });
 });
