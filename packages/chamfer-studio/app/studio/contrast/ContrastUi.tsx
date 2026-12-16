@@ -9,6 +9,8 @@ import { makeColor, makeFontWeight, makeRem, makeSpace } from "@chamfer-css/stud
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
+import { useStudio } from "../studio.context";
+
 /** The preview's page: fills StudioPreview edge to edge, toolbar stuck to the top. */
 export const previewPageStyles = css`
   margin: calc(-1 * ${makeSpace(32)});
@@ -70,6 +72,21 @@ const toolbarStyles = css`
 
 export function PreviewToolbar({ children }: { children: ReactNode }) {
   return <div className={toolbarStyles}>{children}</div>;
+}
+
+/** Toolbar switch: light and dark side by side, or just the top bar's mode. */
+export function CompareModesField() {
+  const { compareModes, setCompareModes } = useStudio();
+  return (
+    <label title="Show light and dark next to each other instead of the mode picked in the top bar">
+      <input
+        type="checkbox"
+        checked={compareModes}
+        onChange={(e) => setCompareModes(e.target.checked)}
+      />
+      Light and dark side by side
+    </label>
+  );
 }
 
 export type TextSample = { px: number; weight: number };

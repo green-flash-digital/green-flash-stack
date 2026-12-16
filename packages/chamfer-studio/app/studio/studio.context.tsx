@@ -38,6 +38,11 @@ type StudioContextValue = {
   setTheme: (theme: string) => void;
   mode: ColorMode;
   setMode: (mode: ColorMode) => void;
+  /** Previews show light and dark side by side instead of following `mode`. */
+  compareModes: boolean;
+  setCompareModes: (compare: boolean) => void;
+  /** The modes previews draw: both when comparing, else the top bar's. */
+  previewModes: ColorMode[];
   save: () => void;
   saving: boolean;
   lastSave: SaveResult | undefined;
@@ -116,6 +121,11 @@ export function StudioProvider({
   const [selectedTheme, setTheme] = useState("default");
   const theme = themes.includes(selectedTheme) ? selectedTheme : "default";
   const [mode, setMode] = useState<ColorMode>("light");
+  const [compareModes, setCompareModes] = useState(false);
+  const previewModes = useMemo<ColorMode[]>(
+    () => (compareModes ? ["light", "dark"] : [mode]),
+    [compareModes, mode]
+  );
 
   // Save: the server writes tokens.json and runs the real build.
   const fetcher = useFetcher<SaveResult>();
@@ -150,6 +160,9 @@ export function StudioProvider({
     setTheme,
     mode,
     setMode,
+    compareModes,
+    setCompareModes,
+    previewModes,
     save,
     saving,
     lastSave: fetcher.data,

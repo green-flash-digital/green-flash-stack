@@ -1,6 +1,6 @@
 /**
  * The semantic preview: every role drawn on what it says it's drawn on
- * (`on`), in light and dark mode side by side, graded for the text size you
+ * (`on`), in the top bar's mode (or light and dark side by side), graded for the text size you
  * pick; then every role on every surface, so a pairing nobody declared is
  * still visible; then the roles nothing checks.
  *
@@ -21,6 +21,7 @@ import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import {
+  CompareModesField,
   ContrastGrades,
   previewPageStyles,
   PreviewToolbar,
@@ -31,7 +32,7 @@ import {
 import { ItemLink, PreviewItem } from "../editor/PreviewItem";
 import type { ColorMode } from "../studio.context";
 import { useStudio } from "../studio.context";
-import { MODES, semanticRoles, type SemanticRole } from "./semantic";
+import { semanticRoles, type SemanticRole } from "./semantic";
 
 const styles = css`
   background: white;
@@ -77,7 +78,8 @@ const styles = css`
 
   .modes {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
   }
 
   .panel {
@@ -122,7 +124,8 @@ const styles = css`
 
   .results {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
     border-top: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
   }
 
@@ -269,7 +272,17 @@ function grade(fg: SemanticRole, bg: SemanticRole, mode: ColorMode, text?: TextS
   return a && b ? gradeContrast(a, b, text) : null;
 }
 
-function Pair({ role, on, text }: { role: SemanticRole; on: SemanticRole; text: TextSample }) {
+function Pair({
+  role,
+  on,
+  text,
+  modes
+}: {
+  role: SemanticRole;
+  on: SemanticRole;
+  text: TextSample;
+  modes: ColorMode[];
+}) {
   return (
     <PreviewItem id={`semantic.${role.name}`} className="pair">
       <div className="pair-title">
@@ -277,9 +290,9 @@ function Pair({ role, on, text }: { role: SemanticRole; on: SemanticRole; text: 
         <ItemLink id={`semantic.${on.name}`}>{on.name}</ItemLink>
       </div>
       <div className="modes">
-        {MODES.map((mode) => (
+        {modes.map((mode) => (
           <div key={mode} className="panel" style={painted(mode, role, on)}>
-            <span className="mode-label">{mode}</span>
+            {modes.length > 1 && <span className="mode-label">{mode}</span>}
             <p className="sample-text" style={{ fontSize: text.px, fontWeight: text.weight }}>
               The quick brown fox jumps over the lazy dog.
             </p>
@@ -292,7 +305,7 @@ function Pair({ role, on, text }: { role: SemanticRole; on: SemanticRole; text: 
         ))}
       </div>
       <div className="results">
-        {MODES.map((mode) => {
+        {modes.map((mode) => {
           const g = grade(role, on, mode, text);
           return (
             <div key={mode} className={classes("result", { failing: g ? !g.aa : true })}>
@@ -321,7 +334,15 @@ function chipClass(g: ContrastGrade | null) {
   return g.nonText ? "large-only" : "fail";
 }
 
-function Matrix({ roles, surfaces }: { roles: SemanticRole[]; surfaces: SemanticRole[] }) {
+function Matrix({
+  roles,
+  surfaces,
+  modes
+}: {
+  roles: SemanticRole[];
+  surfaces: SemanticRole[];
+  modes: ColorMode[];
+}) {
   return (
     <>
       <table className="matrix">
@@ -347,7 +368,7 @@ function Matrix({ roles, surfaces }: { roles: SemanticRole[]; surfaces: Semantic
                   <td key={surface.name}>
                     {surface.name === role.name ? null : (
                       <div className="mini">
-                        {MODES.map((mode) => {
+                        {modes.map((mode) => {
                           const g = grade(role, surface, mode);
                           return (
                             <div
@@ -379,14 +400,17 @@ function Matrix({ roles, surfaces }: { roles: SemanticRole[]; surfaces: Semantic
           Large text and UI only (3:1)
         </span>
         <span style={{ "--swatch": makeColor("danger") } as CSSProperties}>Under 3:1</span>
-        <span>Each pair: light, then dark. Dashed: a pair you declared with on.</span>
+        <span>
+          {modes.length > 1 ? "Each pair: light, then dark. " : ""}Dashed: a pair you declared with
+          on.
+        </span>
       </div>
     </>
   );
 }
 
 export function SemanticPreview() {
-  const { css: rootCss, draft, theme } = useStudio();
+  const { css: rootCss, draft, theme, previewModes: modes } = useStudio();
   const [text, setText] = useTextSample();
   const roles = semanticRoles(rootCss, draft, theme);
   const byName = new Map(roles.map((r) => [r.name, r]));
@@ -404,13 +428,14 @@ export function SemanticPreview() {
   const surfaces = surfaceNames.size > 0 ? roles.filter((r) => surfaceNames.has(r.name)) : roles;
   const unchecked = roles.filter((r) => !r.on && !surfaceNames.has(r.name));
   const passing = pairs.filter(({ role, on }) =>
-    MODES.every((mode) => grade(role, on, mode, text)?.aa)
+    modes.every((mode) => grade(role, on, mode, text)?.aa)
   ).length;
 
   return (
     <div className={classes(previewPageStyles, styles)}>
       <PreviewToolbar>
         <TextSampleFields text={text} onChange={setText} />
+        <CompareModesField />
       </PreviewToolbar>
       <p className="summary">
         {pairs.length === 0 ? (
@@ -420,7 +445,9 @@ export function SemanticPreview() {
           </>
         ) : (
           <>
-            {passing} of {pairs.length} pairs pass AA in both light and dark mode at {text.px}px
+            {passing} of {pairs.length} pairs pass AA{" "}
+            {modes.length > 1 ? "in both light and dark mode" : `in ${modes[0]} mode`} at {text.px}
+            px
             {text.weight >= 700 ? " bold" : ""}.
             {unchecked.length > 0 &&
               ` ${unchecked.length} ${unchecked.length === 1 ? "role isn't" : "roles aren't"} checked.`}
@@ -436,7 +463,7 @@ export function SemanticPreview() {
           </p>
           <div className="pairs">
             {pairs.map(({ role, on }) => (
-              <Pair key={role.name} role={role} on={on} text={text} />
+              <Pair key={role.name} role={role} on={on} text={text} modes={modes} />
             ))}
           </div>
         </>
@@ -448,7 +475,7 @@ export function SemanticPreview() {
           ? "Against every role something is drawn on, so a pairing nobody declared shows up too."
           : "Against every role, until roles say what they're drawn on."}
       </p>
-      <Matrix roles={roles} surfaces={surfaces} />
+      <Matrix roles={roles} surfaces={surfaces} modes={modes} />
 
       {unchecked.length > 0 && (
         <>
@@ -465,7 +492,7 @@ export function SemanticPreview() {
                 id={`semantic.${role.name}`}
                 className="role-chip"
               >
-                {MODES.map((mode) => (
+                {modes.map((mode) => (
                   <span
                     key={mode}
                     className="dot"

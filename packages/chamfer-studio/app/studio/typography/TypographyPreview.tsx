@@ -1,6 +1,7 @@
 /**
  * The typography preview: every text style as a specimen, set with the
- * build's own variables, in your text colors in light and dark mode and
+ * build's own variables, in your text colors in the top bar's mode (or light
+ * and dark side by side) and
  * graded for contrast at the style's own size and weight; its size, line
  * height and tracking checked; a WCAG 1.4.12 text-spacing switch to see it
  * survive users' spacing overrides; and each font in its weights, with a
@@ -21,9 +22,14 @@ import {
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
-import { ContrastGrades, previewPageStyles, PreviewToolbar } from "../contrast/ContrastUi";
+import {
+  CompareModesField,
+  ContrastGrades,
+  previewPageStyles,
+  PreviewToolbar
+} from "../contrast/ContrastUi";
 import { ItemLink, PreviewItem } from "../editor/PreviewItem";
-import { MODES, semanticRoles, type SemanticRole } from "../semantic/semantic";
+import { semanticRoles, type SemanticRole } from "../semantic/semantic";
 import type { ColorMode } from "../studio.context";
 import { useStudio } from "../studio.context";
 import { useFontAvailability } from "./StudioFonts";
@@ -203,8 +209,8 @@ const styles = css`
 
 type Colors = { mode: ColorMode; style: CSSProperties; fg?: string; bg?: string; label: string };
 
-/** The color pairs a specimen is shown in: a semantic pair in both modes, or black on white. */
-function colorsFor(choice: string, roles: SemanticRole[]): Colors[] {
+/** The color pairs a specimen is shown in: a semantic pair in each of `modes`, or black on white. */
+function colorsFor(choice: string, roles: SemanticRole[], modes: ColorMode[]): Colors[] {
   const role = roles.find((r) => r.name === choice);
   const on = role?.on ? roles.find((r) => r.name === role.on) : undefined;
   if (!role || !on) {
@@ -218,12 +224,12 @@ function colorsFor(choice: string, roles: SemanticRole[]): Colors[] {
       }
     ];
   }
-  return MODES.map((mode) => ({
+  return modes.map((mode) => ({
     mode,
     style: { colorScheme: mode, color: `var(${role.cssVar})`, background: `var(${on.cssVar})` },
     fg: role[mode].value,
     bg: on[mode].value,
-    label: `${mode}: ${role[mode].token} on ${on[mode].token}`
+    label: `${modes.length > 1 ? `${mode}: ` : ""}${role[mode].token} on ${on[mode].token}`
   }));
 }
 
@@ -331,7 +337,7 @@ function TextRow({
 }
 
 export function TypographyPreview() {
-  const { css: rootCss, draft, theme } = useStudio();
+  const { css: rootCss, draft, theme, previewModes } = useStudio();
   const prefix = draft.prefix ?? "";
   const { font, text } = typographyOf(draft, theme);
   const roles = semanticRoles(rootCss, draft, theme);
@@ -342,7 +348,7 @@ export function TypographyPreview() {
   // Default to the role named "text" if it's checked against something, else the first pair.
   const selected =
     choice ?? (pairs.find((r) => r.name === "text") ?? pairs[0])?.name ?? BLACK_ON_WHITE;
-  const colors = colorsFor(selected, roles);
+  const colors = colorsFor(selected, roles, previewModes);
 
   // Only the browser can tell which fonts it has; measured after mount and as they load.
   const familyNames = Object.values(font).map((f) => f.name);
@@ -377,6 +383,7 @@ export function TypographyPreview() {
           <input type="checkbox" checked={spacing} onChange={(e) => setSpacing(e.target.checked)} />
           Text spacing test (WCAG 1.4.12)
         </label>
+        {pairs.length > 0 && <CompareModesField />}
       </PreviewToolbar>
 
       <p className="summary">
