@@ -1,6 +1,6 @@
 /**
  * The radius editor: corner radii by name, in px (9999 for a pill), for
- * makeRadius. Themeable; this edits the default's.
+ * makeRadius. Themeable: edits follow the top bar's theme.
  */
 import { makeFontFamily, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
@@ -8,7 +8,13 @@ import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 
-import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  EditingNote,
+  editorStyles,
+  FieldOverride,
+  NameInput,
+  NumberInput
+} from "../editor/EditorUi";
 import {
   ItemList,
   itemStatus,
@@ -17,6 +23,7 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
 import { freePxName, removePx, renamePx } from "../space/space";
 import { useStudio } from "../studio.context";
 
@@ -40,21 +47,20 @@ const PATH = "radius";
 const NAMES = ["sm", "md", "lg", "xl", "full"];
 export const PILL = 9999;
 
-export const radiiOf = (draft: { radius?: Record<string, number> }) => draft.radius ?? {};
-
 export function RadiusEditor() {
-  const { draft, update, build } = useStudio();
-  const radii = radiiOf(draft as { radius?: Record<string, number> });
+  const { draft, update } = useStudio();
+  const { edit, why, problems, setHere } = useSection(PATH);
+  const radii = edit.get<Record<string, number>>(PATH) ?? {};
   const names = Object.keys(radii);
   const [selectedId, select] = useSelectedItem();
 
   const items: ListItem[] = names.map((name) => ({
     id: `${PATH}.${name}`,
     name,
-    summary: radii[name] >= PILL ? "pill" : `${radii[name]}px`,
+    summary: `${radii[name] >= PILL ? "pill" : `${radii[name]}px`}${setHere(`${PATH}.${name}`)}`,
     ...itemStatus(
       { status: "ok", label: radii[name] >= PILL ? "A pill" : `${radii[name]}px` },
-      build.diagnostics,
+      problems,
       `${PATH}.${name}`
     )
   }));
@@ -66,7 +72,7 @@ export function RadiusEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote />
       <ItemList
         title="Radius"
         label="radius"
@@ -79,6 +85,7 @@ export function RadiusEditor() {
         items={items}
         selected={selected}
         addLabel="Add radius"
+        addDisabled={why}
         onAdd={() => {
           const added =
             NAMES.find((n) => !names.includes(n)) ?? freePxName(draft, "radius", "radius");
@@ -98,37 +105,38 @@ export function RadiusEditor() {
                 name={name}
                 taken={names.filter((n) => n !== name)}
                 label="Radius name"
+                disabled={why}
                 onRename={(to) => {
                   update((d) => renamePx(d, "radius", name, to));
                   select(`${PATH}.${to}`, { replace: true });
                 }}
               />
-              <ButtonRegular
-                dxVariant="text"
-                dxSize="dense"
-                onClick={() => {
-                  update((d) => removePx(d, "radius", name));
-                  select(null, { replace: true });
-                }}
-                aria-label={`Remove ${name}`}
-              >
-                Remove
-              </ButtonRegular>
+              {!why && (
+                <ButtonRegular
+                  dxVariant="text"
+                  dxSize="dense"
+                  onClick={() => {
+                    update((d) => removePx(d, "radius", name));
+                    select(null, { replace: true });
+                  }}
+                  aria-label={`Remove ${name}`}
+                >
+                  Remove
+                </ButtonRegular>
+              )}
             </div>
             <div className="field">
-              <span className="field-label">Radius</span>
+              <span className="field-label">
+                Radius
+                <FieldOverride path={`${PATH}.${name}`} />
+              </span>
               <div className="px">
                 <NumberInput
                   value={radii[name]}
                   min={0}
                   allowMin
                   label={`${name} radius in px`}
-                  onChange={(px) =>
-                    update((d) => {
-                      const target = d as { radius?: Record<string, number> };
-                      if (target.radius) target.radius[name] = px;
-                    })
-                  }
+                  onChange={(px) => edit.set(`${PATH}.${name}`, px)}
                 />
                 <span>px</span>
               </div>

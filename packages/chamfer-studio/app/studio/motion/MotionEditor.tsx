@@ -12,7 +12,13 @@ import { css } from "@linaria/core";
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputText } from "~/components/InputText";
 
-import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  EditingNote,
+  editorStyles,
+  FieldOverride,
+  NameInput,
+  NumberInput
+} from "../editor/EditorUi";
 import {
   ItemList,
   itemStatus,
@@ -21,6 +27,7 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
 import { useStudio } from "../studio.context";
 import {
   DURATION_PRESETS,
@@ -28,7 +35,6 @@ import {
   EASING_PRESETS,
   easingCheck,
   freeMotionName,
-  motionOf,
   removeMotion,
   renameMotion,
   setMotion
@@ -62,6 +68,7 @@ function Card({
   name,
   taken,
   label,
+  why,
   onRename,
   onRemove,
   children
@@ -69,6 +76,8 @@ function Card({
   name: string;
   taken: string[];
   label: string;
+  /** Set when the item can't be renamed or removed here (under a theme). */
+  why: string | undefined;
   onRename: (to: string) => void;
   onRemove: () => void;
   children?: React.ReactNode;
@@ -76,15 +85,17 @@ function Card({
   return (
     <div className="card">
       <div className="card-head">
-        <NameInput name={name} taken={taken} label={label} onRename={onRename} />
-        <ButtonRegular
-          dxVariant="text"
-          dxSize="dense"
-          onClick={onRemove}
-          aria-label={`Remove ${name}`}
-        >
-          Remove
-        </ButtonRegular>
+        <NameInput name={name} taken={taken} label={label} disabled={why} onRename={onRename} />
+        {!why && (
+          <ButtonRegular
+            dxVariant="text"
+            dxSize="dense"
+            onClick={onRemove}
+            aria-label={`Remove ${name}`}
+          >
+            Remove
+          </ButtonRegular>
+        )}
       </div>
       {children}
     </div>
@@ -124,8 +135,10 @@ function EasingInput({
 }
 
 export function MotionEditor() {
-  const { draft, update, build } = useStudio();
-  const { duration, easing } = motionOf(draft);
+  const { update } = useStudio();
+  const { edit, why, problems, setHere } = useSection("motion");
+  const duration = edit.get<Record<string, number>>(DURATION) ?? {};
+  const easing = edit.get<Record<string, string>>(EASING) ?? {};
   const durationNames = Object.keys(duration);
   const easingNames = Object.keys(easing);
   const durations = durationNames.map((name) => ({ name, ms: duration[name], cssVar: "" }));
@@ -134,18 +147,14 @@ export function MotionEditor() {
   const durationItems: ListItem[] = durationNames.map((name) => ({
     id: `${DURATION}.${name}`,
     name,
-    summary: `${duration[name]}ms`,
-    ...itemStatus(
-      durationCheck(name, duration[name], durations),
-      build.diagnostics,
-      `${DURATION}.${name}`
-    )
+    summary: `${duration[name]}ms${setHere(`${DURATION}.${name}`)}`,
+    ...itemStatus(durationCheck(name, duration[name], durations), problems, `${DURATION}.${name}`)
   }));
   const easingItems: ListItem[] = easingNames.map((name) => ({
     id: `${EASING}.${name}`,
     name,
-    summary: easing[name],
-    ...itemStatus(easingCheck(easing[name]), build.diagnostics, `${EASING}.${name}`)
+    summary: `${easing[name]}${setHere(`${EASING}.${name}`)}`,
+    ...itemStatus(easingCheck(easing[name]), problems, `${EASING}.${name}`)
   }));
   const selected = pickSelected(
     selectedId,
@@ -162,7 +171,7 @@ export function MotionEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote />
       <ItemList
         title="Durations"
         label="duration"
@@ -176,6 +185,7 @@ export function MotionEditor() {
         items={durationItems}
         selected={durationName ? selected : undefined}
         addLabel="Add duration"
+        addDisabled={why}
         onAdd={() => {
           const added = freeMotionName(
             durationNames,
@@ -194,6 +204,7 @@ export function MotionEditor() {
             name={durationName}
             taken={durationNames.filter((n) => n !== durationName)}
             label="Duration name"
+            why={why}
             onRename={(to) => {
               update((d) => renameMotion(d, "duration", durationName, to));
               select(`${DURATION}.${to}`, { replace: true });
@@ -204,7 +215,10 @@ export function MotionEditor() {
             }}
           >
             <div className="field">
-              <span className="field-label">Duration</span>
+              <span className="field-label">
+                Duration
+                <FieldOverride path={`${DURATION}.${durationName}`} />
+              </span>
               <div className="px">
                 <NumberInput
                   value={duration[durationName]}
@@ -212,7 +226,7 @@ export function MotionEditor() {
                   allowMin
                   integer
                   label={`${durationName} duration in ms`}
-                  onChange={(ms) => update((d) => setMotion(d, "duration", durationName, ms))}
+                  onChange={(ms) => edit.set(`${DURATION}.${durationName}`, ms)}
                 />
                 <span>ms</span>
               </div>
@@ -237,6 +251,7 @@ export function MotionEditor() {
         items={easingItems}
         selected={easingName ? selected : undefined}
         addLabel="Add easing"
+        addDisabled={why}
         onAdd={() => {
           const added = freeMotionName(
             easingNames,
@@ -254,6 +269,7 @@ export function MotionEditor() {
             name={easingName}
             taken={easingNames.filter((n) => n !== easingName)}
             label="Easing name"
+            why={why}
             onRename={(to) => {
               update((d) => renameMotion(d, "easing", easingName, to));
               select(`${EASING}.${to}`, { replace: true });
@@ -264,11 +280,14 @@ export function MotionEditor() {
             }}
           >
             <div className="field">
-              <span className="field-label">Curve</span>
+              <span className="field-label">
+                Curve
+                <FieldOverride path={`${EASING}.${easingName}`} />
+              </span>
               <EasingInput
                 value={easing[easingName]}
                 label={`${easingName} timing function`}
-                onChange={(value) => update((d) => setMotion(d, "easing", easingName, value))}
+                onChange={(value) => edit.set(`${EASING}.${easingName}`, value)}
               />
               <FieldProblems at={`${EASING}.${easingName}`} />
             </div>
@@ -281,7 +300,7 @@ export function MotionEditor() {
                     dxVariant="outlined"
                     dxSize="dense"
                     title={`${value}: ${use}`}
-                    onClick={() => update((d) => setMotion(d, "easing", easingName, value))}
+                    onClick={() => edit.set(`${EASING}.${easingName}`, value)}
                   >
                     {name}
                   </ButtonRegular>

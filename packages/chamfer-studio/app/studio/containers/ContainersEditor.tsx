@@ -18,6 +18,7 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
 import { useStudio } from "../studio.context";
 import {
   addName,
@@ -92,6 +93,8 @@ function Card({
 
 export function ContainersEditor() {
   const { draft, update, build } = useStudio();
+  // Not themeable: read-only under a theme, edited in the default.
+  const { locked } = useSection("container");
   const containers = containersOf(draft);
   const { names, widths } = containers;
   const widthNames = Object.keys(widths);
@@ -125,98 +128,106 @@ export function ContainersEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <ItemList
-        title="Containers"
-        label="container"
-        hint={
-          <>
-            Elements whose children respond to their width. Put <code>makeContainer</code> on the
-            element; queries name it, so one never lands on whichever container is nearest. The same
-            in every theme.
-          </>
-        }
-        items={nameItems}
-        selected={name ? selected : undefined}
-        addLabel="Add container"
-        onAdd={() => {
-          const added = freeName(names, "card");
-          update((d) => addName(d, added));
-          select(`${NAMES}.${added}`);
-        }}
-      >
-        {name && (
-          <Card
-            key={names.indexOf(name)}
-            name={name}
-            taken={names.filter((n) => n !== name)}
-            label="Container name"
-            onRename={(to) => {
-              update((d) => renameName(d, name, to));
-              select(`${NAMES}.${to}`, { replace: true });
-            }}
-            onRemove={() => {
-              update((d) => removeName(d, name));
-              select(null, { replace: true });
-            }}
-          >
-            <p className="code">{`makeContainer("${name}")`}</p>
-            <FieldProblems at={NAMES} />
-          </Card>
-        )}
-      </ItemList>
+      {locked && (
+        <p className="note">
+          Containers are the same in every theme: their widths are written into each query. Switch
+          to the default theme to change them.
+        </p>
+      )}
+      <fieldset className="plain" disabled={Boolean(locked)}>
+        <ItemList
+          title="Containers"
+          label="container"
+          hint={
+            <>
+              Elements whose children respond to their width. Put <code>makeContainer</code> on the
+              element; queries name it, so one never lands on whichever container is nearest. The
+              same in every theme.
+            </>
+          }
+          items={nameItems}
+          selected={name ? selected : undefined}
+          addLabel="Add container"
+          onAdd={() => {
+            const added = freeName(names, "card");
+            update((d) => addName(d, added));
+            select(`${NAMES}.${added}`);
+          }}
+        >
+          {name && (
+            <Card
+              key={names.indexOf(name)}
+              name={name}
+              taken={names.filter((n) => n !== name)}
+              label="Container name"
+              onRename={(to) => {
+                update((d) => renameName(d, name, to));
+                select(`${NAMES}.${to}`, { replace: true });
+              }}
+              onRemove={() => {
+                update((d) => removeName(d, name));
+                select(null, { replace: true });
+              }}
+            >
+              <p className="code">{`makeContainer("${name}")`}</p>
+              <FieldProblems at={NAMES} />
+            </Card>
+          )}
+        </ItemList>
 
-      <ItemList
-        title="Widths"
-        label="width"
-        hint={
-          <>
-            Where a container&apos;s children change layout, for <code>makeContainerQuery</code>.
-            Each is where a layout starts.
-          </>
-        }
-        items={widthItems}
-        selected={width ? selected : undefined}
-        addLabel="Add width"
-        onAdd={() => {
-          const widest = Math.max(0, ...Object.values(widths));
-          const added =
-            WIDTH_NAMES.find((n) => !widthNames.includes(n)) ?? freeName(widthNames, "width");
-          update((d) => setWidth(d, added, widest + 160));
-          select(`${WIDTHS}.${added}`);
-        }}
-      >
-        {width && widths[width] !== undefined && (
-          <Card
-            key={widthNames.indexOf(width)}
-            name={width}
-            taken={widthNames.filter((n) => n !== width)}
-            label="Width name"
-            onRename={(to) => {
-              update((d) => renameWidth(d, width, to));
-              select(`${WIDTHS}.${to}`, { replace: true });
-            }}
-            onRemove={() => {
-              update((d) => removeWidth(d, width));
-              select(null, { replace: true });
-            }}
-          >
-            <div className="field">
-              <span className="field-label">Width</span>
-              <div className="px">
-                <NumberInput
-                  value={widths[width]}
-                  integer
-                  label={`${width} width in px`}
-                  onChange={(px) => update((d) => setWidth(d, width, px))}
-                />
-                <span>px and wider</span>
+        <ItemList
+          title="Widths"
+          label="width"
+          hint={
+            <>
+              Where a container&apos;s children change layout, for <code>makeContainerQuery</code>.
+              Each is where a layout starts.
+            </>
+          }
+          items={widthItems}
+          selected={width ? selected : undefined}
+          addLabel="Add width"
+          onAdd={() => {
+            const widest = Math.max(0, ...Object.values(widths));
+            const added =
+              WIDTH_NAMES.find((n) => !widthNames.includes(n)) ?? freeName(widthNames, "width");
+            update((d) => setWidth(d, added, widest + 160));
+            select(`${WIDTHS}.${added}`);
+          }}
+        >
+          {width && widths[width] !== undefined && (
+            <Card
+              key={widthNames.indexOf(width)}
+              name={width}
+              taken={widthNames.filter((n) => n !== width)}
+              label="Width name"
+              onRename={(to) => {
+                update((d) => renameWidth(d, width, to));
+                select(`${WIDTHS}.${to}`, { replace: true });
+              }}
+              onRemove={() => {
+                update((d) => removeWidth(d, width));
+                select(null, { replace: true });
+              }}
+            >
+              <div className="field">
+                <span className="field-label">Width</span>
+                <div className="px">
+                  <NumberInput
+                    value={widths[width]}
+                    integer
+                    label={`${width} width in px`}
+                    onChange={(px) => update((d) => setWidth(d, width, px))}
+                  />
+                  <span>px and wider</span>
+                </div>
+                <FieldProblems at={`${WIDTHS}.${width}`} />
               </div>
-              <FieldProblems at={`${WIDTHS}.${width}`} />
-            </div>
-            {range && <p className="code">{queryCall(responsiveCall(range), example)}</p>}
-          </Card>
-        )}
-      </ItemList>
+              {range && <p className="code">{queryCall(responsiveCall(range), example)}</p>}
+            </Card>
+          )}
+        </ItemList>
+      </fieldset>
     </div>
   );
 }

@@ -8,15 +8,24 @@ import { IconSun03 } from "~/icons/IconSun03";
 
 import { useStudio } from "./studio.context";
 import { StudioProblems } from "./StudioProblems";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 const styles = css`
   grid-area: top;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: ${makeSpace(16)};
   padding: ${makeSpace(8)} ${makeSpace(16)};
   border-bottom: 1px solid ${makeColor("neutral", { opacity: 0.12 })};
   font-size: ${makeRem(13)};
+
+  /* Only the file path gives way when the bar is short of room. */
+  & > *:not(.file),
+  label {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 
   .file {
     font-family: ${makeFontFamily("mono")};
@@ -47,6 +56,13 @@ const styles = css`
   .mode {
     display: flex;
     align-items: center;
+  }
+
+  .editing {
+    padding: ${makeSpace(4)} ${makeSpace(8)};
+    border-radius: ${makeRem(6)};
+    background: ${makeColor("primary", { opacity: 0.1 })};
+    white-space: nowrap;
   }
 
   .status {
@@ -81,34 +97,50 @@ function saveStatus(studio: ReturnType<typeof useStudio>): { text: string; error
   return { text: "" };
 }
 
+/** `…/chamfer-studio/.chamfer/tokens.json`: enough to tell projects apart; the title has it all. */
+const shortPath = (path: string) => {
+  const parts = path.split("/");
+  return parts.length > 3 ? `…/${parts.slice(-3).join("/")}` : path;
+};
+
+/** Where edits go: the theme, and in dark mode, that only colors are dark. */
+function EditingLabel({ theme, mode }: { theme: string; mode: "light" | "dark" }) {
+  const where = theme === "default" ? "the default" : `“${theme}”`;
+  const title =
+    mode === "dark"
+      ? `Palette edits go to ${where}'s dark colors. Dark mode is colors only, so every other section edits ${where} for both modes.`
+      : theme === "default"
+        ? "Edits go to the top-level values, which every theme starts from."
+        : `Edits go to the “${theme}” theme. What it doesn't set comes from the default.`;
+  return (
+    <span className="editing" title={title}>
+      Editing {theme}
+      {mode === "dark" && " · dark: colors"}
+    </span>
+  );
+}
+
 export function StudioTopBar() {
   const studio = useStudio();
-  const { themes, theme, setTheme, mode, setMode, save, saving, dirty, build, tokensPath } = studio;
+  const { theme, mode, setMode, save, saving, dirty, build, tokensPath } = studio;
   const status = saveStatus(studio);
   return (
     <>
       <header className={styles}>
         <span className="file" title={tokensPath}>
-          {tokensPath}
+          {shortPath(tokensPath)}
         </span>
-        <label>
-          Theme
-          <select value={theme} onChange={(e) => setTheme(e.target.value)}>
-            {themes.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ThemeSwitch />
         <button
           type="button"
           className="mode"
-          title={`Preview in ${mode === "light" ? "dark" : "light"} mode`}
+          title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}
+          aria-label={`${mode === "light" ? "Light" : "Dark"} mode; switch to ${mode === "light" ? "dark" : "light"}`}
           onClick={() => setMode(mode === "light" ? "dark" : "light")}
         >
           {mode === "light" ? <IconSun03 dxSize={16} /> : <IconMoon2 dxSize={16} />}
         </button>
+        <EditingLabel theme={theme} mode={mode} />
         <StudioProblems />
         <span className={status.error ? "status error" : "status"}>{status.text}</span>
         <ButtonRegular

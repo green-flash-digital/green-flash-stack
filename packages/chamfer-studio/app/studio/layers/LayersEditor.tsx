@@ -17,6 +17,7 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
 import { useStudio } from "../studio.context";
 import {
   addLayer,
@@ -48,6 +49,8 @@ const SUGGESTED = ["dropdown", "sticky", "overlay", "modal", "popover", "toast",
 
 export function LayersEditor() {
   const { draft, update, build } = useStudio();
+  // Not themeable: read-only under a theme, edited in the default.
+  const { locked } = useSection("layer");
   const layers = layersOf(draft);
   const [selectedId, select] = useSelectedItem();
 
@@ -68,81 +71,89 @@ export function LayersEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <ItemList
-        title="Layers"
-        label="layer"
-        hint={
-          <>
-            What stacks on what, highest first. Each layer is a z-index 100 above the one below, for{" "}
-            <code>makeLayer</code>; only the order is yours, so two layers can&apos;t tie. The same
-            in every theme.
-          </>
-        }
-        items={items}
-        selected={selected}
-        addLabel="Add layer"
-        onAdd={() => {
-          const added =
-            SUGGESTED.find((n) => !layers.includes(n)) ??
-            [2, 3, 4, 5, 6, 7, 8, 9].map((i) => `layer-${i}`).find((n) => !layers.includes(n)) ??
-            `layer-${layers.length + 1}`;
-          update((d) => addLayer(d, added));
-          select(`${PATH}.${added}`);
-        }}
-      >
-        {name && at >= 0 && (
-          <div className="card" key={at}>
-            <div className="card-head">
-              <NameInput
-                name={name}
-                taken={layers.filter((n) => n !== name)}
-                label="Layer name"
-                onRename={(to) => {
-                  update((d) => renameLayer(d, name, to));
-                  select(`${PATH}.${to}`, { replace: true });
-                }}
-              />
-              <ButtonRegular
-                dxVariant="text"
-                dxSize="dense"
-                onClick={() => {
-                  update((d) => removeLayer(d, name));
-                  select(null, { replace: true });
-                }}
-                aria-label={`Remove ${name}`}
-              >
-                Remove
-              </ButtonRegular>
-            </div>
-            <div className="field">
-              <span className="field-label">Order</span>
-              <div className="order">
+      {locked && (
+        <p className="note">
+          Layers are the same in every theme: their order decides what's drawn on top. Switch to the
+          default theme to change them.
+        </p>
+      )}
+      <fieldset className="plain" disabled={Boolean(locked)}>
+        <ItemList
+          title="Layers"
+          label="layer"
+          hint={
+            <>
+              What stacks on what, highest first. Each layer is a z-index 100 above the one below,
+              for <code>makeLayer</code>; only the order is yours, so two layers can&apos;t tie. The
+              same in every theme.
+            </>
+          }
+          items={items}
+          selected={selected}
+          addLabel="Add layer"
+          onAdd={() => {
+            const added =
+              SUGGESTED.find((n) => !layers.includes(n)) ??
+              [2, 3, 4, 5, 6, 7, 8, 9].map((i) => `layer-${i}`).find((n) => !layers.includes(n)) ??
+              `layer-${layers.length + 1}`;
+            update((d) => addLayer(d, added));
+            select(`${PATH}.${added}`);
+          }}
+        >
+          {name && at >= 0 && (
+            <div className="card" key={at}>
+              <div className="card-head">
+                <NameInput
+                  name={name}
+                  taken={layers.filter((n) => n !== name)}
+                  label="Layer name"
+                  onRename={(to) => {
+                    update((d) => renameLayer(d, name, to));
+                    select(`${PATH}.${to}`, { replace: true });
+                  }}
+                />
                 <ButtonRegular
-                  dxVariant="outlined"
+                  dxVariant="text"
                   dxSize="dense"
-                  disabled={at === layers.length - 1}
-                  onClick={() => update((d) => moveLayer(d, name, 1))}
-                  aria-label={`Move ${name} up`}
+                  onClick={() => {
+                    update((d) => removeLayer(d, name));
+                    select(null, { replace: true });
+                  }}
+                  aria-label={`Remove ${name}`}
                 >
-                  Up
+                  Remove
                 </ButtonRegular>
-                <ButtonRegular
-                  dxVariant="outlined"
-                  dxSize="dense"
-                  disabled={at === 0}
-                  onClick={() => update((d) => moveLayer(d, name, -1))}
-                  aria-label={`Move ${name} down`}
-                >
-                  Down
-                </ButtonRegular>
-                <span>z-index {zIndexOf(layers, name)}</span>
               </div>
-              <FieldProblems at={PATH} />
+              <div className="field">
+                <span className="field-label">Order</span>
+                <div className="order">
+                  <ButtonRegular
+                    dxVariant="outlined"
+                    dxSize="dense"
+                    disabled={at === layers.length - 1}
+                    onClick={() => update((d) => moveLayer(d, name, 1))}
+                    aria-label={`Move ${name} up`}
+                  >
+                    Up
+                  </ButtonRegular>
+                  <ButtonRegular
+                    dxVariant="outlined"
+                    dxSize="dense"
+                    disabled={at === 0}
+                    onClick={() => update((d) => moveLayer(d, name, -1))}
+                    aria-label={`Move ${name} down`}
+                  >
+                    Down
+                  </ButtonRegular>
+                  <span>z-index {zIndexOf(layers, name)}</span>
+                </div>
+                <FieldProblems at={PATH} />
+              </div>
+              <p className="code">{`z-index: \${makeLayer("${name}")}`}</p>
             </div>
-            <p className="code">{`z-index: \${makeLayer("${name}")}`}</p>
-          </div>
-        )}
-      </ItemList>
+          )}
+        </ItemList>
+      </fieldset>
     </div>
   );
 }

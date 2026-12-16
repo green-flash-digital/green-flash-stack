@@ -5,6 +5,8 @@
  */
 import { useMemo } from "react";
 
+import type { Diagnostic } from "@chamfer-css/core/studio";
+
 import { useStudio } from "../studio.context";
 import {
   canChangeStructure,
@@ -12,9 +14,11 @@ import {
   isReadOnly,
   resetField,
   setField,
+  structureNote,
   type EditTarget,
   type FieldState
 } from "./edit-target";
+import { problemsForTheme } from "./item-status";
 
 type Json = Record<string, unknown>;
 
@@ -46,4 +50,31 @@ export function useEditTarget(): EditTargetApi {
       readOnly: (path) => isReadOnly(target, path)
     };
   }, [draft, update, theme, mode]);
+}
+
+export type SectionEdit = {
+  edit: EditTargetApi;
+  /** Why Add, Rename and Remove are off here (a theme, or dark mode for colors); undefined where they work. */
+  why: string | undefined;
+  /** Why the whole section is read-only here (it can't be themed); undefined where it can be edited. */
+  locked: string | undefined;
+  /** The live build's problems for the top bar's theme, at the paths the forms use. */
+  problems: Diagnostic[];
+  /** " · set here" for a list row whose item the theme (or dark mode) overrides. */
+  setHere: (path: string) => string;
+};
+
+/** What a section's form needs to follow the top bar, for the section at `path` ("radius"). */
+export function useSection(path: string): SectionEdit {
+  const edit = useEditTarget();
+  const { build, theme } = useStudio();
+  return {
+    edit,
+    why: edit.canChangeStructure(path) ? undefined : structureNote(edit.target),
+    locked: edit.readOnly(path)
+      ? `This can't change per theme: switch to the default theme to edit it.`
+      : undefined,
+    problems: problemsForTheme(build.diagnostics, theme),
+    setHere: (p) => (edit.field(p).overridden ? " · set here" : "")
+  };
 }

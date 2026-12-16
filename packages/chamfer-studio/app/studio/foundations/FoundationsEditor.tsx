@@ -9,11 +9,17 @@ import { css } from "@linaria/core";
 
 import { InputSelect } from "~/components/InputSelect";
 
-import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  EditingNote,
+  editorStyles,
+  FieldOverride,
+  NameInput,
+  NumberInput
+} from "../editor/EditorUi";
 import { InfoTip } from "../editor/InfoTip";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
 import { baseOf } from "../space/space";
-import type { TokensDraft } from "../studio.compile";
 import { useStudio } from "../studio.context";
 
 const styles = css`
@@ -29,21 +35,17 @@ const styles = css`
 `;
 
 type GridCheck = "error" | "warn" | "off";
-type Base = { fontSize?: number; grid?: number; gridCheck?: GridCheck };
 
 export function FoundationsEditor() {
-  const { draft, update } = useStudio();
-  const { grid, fontSize } = baseOf(draft, "default");
-  const gridCheck: GridCheck = (draft.base as Base | undefined)?.gridCheck ?? "error";
-  const setBase = (recipe: (base: Base) => void) =>
-    update((d: TokensDraft) => {
-      d.base ??= {};
-      recipe(d.base as Base);
-    });
+  const { draft, update, theme } = useStudio();
+  const { edit } = useSection("base");
+  const prefixLocked = useSection("prefix").locked;
+  const { grid, fontSize } = baseOf(draft, theme);
+  const gridCheck = edit.get<GridCheck>("base.gridCheck") ?? "error";
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote />
       <section>
         <h2>
           Prefix{" "}
@@ -58,6 +60,7 @@ export function FoundationsEditor() {
             name={draft.prefix ?? ""}
             taken={[]}
             label="Prefix"
+            disabled={prefixLocked}
             onRename={(prefix) =>
               update((d) => {
                 d.prefix = prefix;
@@ -77,16 +80,15 @@ export function FoundationsEditor() {
           </InfoTip>
         </h2>
         <div className="field">
-          <span className="field-label">1rem</span>
+          <span className="field-label">
+            1rem
+            <FieldOverride path="base.fontSize" />
+          </span>
           <div className="px">
             <NumberInput
               value={fontSize}
               label="Root font size in px"
-              onChange={(n) =>
-                setBase((b) => {
-                  b.fontSize = n;
-                })
-              }
+              onChange={(n) => edit.set("base.fontSize", n)}
             />
             <span>px</span>
           </div>
@@ -103,33 +105,31 @@ export function FoundationsEditor() {
           </InfoTip>
         </h2>
         <div className="field">
-          <span className="field-label">Grid</span>
+          <span className="field-label">
+            Grid
+            <FieldOverride path="base.grid" />
+          </span>
           <div className="px">
             <NumberInput
               value={grid}
               integer
               label="Grid in px"
-              onChange={(n) =>
-                setBase((b) => {
-                  b.grid = n;
-                })
-              }
+              onChange={(n) => edit.set("base.grid", n)}
             />
             <span>px</span>
           </div>
           <FieldProblems at="base.grid" />
         </div>
         <div className="field">
-          <span className="field-label">Off the grid</span>
+          <span className="field-label">
+            Off the grid
+            <FieldOverride path="base.gridCheck" />
+          </span>
           <InputSelect
             dxSize="dense"
             value={gridCheck}
             aria-label="What the build does with values off the grid"
-            onChange={(e) =>
-              setBase((b) => {
-                b.gridCheck = e.target.value as GridCheck;
-              })
-            }
+            onChange={(e) => edit.set("base.gridCheck", e.target.value)}
           >
             <option value="error">Error: the build fails</option>
             <option value="warn">Warning</option>

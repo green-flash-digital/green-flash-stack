@@ -62,6 +62,13 @@ export const writesToBase = (target: EditTarget, path: string) =>
  */
 export const canChangeStructure = (target: EditTarget, path: string) => writesToBase(target, path);
 
+/** Why Add, Rename and Remove are off under `target`, for their title. */
+export function structureNote(target: EditTarget): string {
+  return target.theme === "default"
+    ? "Change this in light mode: dark mode only recolors what light mode has."
+    : `Change this in the default theme: “${target.theme}” has to make the same tokens.`;
+}
+
 /** Read-only here: a theme can't change it at all. */
 export const isReadOnly = (target: EditTarget, path: string) =>
   target.theme !== "default" && !isThemeable(path);

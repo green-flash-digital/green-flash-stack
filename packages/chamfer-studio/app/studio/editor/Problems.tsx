@@ -17,7 +17,7 @@ import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import { useStudio } from "../studio.context";
-import { currentProblems, isUnder } from "./item-status";
+import { currentProblems, isUnder, problemsForTheme } from "./item-status";
 
 const styles = css`
   list-style: none;
@@ -62,6 +62,12 @@ export function useProblems(): Diagnostic[] {
   return currentProblems(build.diagnostics, lastSave?.diagnostics, dirty);
 }
 
+/** The problems a form shows: the default's, and the top bar theme's own at the paths its fields use. */
+export function useThemeProblems(): Diagnostic[] {
+  const { theme } = useStudio();
+  return problemsForTheme(useProblems(), theme);
+}
+
 function ProblemList({ problems, className }: { problems: Diagnostic[]; className?: string }) {
   if (problems.length === 0) return null;
   return (
@@ -89,7 +95,7 @@ export function ProblemScope({ at, children }: { at: string; children: ReactNode
         return i < 0 ? c : [...c.slice(0, i), ...c.slice(i + 1)];
       });
   }, []);
-  const problems = useProblems().filter(
+  const problems = useThemeProblems().filter(
     (d) => isUnder(d.path, at) && !claimed.some((c) => isUnder(d.path, c))
   );
   return (
@@ -104,5 +110,5 @@ export function ProblemScope({ at, children }: { at: string; children: ReactNode
 export function FieldProblems({ at }: { at: string }) {
   const claim = useContext(ClaimsContext);
   useLayoutEffect(() => claim?.(at), [claim, at]);
-  return <ProblemList problems={useProblems().filter((d) => isUnder(d.path, at))} />;
+  return <ProblemList problems={useThemeProblems().filter((d) => isUnder(d.path, at))} />;
 }

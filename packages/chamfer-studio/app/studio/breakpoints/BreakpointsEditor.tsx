@@ -9,7 +9,13 @@ import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 
-import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  EditingNote,
+  editorStyles,
+  FieldOverride,
+  NameInput,
+  NumberInput
+} from "../editor/EditorUi";
 import {
   ItemList,
   itemStatus,
@@ -18,6 +24,7 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
 import { freePxName, removePx, renamePx } from "../space/space";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio } from "../studio.context";
@@ -68,6 +75,7 @@ function BreakpointCard({
   name,
   px,
   all,
+  why,
   onWidth,
   onRename,
   onRemove
@@ -75,6 +83,8 @@ function BreakpointCard({
   name: string;
   px: number;
   all: Record<string, number>;
+  /** Set when it can't be renamed or removed here (under a theme). */
+  why: string | undefined;
   onWidth: (px: number) => void;
   onRename: (to: string) => void;
   onRemove: () => void;
@@ -90,19 +100,25 @@ function BreakpointCard({
           name={name}
           taken={names.filter((n) => n !== name)}
           label="Breakpoint name"
+          disabled={why}
           onRename={onRename}
         />
-        <ButtonRegular
-          dxVariant="text"
-          dxSize="dense"
-          onClick={onRemove}
-          aria-label={`Remove ${name}`}
-        >
-          Remove
-        </ButtonRegular>
+        {!why && (
+          <ButtonRegular
+            dxVariant="text"
+            dxSize="dense"
+            onClick={onRemove}
+            aria-label={`Remove ${name}`}
+          >
+            Remove
+          </ButtonRegular>
+        )}
       </div>
       <div className="field">
-        <span className="field-label">Width</span>
+        <span className="field-label">
+          Width
+          <FieldOverride path={`${PATH}.${name}`} />
+        </span>
         <div className="px">
           <NumberInput value={px} integer label={`${name} width in px`} onChange={onWidth} />
           <span>px and wider</span>
@@ -120,12 +136,17 @@ function BreakpointCard({
 }
 
 export function BreakpointsEditor() {
-  const { draft, update, build, css: rootCss } = useStudio();
+  const { draft, update, css: rootCss, theme } = useStudio();
+  const { edit: target, why, problems, setHere } = useSection(PATH);
   const shown = Object.fromEntries(
-    breakpointTokens(rootCss, draft.prefix ?? "", "default").map((b) => [b.name, b.px])
+    breakpointTokens(rootCss, draft.prefix ?? "", theme).map((b) => [b.name, b.px])
   );
   const fromFile = draft.breakpoint !== undefined;
-  const breakpoints: Record<string, number> = draft.breakpoint ?? shown;
+  // Under a theme, its own widths over what the build shows for it (the
+  // default's, or the build's defaults when tokens.json has none).
+  const breakpoints: Record<string, number> = why
+    ? { ...shown, ...target.get<Record<string, number>>(PATH) }
+    : (draft.breakpoint ?? shown);
   const names = Object.keys(breakpoints);
   const list = names.map((name) => ({ name, px: breakpoints[name] }));
   const [selectedId, select] = useSelectedItem();
@@ -133,12 +154,8 @@ export function BreakpointsEditor() {
   const items: ListItem[] = names.map((name) => ({
     id: `${PATH}.${name}`,
     name,
-    summary: `${breakpoints[name]}px`,
-    ...itemStatus(
-      breakpointCheck(name, breakpoints[name], list),
-      build.diagnostics,
-      `${PATH}.${name}`
-    )
+    summary: `${breakpoints[name]}px${setHere(`${PATH}.${name}`)}`,
+    ...itemStatus(breakpointCheck(name, breakpoints[name], list), problems, `${PATH}.${name}`)
   }));
   const selected = pickSelected(
     selectedId,
@@ -153,7 +170,7 @@ export function BreakpointsEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote />
       <ItemList
         title="Breakpoints"
         label="breakpoint"
@@ -166,6 +183,7 @@ export function BreakpointsEditor() {
         items={items}
         selected={selected}
         addLabel="Add breakpoint"
+        addDisabled={why}
         onAdd={() => {
           const widest = Math.max(0, ...Object.values(breakpoints));
           const added = freePxName({ ...draft, breakpoint: breakpoints }, "breakpoint", "width");
@@ -188,10 +206,13 @@ export function BreakpointsEditor() {
             name={name}
             px={breakpoints[name]}
             all={breakpoints}
+            why={why}
             onWidth={(px) =>
-              edit((d) => {
-                d.breakpoint![name] = px;
-              })
+              why
+                ? target.set(`${PATH}.${name}`, px)
+                : edit((d) => {
+                    d.breakpoint![name] = px;
+                  })
             }
             onRename={(to) => {
               edit((d) => renamePx(d, "breakpoint", name, to));

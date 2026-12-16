@@ -12,7 +12,7 @@ import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";
 
 import { colorTokens } from "../color/palette";
-import { editorStyles, NameInput, PreviewingNote } from "../editor/EditorUi";
+import { EditingNote, editorStyles, FieldOverride, NameInput } from "../editor/EditorUi";
 import {
   ItemList,
   itemStatus,
@@ -22,6 +22,7 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useEditTarget, useSection } from "../editor/useEditTarget";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio, type ColorMode } from "../studio.context";
 import { MODES, pairCheck } from "./semantic";
@@ -62,14 +63,14 @@ const styles = css`
   }
 `;
 
-/** Color token values for the default theme, by mode: what the editor's swatches show. */
+/** Color token values for the top bar's theme, by mode: what the editor's swatches show. */
 function useTokenValues() {
-  const { css: rootCss, draft } = useStudio();
+  const { css: rootCss, draft, theme } = useStudio();
   const prefix = draft.prefix ?? "";
   return Object.fromEntries(
     MODES.map((mode) => [
       mode,
-      new Map(colorTokens(rootCss, prefix, "default", mode).map((t) => [t.token, t.value]))
+      new Map(colorTokens(rootCss, prefix, theme, mode).map((t) => [t.token, t.value]))
     ])
   ) as Record<ColorMode, Map<string, string>>;
 }
@@ -141,6 +142,7 @@ function RoleCard({
   role,
   roles,
   values,
+  why,
   onRename,
   onRemove
 }: {
@@ -148,60 +150,78 @@ function RoleCard({
   role: Role;
   roles: Record<string, Role>;
   values: Record<ColorMode, Map<string, string>>;
+  /** Set when it can't be renamed or removed here (under a theme). */
+  why: string | undefined;
   onRename: (to: string) => void;
   onRemove: () => void;
 }) {
   const { update } = useStudio();
+  const edit = useEditTarget();
+  const path = `semantic.${name}`;
   const others = Object.keys(roles).filter((n) => n !== name);
-  const set = (recipe: (role: Role) => void) =>
-    update((d) => {
-      const target = d.semantic?.[name];
-      if (target) recipe(target);
-    });
+  const on = edit.field(`${path}.on`);
+  // A theme can point On elsewhere, but not take away one the default sets.
+  const canClearOn = on.base || on.inherited === undefined;
+
+  function setOn(value: string) {
+    if (value) edit.set(`${path}.on`, value);
+    else if (on.base)
+      update((d) => {
+        delete d.semantic?.[name]?.on;
+      });
+    else edit.reset(`${path}.on`);
+  }
 
   return (
     <div className="card">
       <div className="card-head">
-        <NameInput name={name} taken={others} label="Role name" onRename={onRename} />
-        <ButtonRegular
-          dxVariant="text"
-          dxSize="dense"
-          onClick={onRemove}
-          aria-label={`Remove ${name}`}
-        >
-          Remove
-        </ButtonRegular>
+        <NameInput
+          name={name}
+          taken={others}
+          label="Role name"
+          disabled={why}
+          onRename={onRename}
+        />
+        {!why && (
+          <ButtonRegular
+            dxVariant="text"
+            dxSize="dense"
+            onClick={onRemove}
+            aria-label={`Remove ${name}`}
+          >
+            Remove
+          </ButtonRegular>
+        )}
       </div>
       {MODES.map((mode) => (
         <div key={mode} className="field">
-          <span className="field-label">{mode === "light" ? "Light" : "Dark"}</span>
+          <span className="field-label">
+            {mode === "light" ? "Light" : "Dark"}
+            <FieldOverride path={`${path}.${mode}`} />
+          </span>
           <TokenSelect
             mode={mode}
             value={role[mode]}
             values={values}
-            onChange={(token) =>
-              set((r) => {
-                r[mode] = token;
-              })
-            }
+            onChange={(token) => edit.set(`${path}.${mode}`, token)}
           />
           <FieldProblems at={`semantic.${name}.${mode}`} />
         </div>
       ))}
       <div className="field">
-        <span className="field-label">On</span>
+        <span className="field-label">
+          On
+          <FieldOverride path={`${path}.on`} />
+        </span>
         <InputSelect
           dxSize="dense"
           value={role.on ?? ""}
           aria-label="Drawn on"
-          onChange={(e) =>
-            set((r) => {
-              if (e.target.value) r.on = e.target.value;
-              else delete r.on;
-            })
-          }
+          onChange={(e) => setOn(e.target.value)}
         >
-          <option value="">Nothing (not checked)</option>
+          <option value="" disabled={!canClearOn}>
+            Nothing (not checked)
+          </option>
           {role.on && !others.includes(role.on) && (
             <option value={role.on}>{role.on} (not a role)</option>
           )}
@@ -238,9 +258,10 @@ function roleCheck(
 const PATH = "semantic";
 
 export function SemanticEditor() {
-  const { draft, update, build } = useStudio();
+  const { draft, update } = useStudio();
+  const { edit, why, problems, setHere } = useSection(PATH);
   const values = useTokenValues();
-  const roles = (draft.semantic ?? {}) as Record<string, Role>;
+  const roles = edit.get<Record<string, Role>>(PATH) ?? {};
   const names = Object.keys(roles);
   const [selectedId, select] = useSelectedItem();
 
@@ -249,9 +270,9 @@ export function SemanticEditor() {
     return {
       id: `${PATH}.${name}`,
       name,
-      summary: `${role.light} / ${role.dark}${role.on ? ` on ${role.on}` : ""}`,
+      summary: `${role.light} / ${role.dark}${role.on ? ` on ${role.on}` : ""}${setHere(`${PATH}.${name}`)}`,
       swatch: values.light.get(role.light),
-      ...itemStatus(roleCheck(role, roles, values), build.diagnostics, `${PATH}.${name}`)
+      ...itemStatus(roleCheck(role, roles, values), problems, `${PATH}.${name}`)
     };
   });
   const selected = pickSelected(
@@ -262,7 +283,7 @@ export function SemanticEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote />
       <ItemList
         title="Roles"
         label="role"
@@ -270,6 +291,7 @@ export function SemanticEditor() {
         items={items}
         selected={selected}
         addLabel="Add role"
+        addDisabled={why}
         onAdd={() => {
           const added = freeRoleName(draft);
           const first = [...values.light.keys()][0] ?? "";
@@ -288,6 +310,7 @@ export function SemanticEditor() {
             role={roles[name]}
             roles={roles}
             values={values}
+            why={why}
             onRename={(to) => {
               update((d) => renameRole(d, name, to));
               select(`${PATH}.${to}`, { replace: true });

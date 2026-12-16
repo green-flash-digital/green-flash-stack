@@ -1,7 +1,8 @@
 /**
  * The focus ring editor: one outline for every focusable element, for
  * makeFocusRing. Its color names a semantic role (so it follows light and
- * dark) or a palette color. Themeable; this edits the default's.
+ * dark) or a palette color. Themeable: edits follow the top bar's theme;
+ * adding or removing the ring is the default's call.
  */
 import { makeFontFamily, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
@@ -11,9 +12,10 @@ import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";
 
 import { colorTokens } from "../color/palette";
-import { editorStyles, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import { EditingNote, editorStyles, FieldOverride, NumberInput } from "../editor/EditorUi";
 import { InfoTip } from "../editor/InfoTip";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
 import { semanticRoles } from "../semantic/semantic";
 import { useStudio } from "../studio.context";
 import {
@@ -55,17 +57,18 @@ const styles = css`
 `;
 
 export function FocusEditor() {
-  const { draft, update, css: rootCss } = useStudio();
-  const ring = focusRingOf(draft, "default");
-  const roles = rootCss ? semanticRoles(rootCss, draft, "default") : [];
+  const { draft, update, css: rootCss, theme } = useStudio();
+  const { edit, why } = useSection("focusRing");
+  const ring = focusRingOf(draft, theme);
+  const roles = rootCss ? semanticRoles(rootCss, draft, theme) : [];
   const surfaces = surfacesOf(roles);
   const colors = rootCss
-    ? colorTokens(rootCss, draft.prefix ?? "", "default", "light").map((t) => t.token)
+    ? colorTokens(rootCss, draft.prefix ?? "", theme, "light").map((t) => t.token)
     : [];
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote />
       <section>
         <div className="head">
           <h2>
@@ -78,18 +81,21 @@ export function FocusEditor() {
             </InfoTip>
           </h2>
           {ring ? (
-            <ButtonRegular
-              dxVariant="text"
-              dxSize="dense"
-              onClick={() => update((d) => removeFocusRing(d))}
-            >
-              Remove
-            </ButtonRegular>
+            !why && (
+              <ButtonRegular
+                dxVariant="text"
+                dxSize="dense"
+                onClick={() => update((d) => removeFocusRing(d))}
+              >
+                Remove
+              </ButtonRegular>
+            )
           ) : (
             <ButtonRegular
               dxVariant="outlined"
               dxSize="dense"
-              disabled={roles.length === 0 && colors.length === 0}
+              disabled={Boolean(why) || (roles.length === 0 && colors.length === 0)}
+              title={why}
               onClick={() =>
                 update((d) => setFocusRing(d, { color: suggestedRingColor(roles, colors) }))
               }
@@ -109,12 +115,15 @@ export function FocusEditor() {
         {ring && (
           <div className="card">
             <div className="field">
-              <span className="field-label">Color</span>
+              <span className="field-label">
+                Color
+                <FieldOverride path="focusRing.color" />
+              </span>
               <InputSelect
                 dxSize="dense"
                 value={ring.color}
                 aria-label="Focus ring color"
-                onChange={(e) => update((d) => setFocusRing(d, { color: e.target.value }))}
+                onChange={(e) => edit.set("focusRing.color", e.target.value)}
               >
                 {!roles.some((r) => r.name === ring.color) && !colors.includes(ring.color) && (
                   <option value={ring.color}>{ring.color || "Pick a color"}</option>
@@ -141,28 +150,34 @@ export function FocusEditor() {
               <FieldProblems at="focusRing.color" />
             </div>
             <div className="field">
-              <span className="field-label">Width</span>
+              <span className="field-label">
+                Width
+                <FieldOverride path="focusRing.width" />
+              </span>
               <div className="px">
                 <NumberInput
                   value={ring.width}
                   min={1}
                   allowMin
                   label="Focus ring width in px"
-                  onChange={(width) => update((d) => setFocusRing(d, { width }))}
+                  onChange={(width) => edit.set("focusRing.width", width)}
                 />
                 <span>px</span>
               </div>
               <FieldProblems at="focusRing.width" />
             </div>
             <div className="field">
-              <span className="field-label">Offset</span>
+              <span className="field-label">
+                Offset
+                <FieldOverride path="focusRing.offset" />
+              </span>
               <div className="px">
                 <NumberInput
                   value={ring.offset}
                   min={0}
                   allowMin
                   label="Focus ring offset in px"
-                  onChange={(offset) => update((d) => setFocusRing(d, { offset }))}
+                  onChange={(offset) => edit.set("focusRing.offset", offset)}
                 />
                 <span>px out</span>
               </div>

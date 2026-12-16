@@ -12,7 +12,13 @@ import { css } from "@linaria/core";
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";
 
-import { editorStyles, NameInput, NumberInput, PreviewingNote } from "../editor/EditorUi";
+import {
+  EditingNote,
+  editorStyles,
+  FieldOverride,
+  NameInput,
+  NumberInput
+} from "../editor/EditorUi";
 import { InfoTip } from "../editor/InfoTip";
 import {
   ItemList,
@@ -22,6 +28,8 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useSection } from "../editor/useEditTarget";
+import type { TokensDraft } from "../studio.compile";
 import { useStudio } from "../studio.context";
 import {
   sizeCheck,
@@ -97,9 +105,16 @@ const styles = css`
   }
 `;
 
+type Space = NonNullable<TokensDraft["space"]>;
+
+/**
+ * Space tokens are named by their values (4-px, 8-rem), so a theme can't
+ * change them without changing its tokens: under a theme this is read-only.
+ */
 function SpaceEditor({ grid }: { grid: number }) {
-  const { draft, update } = useStudio();
-  const space = draft.space ?? { steps: 10 };
+  const { update } = useStudio();
+  const { edit, why } = useSection("space");
+  const space = edit.get<Space>("space") ?? { steps: 10 };
   const mode = "values" in space ? "values" : "steps";
 
   function setMode(next: "steps" | "values") {
@@ -119,96 +134,104 @@ function SpaceEditor({ grid }: { grid: number }) {
 
   return (
     <section>
-      <h2>
-        Steps{" "}
-        <InfoTip label="Steps">
-          Padding, gaps and margins. On the {grid}px grid (
-          <Link to="/config/foundations">change it in Foundations</Link>).
-        </InfoTip>
-      </h2>
-      <div className="field">
-        <span className="field-label">Steps</span>
-        <InputSelect
-          dxSize="dense"
-          value={mode}
-          onChange={(e) => setMode(e.target.value as "steps" | "values")}
-        >
-          <option value="steps">Grid steps</option>
-          <option value="values">Exact values</option>
-        </InputSelect>
-      </div>
-      {"steps" in space ? (
+      <fieldset className="plain" disabled={Boolean(why)}>
+        {why && (
+          <p className="note">
+            Space can&apos;t change per theme: its tokens are named by their values (8-px), and
+            every theme has to make the same tokens. Change it in the default theme.
+          </p>
+        )}
+        <h2>
+          Steps{" "}
+          <InfoTip label="Steps">
+            Padding, gaps and margins. On the {grid}px grid (
+            <Link to="/config/foundations">change it in Foundations</Link>).
+          </InfoTip>
+        </h2>
         <div className="field">
-          <span className="field-label">How many</span>
-          <div>
-            <NumberInput
-              value={space.steps}
-              integer
-              label="Number of grid steps"
-              onChange={(steps) =>
+          <span className="field-label">Steps</span>
+          <InputSelect
+            dxSize="dense"
+            value={mode}
+            onChange={(e) => setMode(e.target.value as "steps" | "values")}
+          >
+            <option value="steps">Grid steps</option>
+            <option value="values">Exact values</option>
+          </InputSelect>
+        </div>
+        {"steps" in space ? (
+          <div className="field">
+            <span className="field-label">How many</span>
+            <div>
+              <NumberInput
+                value={space.steps}
+                integer
+                label="Number of grid steps"
+                onChange={(steps) =>
+                  update((d) => {
+                    d.space = { steps };
+                  })
+                }
+              />
+              <p className="hint">
+                {Array.from({ length: Math.min(space.steps, 4) }, (_, i) => grid * (i + 1)).join(
+                  ", "
+                )}
+                {space.steps > 4 ? ` … ${grid * space.steps}` : ""}px
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="values">
+              {space.values.map((px, i) => (
+                <div key={i}>
+                  <div className="value">
+                    <NumberInput
+                      value={px}
+                      label={`Space value ${i + 1}`}
+                      invalid={!onGrid(px, grid)}
+                      onChange={(n) =>
+                        update((d) => {
+                          if (d.space && "values" in d.space) d.space.values[i] = n;
+                        })
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="remove"
+                      aria-label={`Remove ${px}px`}
+                      disabled={space.values.length === 1}
+                      onClick={() =>
+                        update((d) => {
+                          if (d.space && "values" in d.space) d.space.values.splice(i, 1);
+                        })
+                      }
+                    >
+                      ×
+                    </button>
+                  </div>
+                  {!onGrid(px, grid) && <p className="error">Off the {grid}px grid</p>}
+                </div>
+              ))}
+            </div>
+            <ButtonRegular
+              dxVariant="text"
+              dxSize="dense"
+              onClick={() =>
                 update((d) => {
-                  d.space = { steps };
+                  if (!d.space || !("values" in d.space)) return;
+                  const top = Math.max(0, ...d.space.values);
+                  d.space.values.push((Math.floor(top / grid) + 1) * grid);
                 })
               }
-            />
-            <p className="hint">
-              {Array.from({ length: Math.min(space.steps, 4) }, (_, i) => grid * (i + 1)).join(
-                ", "
-              )}
-              {space.steps > 4 ? ` … ${grid * space.steps}` : ""}px
-            </p>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="values">
-            {space.values.map((px, i) => (
-              <div key={i}>
-                <div className="value">
-                  <NumberInput
-                    value={px}
-                    label={`Space value ${i + 1}`}
-                    invalid={!onGrid(px, grid)}
-                    onChange={(n) =>
-                      update((d) => {
-                        if (d.space && "values" in d.space) d.space.values[i] = n;
-                      })
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="remove"
-                    aria-label={`Remove ${px}px`}
-                    disabled={space.values.length === 1}
-                    onClick={() =>
-                      update((d) => {
-                        if (d.space && "values" in d.space) d.space.values.splice(i, 1);
-                      })
-                    }
-                  >
-                    ×
-                  </button>
-                </div>
-                {!onGrid(px, grid) && <p className="error">Off the {grid}px grid</p>}
-              </div>
-            ))}
-          </div>
-          <ButtonRegular
-            dxVariant="text"
-            dxSize="dense"
-            onClick={() =>
-              update((d) => {
-                if (!d.space || !("values" in d.space)) return;
-                const top = Math.max(0, ...d.space.values);
-                d.space.values.push((Math.floor(top / grid) + 1) * grid);
-              })
-            }
-          >
-            Add value
-          </ButtonRegular>
-        </>
-      )}
-      <FieldProblems at="space" />
+            >
+              Add value
+            </ButtonRegular>
+          </>
+        )}
+        <FieldProblems at="space" />
+      </fieldset>
     </section>
   );
 }
@@ -220,6 +243,7 @@ function SizeCard({
   grid,
   fontSize,
   steps,
+  why,
   onRename,
   onRemove
 }: {
@@ -229,10 +253,12 @@ function SizeCard({
   grid: number;
   fontSize: number;
   steps: number[];
+  /** Set when it can't be renamed or removed here (under a theme). */
+  why: string | undefined;
   onRename: (to: string) => void;
   onRemove: () => void;
 }) {
-  const { update } = useStudio();
+  const { edit } = useSection(PATH);
   const grade = gradeTarget(px, steps);
   return (
     <div className="card">
@@ -241,29 +267,31 @@ function SizeCard({
           name={name}
           taken={names.filter((n) => n !== name)}
           label="Size name"
+          disabled={why}
           onRename={onRename}
         />
-        <ButtonRegular
-          dxVariant="text"
-          dxSize="dense"
-          onClick={onRemove}
-          aria-label={`Remove ${name}`}
-        >
-          Remove
-        </ButtonRegular>
+        {!why && (
+          <ButtonRegular
+            dxVariant="text"
+            dxSize="dense"
+            onClick={onRemove}
+            aria-label={`Remove ${name}`}
+          >
+            Remove
+          </ButtonRegular>
+        )}
       </div>
       <div className="field">
-        <span className="field-label">Height</span>
+        <span className="field-label">
+          Height
+          <FieldOverride path={`${PATH}.${name}`} />
+        </span>
         <div className="px">
           <NumberInput
             value={px}
             label={`${name} in px`}
             invalid={!onGrid(px, grid)}
-            onChange={(n) =>
-              update((d) => {
-                if (d.size) d.size[name] = n;
-              })
-            }
+            onChange={(n) => edit.set(`${PATH}.${name}`, n)}
           />
           <span>px = {px / fontSize}rem</span>
         </div>
@@ -287,11 +315,13 @@ function SizeCard({
 
 /** The Space section's editor: steps or exact values on the grid. */
 export function SpaceStepsEditor() {
-  const { draft } = useStudio();
-  const { grid } = baseOf(draft, "default");
+  const { draft, theme } = useStudio();
+  const { why } = useSection("space");
+  const { grid } = baseOf(draft, theme);
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      {/* Under a theme, SpaceEditor says why it's read-only instead. */}
+      {!why && <EditingNote />}
       <SpaceEditor grid={grid} />
     </div>
   );
@@ -301,11 +331,12 @@ const PATH = "size";
 
 /** The Sizes section's editor: heights of inline elements, graded as targets. */
 export function SizesEditor() {
-  const { draft, update, build } = useStudio();
-  const { grid, fontSize } = baseOf(draft, "default");
-  const sizes = draft.size ?? {};
+  const { draft, update, theme } = useStudio();
+  const { edit, why, problems, setHere } = useSection(PATH);
+  const { grid, fontSize } = baseOf(draft, theme);
+  const sizes = edit.get<Record<string, number>>(PATH) ?? {};
   const names = Object.keys(sizes);
-  const space = draft.space ?? { steps: 10 };
+  const space = edit.get<Space>("space") ?? { steps: 10 };
   const steps =
     "values" in space
       ? space.values
@@ -315,8 +346,8 @@ export function SizesEditor() {
   const items: ListItem[] = names.map((name) => ({
     id: `${PATH}.${name}`,
     name,
-    summary: `${sizes[name]}px`,
-    ...itemStatus(sizeCheck(sizes[name], grid, steps), build.diagnostics, `${PATH}.${name}`)
+    summary: `${sizes[name]}px${setHere(`${PATH}.${name}`)}`,
+    ...itemStatus(sizeCheck(sizes[name], grid, steps), problems, `${PATH}.${name}`)
   }));
   const selected = pickSelected(
     selectedId,
@@ -326,7 +357,7 @@ export function SizesEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote />
       <ItemList
         title="Sizes"
         label="size"
@@ -338,6 +369,7 @@ export function SizesEditor() {
         items={items}
         selected={selected}
         addLabel="Add size"
+        addDisabled={why}
         onAdd={() => {
           const added = freeSizeName(draft);
           update((d) => {
@@ -357,6 +389,7 @@ export function SizesEditor() {
             grid={grid}
             fontSize={fontSize}
             steps={steps}
+            why={why}
             onRename={(to) => {
               update((d) => renameSize(d, name, to));
               select(`${PATH}.${to}`, { replace: true });

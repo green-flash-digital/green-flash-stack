@@ -1,7 +1,9 @@
 /**
  * The color editor: the vibe every hue color shares, and the palette, one
- * card per color. Edits go to the top-level (default, light) values; themes
- * and dark mode get their own editing in step 4.
+ * card per color. Edits follow the top bar (see editor/edit-target.ts): the
+ * default's light values, dark mode's colors, or a theme's. Under a theme or
+ * dark mode, colors and variants can be recolored but not added, renamed or
+ * removed, so every theme makes the same tokens.
  */
 import { useEffect, useState } from "react";
 
@@ -16,8 +18,16 @@ import { InputHue } from "~/components/InputHue";
 import { InputSelect } from "~/components/InputSelect";
 import { InputText } from "~/components/InputText";
 
-import { editorStyles, NameInput, PreviewingNote, TOKEN_NAME } from "../editor/EditorUi";
+import { structureNote } from "../editor/edit-target";
+import {
+  EditingNote,
+  editorStyles,
+  FieldOverride,
+  NameInput,
+  TOKEN_NAME
+} from "../editor/EditorUi";
 import { InfoTip } from "../editor/InfoTip";
+import { problemsForTheme } from "../editor/item-status";
 import {
   ItemList,
   itemStatus,
@@ -26,12 +36,14 @@ import {
   type ListItem
 } from "../editor/ItemList";
 import { FieldProblems } from "../editor/Problems";
+import { useEditTarget } from "../editor/useEditTarget";
 import type { TokensDraft } from "../studio.compile";
 import { useStudio } from "../studio.context";
 import { colorTokens } from "./palette";
 import { freeColorName, removeColor, renameColor } from "./palette-edit";
 
 type PaletteEntry = NonNullable<NonNullable<TokensDraft["color"]>["palette"]>[string];
+type Vibe = NonNullable<NonNullable<TokensDraft["color"]>["vibe"]>;
 type Variants = PaletteEntry["variants"];
 type VariantKind = "none" | "count" | "names" | "hex";
 
@@ -76,11 +88,13 @@ function Range({
   min,
   max,
   value,
+  label,
   onChange
 }: {
   min: number;
   max: number;
   value: number;
+  label: string;
   onChange: (value: number) => void;
 }) {
   return (
@@ -91,6 +105,7 @@ function Range({
         max={max}
         step={0.01}
         value={value}
+        aria-label={label}
         onChange={(e) => onChange(Number(e.target.value))}
       />
       <span>{value.toFixed(2)}</span>
@@ -99,24 +114,25 @@ function Range({
 }
 
 function VibeEditor() {
-  const { draft, update } = useStudio();
-  const vibe = draft.color?.vibe;
-  const usesHue = Object.values(draft.color?.palette ?? {}).some((c) => "hue" in c);
+  const { update } = useStudio();
+  const edit = useEditTarget();
+  const vibe = edit.get<Vibe>("color.vibe");
+  const palette = edit.get<Record<string, PaletteEntry>>(PATH) ?? {};
+  const usesHue = Object.values(palette).some((c) => "hue" in c);
+  // Dropping the vibe is the default's call; a theme or dark mode can only change it.
+  const canRemove = edit.canChangeStructure("color.vibe");
 
   function setType(type: VibeName | "") {
-    update((d) => {
-      d.color ??= {};
-      if (!type) {
-        delete d.color.vibe;
-        return;
-      }
-      const p = vibePresets[type];
-      const round = (n: number) => Math.round(n * 100) / 100;
-      d.color.vibe = {
-        type,
-        lightness: round((p.minL + p.maxL) / 2),
-        chroma: round((p.minC + p.maxC) / 2)
-      };
+    if (!type) {
+      if (canRemove) update((d) => void delete d.color?.vibe);
+      return;
+    }
+    const p = vibePresets[type];
+    const round = (n: number) => Math.round(n * 100) / 100;
+    edit.set("color.vibe", {
+      type,
+      lightness: round((p.minL + p.maxL) / 2),
+      chroma: round((p.minC + p.maxC) / 2)
     });
   }
 
@@ -130,13 +146,18 @@ function VibeEditor() {
         </InfoTip>
       </h2>
       <div className="field">
-        <span className="field-label">Type</span>
+        <span className="field-label">
+          Type
+          <FieldOverride path="color.vibe.type" />
+        </span>
         <InputSelect
           dxSize="dense"
           value={vibe?.type ?? ""}
           onChange={(e) => setType(e.target.value as VibeName | "")}
         >
-          <option value="">None{usesHue ? " (hue colors need one)" : ""}</option>
+          <option value="" disabled={!canRemove}>
+            None{usesHue ? " (hue colors need one)" : ""}
+          </option>
           {VIBES.map((name) => (
             <option key={name} value={name}>
               {name}
@@ -147,29 +168,29 @@ function VibeEditor() {
       {vibe && preset && (
         <>
           <div className="field">
-            <span className="field-label">Lightness</span>
+            <span className="field-label">
+              Lightness
+              <FieldOverride path="color.vibe.lightness" />
+            </span>
             <Range
               min={preset.minL}
               max={preset.maxL}
               value={vibe.lightness}
-              onChange={(lightness) =>
-                update((d) => {
-                  if (d.color?.vibe) d.color.vibe.lightness = lightness;
-                })
-              }
+              label="Lightness"
+              onChange={(lightness) => edit.set("color.vibe.lightness", lightness)}
             />
           </div>
           <div className="field">
-            <span className="field-label">Chroma</span>
+            <span className="field-label">
+              Chroma
+              <FieldOverride path="color.vibe.chroma" />
+            </span>
             <Range
               min={preset.minC}
               max={preset.maxC}
               value={vibe.chroma}
-              onChange={(chroma) =>
-                update((d) => {
-                  if (d.color?.vibe) d.color.vibe.chroma = chroma;
-                })
-              }
+              label="Chroma"
+              onChange={(chroma) => edit.set("color.vibe.chroma", chroma)}
             />
           </div>
         </>
@@ -178,16 +199,29 @@ function VibeEditor() {
   );
 }
 
-function HexInput({ value, onChange }: { value: string; onChange: (hex: string) => void }) {
+function HexInput({
+  value,
+  label = "Hex",
+  onChange
+}: {
+  value: string;
+  label?: string;
+  onChange: (hex: string) => void;
+}) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   return (
     <div className="hex">
-      <InputColor dxSize="dense" value={value} onChange={(e) => onChange(e.target.value)} />
+      <InputColor
+        dxSize="dense"
+        value={value}
+        aria-label={`${label}, color picker`}
+        onChange={(e) => onChange(e.target.value)}
+      />
       <InputText
         dxSize="dense"
         value={text}
-        aria-label="Hex"
+        aria-label={label}
         onChange={(e) => {
           setText(e.target.value);
           if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(e.target.value)) onChange(e.target.value);
@@ -198,15 +232,21 @@ function HexInput({ value, onChange }: { value: string; onChange: (hex: string) 
   );
 }
 
-function VariantsEditor({ name, entry }: { name: string; entry: PaletteEntry }) {
-  const { update } = useStudio();
+/** `why`: set when variants can only be recolored here (a theme or dark mode), not reshaped. */
+function VariantsEditor({
+  name,
+  entry,
+  why
+}: {
+  name: string;
+  entry: PaletteEntry;
+  why: string | undefined;
+}) {
+  const edit = useEditTarget();
+  const path = `${PATH}.${name}.variants`;
   const kind = variantKind(entry.variants);
   const isHex = "hex" in entry;
-  const set = (variants: Variants) =>
-    update((d) => {
-      const color = d.color?.palette?.[name];
-      if (color) color.variants = variants as never;
-    });
+  const set = (variants: Variants) => edit.set(path, variants);
 
   function setKind(next: VariantKind) {
     if (next === "none") set(0);
@@ -222,6 +262,8 @@ function VariantsEditor({ name, entry }: { name: string; entry: PaletteEntry }) 
         <InputSelect
           dxSize="dense"
           value={kind}
+          disabled={Boolean(why)}
+          title={why}
           onChange={(e) => setKind(e.target.value as VariantKind)}
         >
           <option value="none">None</option>
@@ -239,20 +281,35 @@ function VariantsEditor({ name, entry }: { name: string; entry: PaletteEntry }) 
             min={1}
             max={20}
             value={entry.variants as number}
+            readOnly={Boolean(why)}
+            title={why}
             onChange={(e) => set(Math.max(1, Math.round(Number(e.target.value)) || 1))}
           />
         </div>
       )}
-      {kind === "names" && <NamesInput names={entry.variants as string[]} onChange={set} />}
-      {kind === "hex" && (
-        <ExactVariants variants={entry.variants as Record<string, string>} onChange={set} />
+      {kind === "names" && (
+        <NamesInput names={entry.variants as string[]} why={why} onChange={set} />
       )}
+      {kind === "hex" &&
+        (why ? (
+          <ExactVariantColors name={name} variants={entry.variants as Record<string, string>} />
+        ) : (
+          <ExactVariants variants={entry.variants as Record<string, string>} onChange={set} />
+        ))}
     </>
   );
 }
 
 /** Variant names, light to dark, comma separated; committed on blur. */
-function NamesInput({ names, onChange }: { names: string[]; onChange: (v: string[]) => void }) {
+function NamesInput({
+  names,
+  why,
+  onChange
+}: {
+  names: string[];
+  why: string | undefined;
+  onChange: (v: string[]) => void;
+}) {
   const [text, setText] = useState(names.join(", "));
   useEffect(() => setText(names.join(", ")), [names]);
   const parsed = text
@@ -268,6 +325,8 @@ function NamesInput({ names, onChange }: { names: string[]; onChange: (v: string
           dxSize="dense"
           value={text}
           aria-label="Variant names, light to dark"
+          readOnly={Boolean(why)}
+          title={why}
           onChange={(e) => setText(e.target.value)}
           onBlur={() => (bad || parsed.length === 0 ? setText(names.join(", ")) : onChange(parsed))}
         />
@@ -318,6 +377,33 @@ function ExactVariants({
   );
 }
 
+/** Under a theme or dark mode: each exact variant's color, set or inherited one by one. */
+function ExactVariantColors({
+  name,
+  variants
+}: {
+  name: string;
+  variants: Record<string, string>;
+}) {
+  const edit = useEditTarget();
+  return (
+    <>
+      {Object.entries(variants).map(([key, hex]) => {
+        const path = `${PATH}.${name}.variants.${key}`;
+        return (
+          <div className="field" key={key}>
+            <span className="field-label">
+              {key}
+              <FieldOverride path={path} />
+            </span>
+            <HexInput value={hex} label={`${key} hex`} onChange={(h) => edit.set(path, h)} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 function VariantRow({
   name,
   hex,
@@ -344,7 +430,7 @@ function VariantRow({
         onChange={(e) => setText(e.target.value.trim())}
         onBlur={() => (valid ? onChange(text, hex) : setText(name))}
       />
-      <HexInput value={hex} onChange={(h) => onChange(name, h)} />
+      <HexInput value={hex} label={`${name} hex`} onChange={(h) => onChange(name, h)} />
       <ButtonRegular
         dxVariant="text"
         dxSize="dense"
@@ -361,38 +447,42 @@ function ColorCard({
   name,
   entry,
   names,
+  current,
+  why,
   onRename,
   onRemove
 }: {
   name: string;
   entry: PaletteEntry;
   names: string[];
+  /** The color's value now, as the preview draws it. */
+  current: string | undefined;
+  /** Set when the color can be recolored here but not renamed, removed or reshaped. */
+  why: string | undefined;
   onRename: (to: string) => void;
   onRemove: () => void;
 }) {
-  const { update, css: rootCss, draft } = useStudio();
+  const edit = useEditTarget();
+  const path = `${PATH}.${name}`;
   const isHue = "hue" in entry;
+  const exactVariants = variantKind(entry.variants) === "hex";
 
   function setSource(source: "hue" | "hex") {
     if (source === (isHue ? "hue" : "hex")) return;
     // Start the hex where the hue color is now, so switching doesn't jump.
-    const current = colorTokens(rootCss, draft.prefix ?? "", "default", "light").find(
-      (t) => t.token === name
-    );
-    update((d) => {
-      const palette = d.color?.palette;
-      if (!palette?.[name]) return;
-      const variants = palette[name].variants;
-      // Exact-hex variants need a hex color; a hue color keeps just their names.
-      const kept =
-        variants && typeof variants === "object" && !Array.isArray(variants)
-          ? Object.keys(variants)
-          : variants;
-      palette[name] =
-        source === "hex"
-          ? { hex: (current && toHex(current.value)) || "#888888", variants: kept }
-          : { hue: 200, variants: kept };
-    });
+    const start = source === "hex" ? (current && toHex(current)) || "#888888" : 200;
+    if (why) {
+      // Only the source changes here; the variants stay the default's.
+      edit.set(`${path}.${source}`, start);
+      return;
+    }
+    // Exact-hex variants need a hex color; a hue color keeps just their names.
+    const variants = entry.variants;
+    const kept =
+      variants && typeof variants === "object" && !Array.isArray(variants)
+        ? Object.keys(variants)
+        : variants;
+    edit.set(path, { [source]: start, variants: kept });
   }
 
   return (
@@ -402,16 +492,19 @@ function ColorCard({
           name={name}
           taken={names.filter((n) => n !== name)}
           label="Color name"
+          disabled={why}
           onRename={onRename}
         />
-        <ButtonRegular
-          dxVariant="text"
-          dxSize="dense"
-          onClick={onRemove}
-          aria-label={`Remove ${name}`}
-        >
-          Remove
-        </ButtonRegular>
+        {!why && (
+          <ButtonRegular
+            dxVariant="text"
+            dxSize="dense"
+            onClick={onRemove}
+            aria-label={`Remove ${name}`}
+          >
+            Remove
+          </ButtonRegular>
+        )}
       </div>
       <div className="field">
         <span className="field-label">Source</span>
@@ -420,36 +513,29 @@ function ColorCard({
           value={isHue ? "hue" : "hex"}
           onChange={(e) => setSource(e.target.value as "hue" | "hex")}
         >
-          <option value="hue">Hue (from the vibe)</option>
+          <option
+            value="hue"
+            disabled={Boolean(why) && exactVariants}
+            title={why && exactVariants ? "Exact-hex variants need an exact hex color" : undefined}
+          >
+            Hue (from the vibe)
+          </option>
           <option value="hex">Exact hex</option>
         </InputSelect>
       </div>
       <div className="field">
-        <span className="field-label">{isHue ? "Hue" : "Hex"}</span>
+        <span className="field-label">
+          {isHue ? "Hue" : "Hex"}
+          <FieldOverride path={`${path}.${isHue ? "hue" : "hex"}`} />
+        </span>
         {isHue ? (
-          <InputHue
-            value={entry.hue}
-            dxOnChange={(hue) =>
-              update((d) => {
-                const color = d.color?.palette?.[name];
-                if (color && "hue" in color) color.hue = hue;
-              })
-            }
-          />
+          <InputHue value={entry.hue} dxOnChange={(hue) => edit.set(`${path}.hue`, hue)} />
         ) : (
-          <HexInput
-            value={entry.hex}
-            onChange={(hex) =>
-              update((d) => {
-                const color = d.color?.palette?.[name];
-                if (color && "hex" in color) color.hex = hex;
-              })
-            }
-          />
+          <HexInput value={entry.hex} onChange={(hex) => edit.set(`${path}.hex`, hex)} />
         )}
-        <FieldProblems at={`${PATH}.${name}.${isHue ? "hue" : "hex"}`} />
+        <FieldProblems at={`${path}.${isHue ? "hue" : "hex"}`} />
       </div>
-      <VariantsEditor name={name} entry={entry} />
+      <VariantsEditor name={name} entry={entry} why={why} />
     </div>
   );
 }
@@ -472,20 +558,23 @@ function summary(entry: PaletteEntry): string {
 }
 
 export function ColorEditor() {
-  const { draft, update, build, css: rootCss } = useStudio();
-  const palette = draft.color?.palette ?? {};
+  const { draft, update, build, css: rootCss, theme, mode } = useStudio();
+  const edit = useEditTarget();
+  const palette = edit.get<Record<string, PaletteEntry>>(PATH) ?? {};
   const names = Object.keys(palette);
+  const why = edit.canChangeStructure(PATH) ? undefined : structureNote(edit.target);
   const [selectedId, select] = useSelectedItem();
   const values = new Map(
-    colorTokens(rootCss, draft.prefix ?? "", "default", "light").map((t) => [t.token, t.value])
+    colorTokens(rootCss, draft.prefix ?? "", theme, mode).map((t) => [t.token, t.value])
   );
+  const problems = problemsForTheme(build.diagnostics, theme);
 
   const items: ListItem[] = names.map((name) => ({
     id: `${PATH}.${name}`,
     name,
-    summary: summary(palette[name]),
+    summary: `${summary(palette[name])}${edit.field(`${PATH}.${name}`).overridden ? " · set here" : ""}`,
     swatch: values.get(name),
-    ...itemStatus({ status: "ok", label: "No problems" }, build.diagnostics, `${PATH}.${name}`)
+    ...itemStatus({ status: "ok", label: "No problems" }, problems, `${PATH}.${name}`)
   }));
   const selected = pickSelected(
     selectedId,
@@ -495,7 +584,7 @@ export function ColorEditor() {
 
   return (
     <div className={classes(editorStyles, styles)}>
-      <PreviewingNote />
+      <EditingNote colors />
       <VibeEditor />
       <ItemList
         title="Palette"
@@ -503,6 +592,7 @@ export function ColorEditor() {
         items={items}
         selected={selected}
         addLabel="Add color"
+        addDisabled={why}
         onAdd={() => {
           const added = freeColorName(draft);
           update((d) => {
@@ -520,6 +610,8 @@ export function ColorEditor() {
             name={name}
             entry={palette[name]}
             names={names}
+            current={values.get(name)}
+            why={why}
             onRename={(to) => {
               update((d) => renameColor(d, name, to));
               select(`${PATH}.${to}`, { replace: true });
