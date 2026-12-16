@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { currentProblems, isUnder, problemLocation, problemsForTheme } from "../editor/item-status";
+import {
+  currentProblems,
+  isUnder,
+  problemLocation,
+  problemScope,
+  problemsForTheme
+} from "../editor/item-status";
 
 describe("problemLocation", () => {
   it("links an item's problem to its item", () => {
@@ -79,5 +85,18 @@ describe("problemsForTheme", () => {
       "size.button",
       undefined
     ]);
+  });
+});
+
+describe("problemScope", () => {
+  it("reads the theme and dark mode from a path", () => {
+    expect(problemScope("themes.glass.focusRing.color")).toEqual({ theme: "glass" });
+    expect(problemScope("themes.glass.dark.color.palette.surface")).toEqual({
+      theme: "glass",
+      mode: "dark"
+    });
+    expect(problemScope("dark.color.palette.surface")).toEqual({ theme: "default", mode: "dark" });
+    expect(problemScope("semantic.text")).toEqual({ theme: "default" });
+    expect(problemScope(undefined)).toEqual({ theme: "default" });
   });
 });

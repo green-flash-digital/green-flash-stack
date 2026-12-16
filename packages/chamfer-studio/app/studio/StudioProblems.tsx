@@ -10,8 +10,9 @@ import { makeColor, makeFontFamily, makeRem, makeSpace } from "@chamfer-css/stud
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
-import { problemLocation } from "./editor/item-status";
+import { problemLocation, problemScope } from "./editor/item-status";
 import { useProblems } from "./editor/Problems";
+import { useStudio } from "./studio.context";
 
 const styles = css`
   .count {
@@ -97,6 +98,15 @@ const styles = css`
     opacity: 0.7;
   }
 
+  .scope {
+    justify-self: start;
+    padding: 0 ${makeSpace(4)};
+    border-radius: ${makeRem(4)};
+    background: ${makeColor("neutral", { opacity: 0.1 })};
+    font-size: ${makeRem(11)};
+    font-weight: 600;
+  }
+
   .none {
     margin: 0;
     color: ${makeColor("success-700")};
@@ -107,6 +117,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function StudioProblems() {
   const problems = useProblems();
+  const { theme, themes, setTheme, setMode } = useStudio();
+  const multiTheme = themes.length > 1;
   const panel = useRef<HTMLDivElement>(null);
   const errors = problems.filter((d) => d.level === "error").length;
   const warnings = problems.length - errors;
@@ -134,8 +146,18 @@ export function StudioProblems() {
           <ul aria-label="Problems">
             {problems.map((d, i) => {
               const at = problemLocation(d.path);
+              const scope = problemScope(d.path);
+              const scopeLabel = [multiTheme && `${scope.theme} theme`, scope.mode && "dark mode"]
+                .filter(Boolean)
+                .join(" · ");
               const body = (
                 <>
+                  {scopeLabel && (
+                    <span className="scope" title={`Shows when the top bar is on ${scopeLabel}`}>
+                      {scopeLabel}
+                      {scope.theme !== theme && " (switches to it)"}
+                    </span>
+                  )}
                   <span>{d.message}</span>
                   {d.path && <span className="path">{d.path}</span>}
                 </>
@@ -146,7 +168,12 @@ export function StudioProblems() {
                     <Link
                       to={at.href}
                       className={d.level}
-                      onClick={() => panel.current?.hidePopover()}
+                      onClick={() => {
+                        // Go where the problem is: its theme, and dark mode for dark values
+                        setTheme(scope.theme);
+                        if (scope.mode) setMode(scope.mode);
+                        panel.current?.hidePopover();
+                      }}
                     >
                       {body}
                     </Link>

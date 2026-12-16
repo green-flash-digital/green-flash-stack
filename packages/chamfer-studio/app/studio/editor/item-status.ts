@@ -138,6 +138,21 @@ export function problemLocation(
 }
 
 /**
+ * Which theme (and, for dark-mode values, which mode) a problem's path is
+ * about: "themes.glass.dark.color…" → glass, dark; "dark.color…" →
+ * default, dark; anything else → default, mode not implied.
+ */
+export function problemScope(path: string | undefined): {
+  theme: string;
+  mode?: "dark";
+} {
+  const match = /^themes\.([^.]+)\.(.*)$/.exec(path ?? "");
+  const theme = match ? match[1] : "default";
+  const rest = match ? match[2] : (path ?? "");
+  return rest.startsWith("dark.") ? { theme, mode: "dark" } : { theme };
+}
+
+/**
  * The problems that apply to `theme`, with paths as its items use them: the
  * default's (also inherited by the theme), and the theme's own with its
  * "themes.<name>." prefix dropped. Other themes' problems are left out, and
