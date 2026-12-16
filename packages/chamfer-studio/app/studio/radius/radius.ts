@@ -1,5 +1,5 @@
 /** Radii as the live build made them, for one theme (themes can change them). */
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { cssVarName } from "@chamfer-css/core/studio";
 
 import { varsForTheme } from "../css-vars";
 

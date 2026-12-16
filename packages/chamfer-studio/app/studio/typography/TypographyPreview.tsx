@@ -10,8 +10,7 @@
  */
 import { useState, type CSSProperties } from "react";
 
-import { gradeContrast } from "@chamfer-css/core/color";
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { gradeContrast, cssVarName } from "@chamfer-css/core/studio";
 import {
   makeColor,
   makeFontFamily,

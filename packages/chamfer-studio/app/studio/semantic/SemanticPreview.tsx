@@ -9,7 +9,7 @@
  */
 import type { CSSProperties } from "react";
 
-import { gradeContrast, type ContrastGrade } from "@chamfer-css/core/color";
+import { gradeContrast, type ContrastGrade } from "@chamfer-css/core/studio";
 import {
   makeColor,
   makeFontFamily,

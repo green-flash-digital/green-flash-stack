@@ -2,7 +2,7 @@
  * The fallback preview: every token the live build makes, by util, in the
  * selected theme and mode. Color swatches resolve light-dark() themselves.
  */
-import { BUILT_INS, cssVarName } from "@chamfer-css/core/runtime";
+import { BUILT_INS, cssVarName } from "@chamfer-css/core/studio";
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { css } from "@linaria/core";
 

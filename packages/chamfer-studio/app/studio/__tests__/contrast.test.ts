@@ -4,7 +4,7 @@ import {
   gradeContrast,
   isLargeText,
   toHex
-} from "@chamfer-css/core/color";
+} from "@chamfer-css/core/studio";
 import { describe, expect, it } from "vitest";
 
 // WCAG 2.2 reference values: #767676 on white is the classic 4.54:1 AA gray.

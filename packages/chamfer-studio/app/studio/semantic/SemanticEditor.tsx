@@ -3,7 +3,7 @@
  * dark mode and the role it's drawn on (which is what turns on the contrast
  * check). Each card shows its own contrast result as you pick.
  */
-import { gradeContrast } from "@chamfer-css/core/color";
+import { gradeContrast } from "@chamfer-css/core/studio";
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";

@@ -10,7 +10,7 @@
  * - WCAG 2.4.13 Focus Appearance (AAA): at least a 2px ring around the
  *   control, with 3:1 between focused and not.
  */
-import { gradeContrast } from "@chamfer-css/core/color";
+import { gradeContrast } from "@chamfer-css/core/studio";
 import {
   makeColor,
   makeFontFamily,

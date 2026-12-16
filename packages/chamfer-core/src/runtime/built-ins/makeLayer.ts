@@ -1,6 +1,5 @@
-import { defineUtil, type CSSVars, type TokenMap } from "../define.js";
-
-export type MakeLayer<T extends TokenMap = TokenMap> = (name: T["layer"]) => string;
+import { createMakeLayer } from "../create.js";
+import { defineUtil, type CSSVars } from "../define.js";
 
 /** Room between layers for z-indexes inside one (a card's own 1, 2, 3). */
 export const LAYER_STEP = 100;
@@ -19,8 +18,5 @@ export const layer = defineUtil({
     });
     return vars;
   },
-  toUtil:
-    (_vars, { cssVar }): MakeLayer =>
-    (name) =>
-      cssVar(name)
+  toUtil: createMakeLayer
 });

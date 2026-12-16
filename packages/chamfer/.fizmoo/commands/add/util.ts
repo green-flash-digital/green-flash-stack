@@ -1,5 +1,5 @@
-import type { LogLevel } from "@chamfer-css/core";
-import { addUtil, Chamfer, findChamferDir } from "@chamfer-css/core";
+import type { LogLevel } from "@chamfer-css/core/node";
+import { addUtil, Chamfer, findChamferDir } from "@chamfer-css/core/node";
 import { defineCommand } from "fizmoo";
 
 export default defineCommand({

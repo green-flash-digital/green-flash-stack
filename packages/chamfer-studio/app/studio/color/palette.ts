@@ -2,7 +2,7 @@
  * The palette as the live build made it: each palette color with its
  * variants, valued for one theme and mode, ready for contrast checks.
  */
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { cssVarName } from "@chamfer-css/core/studio";
 
 import { varsForTheme } from "../css-vars";
 import type { TokensDraft } from "../studio.compile";

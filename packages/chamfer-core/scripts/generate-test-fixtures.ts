@@ -3,14 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import {
-  addUtil,
-  Chamfer,
-  TokensFileSchema,
-  utilFileContents,
-  writeProject
-} from "../src/Chamfer.js";
+import { addUtil, Chamfer, TokensFileSchema } from "../src/Chamfer.js";
 import { focusRing } from "../src/runtime/built-ins/makeFocusRing.js";
+import { utilFileContents, writeProject } from "../src/scaffold.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tests = path.resolve(__dirname, "../src/__tests__");

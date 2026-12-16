@@ -7,7 +7,7 @@
  *   section-title-height  the title bar of each section
  *   modal-gutters         the padding of dialogs (header, body and footer)
  */
-import { defineUtil } from "@chamfer-css/core/runtime";
+import { defineUtil } from "@chamfer-css/core";
 
 import type { Token } from "../_generated/tokens.js";
 

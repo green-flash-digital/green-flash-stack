@@ -1,12 +1,6 @@
-import { defineUtil, type TokenMap, type Config, type CSSVars } from "../define.js";
+import { createMakeSpace } from "../create.js";
+import { defineUtil, type Config, type CSSVars } from "../define.js";
 import { checkGrid } from "./grid.js";
-
-/** "4-px" | "4-rem" | … → 4 | … */
-type StepOf<K> = K extends `${infer N extends number}-px` ? N : never;
-export type MakeSpace<T extends TokenMap = TokenMap> = (
-  px: StepOf<T["space"]>,
-  options?: { unit?: "px" | "rem" }
-) => string;
 
 const stepsOf = ({ base, space }: Config) =>
   "values" in space
@@ -25,10 +19,7 @@ export const space = defineUtil({
     }
     return vars;
   },
-  toUtil:
-    (_vars, { cssVar }) =>
-    (px: number, options?: { unit?: "px" | "rem" }) =>
-      cssVar(`${px}-${options?.unit ?? "rem"}`),
+  toUtil: createMakeSpace,
   check: ({ config }) =>
     "values" in config.space
       ? checkGrid(

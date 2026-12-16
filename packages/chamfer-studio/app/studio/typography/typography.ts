@@ -14,10 +14,10 @@ import {
   FONT_FALLBACKS,
   FONT_WEIGHTS,
   letterSpacingEm,
-  type FontWeightName
-} from "@chamfer-css/core/client";
-import { isLargeText } from "@chamfer-css/core/color";
-import { cssVarName } from "@chamfer-css/core/runtime";
+  type FontWeightName,
+  isLargeText,
+  cssVarName
+} from "@chamfer-css/core/studio";
 
 import { worse, type ItemStatus } from "../editor/item-status";
 import type { TokensDraft } from "../studio.compile";

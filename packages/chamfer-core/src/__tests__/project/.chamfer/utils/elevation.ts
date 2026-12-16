@@ -1,5 +1,5 @@
 /** Values used as written: `makeElevation("low")` */
-import { defineUtil } from "@chamfer-css/core/runtime";
+import { defineUtil } from "@chamfer-css/core";
 
 import type { Token } from "../_generated/tokens.js";
 

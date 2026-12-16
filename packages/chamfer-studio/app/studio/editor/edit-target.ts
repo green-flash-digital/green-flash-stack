@@ -13,7 +13,7 @@
  * key by key; hue/hex and steps/values replace each other; arrays replace.
  * The layers, lowest first: top level → `dark` → theme → theme `dark`.
  */
-import { deepMerge, EXCLUSIVE_KEYS, THEMEABLE_KEYS } from "@chamfer-css/core/client";
+import { deepMerge, EXCLUSIVE_KEYS, THEMEABLE_KEYS } from "@chamfer-css/core/studio";
 
 type Json = Record<string, unknown>;
 export type Mode = "light" | "dark";

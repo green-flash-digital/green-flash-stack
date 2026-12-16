@@ -25,8 +25,8 @@ export default defineConfig({
         )
       },
       {
-        find: "@chamfer-css/core/color",
-        replacement: path.resolve(root, "packages/chamfer-core/src/color/index.ts")
+        find: "@chamfer-css/core/studio",
+        replacement: path.resolve(root, "packages/chamfer-core/src/studio.ts")
       },
       // Strip .js extensions for NodeNext-style imports
       { find: /^(.*?)\.js$/, replacement: "$1" }

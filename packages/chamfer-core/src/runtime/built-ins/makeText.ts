@@ -1,9 +1,6 @@
 import { letterSpacingEm } from "../../schemas/schema.tokens-file.js";
-import { cssVarName, defineUtil, type TokenMap, type CSSVars } from "../define.js";
-
-/** Each style has a `<name>-letter-spacing` companion token; only `<name>` is a style. */
-type StyleOf<K> = K extends `${string}-letter-spacing` ? never : K & string;
-export type MakeText<T extends TokenMap = TokenMap> = (style: StyleOf<T["text"]>) => string;
+import { createMakeText } from "../create.js";
+import { cssVarName, defineUtil, type CSSVars } from "../define.js";
 
 /**
  * `makeText("heading")` → the `font` shorthand (weight, size/line height,
@@ -22,10 +19,5 @@ export const text = defineUtil({
     }
     return vars;
   },
-  toUtil:
-    (_vars, { cssVar }) =>
-    (style: string) =>
-      [`font: ${cssVar(style)}`, `letter-spacing: ${cssVar(`${style}-letter-spacing`)}`].join(
-        ";\n  "
-      )
+  toUtil: createMakeText
 });

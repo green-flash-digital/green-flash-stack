@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 
-import { bestTextColor, gradeContrast, type ContrastGrade } from "@chamfer-css/core/color";
+import { bestTextColor, gradeContrast, type ContrastGrade } from "@chamfer-css/core/studio";
 import {
   makeColor,
   makeFontFamily,

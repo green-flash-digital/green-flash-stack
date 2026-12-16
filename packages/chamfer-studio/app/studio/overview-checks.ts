@@ -4,7 +4,7 @@
  * combined with the build's problems under the item), and the build's
  * problems that belong to no item.
  */
-import type { Diagnostic } from "@chamfer-css/core/client";
+import type { Diagnostic } from "@chamfer-css/core/studio";
 
 import { breakpointCheck, breakpointTokens } from "./breakpoints/breakpoints";
 import { colorTokens } from "./color/palette";

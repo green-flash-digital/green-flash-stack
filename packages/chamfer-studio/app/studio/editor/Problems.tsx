@@ -11,7 +11,7 @@ import {
   type ReactNode
 } from "react";
 
-import type { Diagnostic } from "@chamfer-css/core/client";
+import type { Diagnostic } from "@chamfer-css/core/studio";
 import { makeColor, makeFontWeight, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";

@@ -5,8 +5,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { vibePresets, type VibeName } from "@chamfer-css/core/client";
-import { toHex } from "@chamfer-css/core/color";
+import { vibePresets, type VibeName, toHex } from "@chamfer-css/core/studio";
 import { makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";

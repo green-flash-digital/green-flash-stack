@@ -1,11 +1,6 @@
 import { gradeContrast } from "../../color/contrast.js";
-import { defineUtil, type CSSVars, type TokenMap, type UtilProblem } from "../define.js";
-import { withOpacity, type OpacityOptions } from "./shared.js";
-
-export type MakeSemanticColor<T extends TokenMap = TokenMap> = (
-  role: T["semantic"],
-  options?: OpacityOptions
-) => string;
+import { createMakeSemanticColor } from "../create.js";
+import { defineUtil, type CSSVars, type UtilProblem } from "../define.js";
 
 /** `makeSemanticColor("text")`: a role whose color switches with light/dark mode. */
 export const semanticColor = defineUtil({
@@ -17,15 +12,7 @@ export const semanticColor = defineUtil({
     }
     return vars;
   },
-  toUtil:
-    (_vars, { cssVar }): MakeSemanticColor =>
-    (role, options) =>
-      withOpacity(cssVar(role), options?.opacity),
-  /**
-   * Roles must name real colors (and real roles, for `on`). A role drawn `on`
-   * another (text on a surface) must keep 4.5:1 contrast (WCAG AA) with it
-   * in light mode and in dark mode. `all.color` holds the palette of `mode`.
-   */
+  toUtil: createMakeSemanticColor,
   check: ({ config, all, mode }) => {
     const diagnostics: UtilProblem[] = [];
     const color = all.color ?? {};

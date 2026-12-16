@@ -15,7 +15,7 @@ import {
 import type { ReactNode } from "react";
 import { useFetcher } from "react-router";
 
-import type { Diagnostic } from "@chamfer-css/core/client";
+import type { Diagnostic } from "@chamfer-css/core/studio";
 import { produce } from "immer";
 
 import { compileDraft, themesOf, type LiveBuild, type TokensDraft } from "./studio.compile";

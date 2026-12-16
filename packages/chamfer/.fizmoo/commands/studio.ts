@@ -1,4 +1,4 @@
-import { findChamferTokensFile } from "@chamfer-css/core";
+import { findChamferTokensFile } from "@chamfer-css/core/node";
 import { StudioServer } from "@chamfer-css/studio/server";
 import { defineCommand } from "fizmoo";
 

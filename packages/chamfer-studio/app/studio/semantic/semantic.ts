@@ -4,8 +4,7 @@
  * (`light-dark(var(--p-color-a), var(--p-color-b))`), so theme overrides of
  * both the roles and the palette are already applied.
  */
-import { gradeContrast } from "@chamfer-css/core/color";
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { gradeContrast, cssVarName } from "@chamfer-css/core/studio";
 
 import { colorTokens, valueInMode } from "../color/palette";
 import { varsForTheme } from "../css-vars";

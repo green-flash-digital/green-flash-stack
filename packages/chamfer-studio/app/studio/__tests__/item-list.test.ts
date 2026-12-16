@@ -1,4 +1,4 @@
-import type { Diagnostic } from "@chamfer-css/core/client";
+import type { Diagnostic } from "@chamfer-css/core/studio";
 import { describe, expect, it } from "vitest";
 
 import { diagnosticsAt, itemStatus, pickSelected, worse } from "../editor/item-status";

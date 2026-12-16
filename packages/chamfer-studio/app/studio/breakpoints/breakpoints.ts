@@ -8,7 +8,7 @@
  *   the viewport in CSS px, so people who zoom get the narrow layouts.
  * - Media queries in px follow zoom but not the browser's text-size setting.
  */
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { cssVarName } from "@chamfer-css/core/studio";
 
 import { varsForTheme } from "../css-vars";
 import type { ItemStatus } from "../editor/item-status";

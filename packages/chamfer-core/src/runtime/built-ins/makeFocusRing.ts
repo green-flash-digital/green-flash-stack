@@ -1,19 +1,6 @@
 import { gradeContrast } from "../../color/contrast.js";
-import {
-  cssVarName,
-  defineUtil,
-  type CSSVars,
-  type TokenMap,
-  type UtilProblem
-} from "../define.js";
-
-export type FocusRingOptions = {
-  /** Draw the ring inside the element, for ones a container clips (overflow: hidden, a list's edge). */
-  inset?: boolean;
-};
-
-/** Not typed by token names: the ring is one per theme. */
-export type MakeFocusRing<_T extends TokenMap = TokenMap> = (options?: FocusRingOptions) => string;
+import { createMakeFocusRing } from "../create.js";
+import { cssVarName, defineUtil, type CSSVars, type UtilProblem } from "../define.js";
 
 /** WCAG 2.4.13 Focus Appearance (AAA) asks for a ring at least this thick. */
 export const FOCUS_RING_MIN_WIDTH = 2;
@@ -48,18 +35,7 @@ export const focusRing = defineUtil({
       offset: `${offset}px`
     };
   },
-  toUtil:
-    (_vars, { config, prefix }): MakeFocusRing =>
-    (options) => {
-      if (!config.focusRing) throw new Error("makeFocusRing needs focusRing in tokens.json");
-      const v = (token: string) => `var(${cssVarName(prefix, "focusRing", token)})`;
-      const offset = options?.inset ? `calc(-1 * (${v("width")} + ${v("offset")}))` : v("offset");
-      return `outline: ${v("width")} solid ${v("color")}; outline-offset: ${offset};`;
-    },
-  /**
-   * The color must exist; the ring needs 3:1 against every surface role in
-   * each mode (WCAG 1.4.11, AA), and 2px to meet 2.4.13 (AAA).
-   */
+  toUtil: createMakeFocusRing,
   check: ({ config, all, mode }) => {
     const ring = config.focusRing;
     if (!ring) return [];

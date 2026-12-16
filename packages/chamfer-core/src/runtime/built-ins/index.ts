@@ -57,22 +57,30 @@ export const RESERVED_UTIL_NAMES: readonly string[] = BUILT_INS.flatMap(([util, 
   util.charAt(4).toLowerCase() + util.slice(5)
 ]);
 
-export type { MakeColor } from "./makeColor.js";
-export type { MakeContainer, MakeContainerQuery } from "./makeContainer.js";
-export type { FocusRingOptions, MakeFocusRing } from "./makeFocusRing.js";
-export type { MakeFontFamily } from "./makeFontFamily.js";
-export type { MakeFontWeight } from "./makeFontWeight.js";
-export type { MakeLayer } from "./makeLayer.js";
-export type { MakeDuration, MakeEasing, MakeTransition } from "./makeMotion.js";
-export type { ColorArg, MakeLightDark } from "./makeLightDark.js";
-export type { MakePx } from "./makePx.js";
-export type { MakeRadius } from "./makeRadius.js";
-export type { MakeRem } from "./makeRem.js";
-export type { MakeReset, ResetElement } from "./makeReset.js";
-export type { MakeResponsive } from "./makeResponsive.js";
-export type { MakeSemanticColor } from "./makeSemanticColor.js";
-export type { MakeSize } from "./makeSize.js";
-export type { MakeSpace } from "./makeSpace.js";
-export type { MakeText } from "./makeText.js";
-export type { MakeVisuallyHidden } from "./makeVisuallyHidden.js";
-export type { OpacityOptions } from "./shared.js";
+export type {
+  ColorArg,
+  FocusRingOptions,
+  MakeColor,
+  MakeContainer,
+  MakeContainerQuery,
+  MakeDuration,
+  MakeEasing,
+  MakeFocusRing,
+  MakeFontFamily,
+  MakeFontWeight,
+  MakeLayer,
+  MakeLightDark,
+  MakePx,
+  MakeRadius,
+  MakeRem,
+  MakeReset,
+  MakeResponsive,
+  MakeSemanticColor,
+  MakeSize,
+  MakeSpace,
+  MakeText,
+  MakeTransition,
+  MakeVisuallyHidden,
+  OpacityOptions,
+  ResetElement
+} from "../create.js";

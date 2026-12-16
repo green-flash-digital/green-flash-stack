@@ -6,7 +6,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { buildProject, TokensFileSchema } from "@chamfer-css/core";
+import { buildProject, TokensFileSchema } from "@chamfer-css/core/node";
 
 import type { TokensDraft } from "~/studio/studio.compile";
 import type { SaveResult } from "~/studio/studio.context";

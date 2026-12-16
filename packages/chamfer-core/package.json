@@ -16,13 +16,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": {
-      "browser": "./dist/client.js",
-      "default": "./dist/Chamfer.js"
-    },
-    "./client": "./dist/client.js",
-    "./runtime": "./dist/runtime/index.js",
-    "./color": "./dist/color/index.js",
+    ".": "./dist/index.js",
+    "./node": "./dist/Chamfer.js",
+    "./studio": "./dist/studio.js",
     "./schema": "./dist/schemas/tokens.schema.json"
   },
   "publishConfig": {

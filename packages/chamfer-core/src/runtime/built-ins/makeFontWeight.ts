@@ -1,7 +1,6 @@
-import { defineUtil, type TokenMap, type CSSVars } from "../define.js";
+import { createMakeFontWeight } from "../create.js";
+import { defineUtil, type CSSVars } from "../define.js";
 import { FONT_WEIGHTS, type FontWeightName } from "./fontWeights.js";
-
-export type MakeFontWeight<T extends TokenMap = TokenMap> = (weight: T["fontWeight"]) => string;
 
 /**
  * `makeFontWeight("bold")`: any weight some font is loaded in. Which font a
@@ -19,5 +18,5 @@ export const fontWeight = defineUtil({
     }
     return vars;
   },
-  toUtil: (_vars, { cssVar }): MakeFontWeight => cssVar
+  toUtil: createMakeFontWeight
 });

@@ -9,8 +9,8 @@
     "declarationMap": true
   },
   "include": [
-    "src/*/index.ts",
+    "src/index.ts",
     "src/Chamfer.ts",
-    "src/client.ts"
+    "src/studio.ts"
   ]
 }

@@ -182,14 +182,14 @@ function makeFile(made: Made, config: Config): CompiledFile {
 }`;
   let contents: string;
   if (builtIn) {
-    // Typed by this project's token names: makeColor → MakeColor<Tokens>
+    // makeColor → createMakeColor, typed by this project's token names as MakeColor<Tokens>
     const type = util.charAt(0).toUpperCase() + util.slice(1);
     contents =
       HEADER +
-      `import { builtIns, type ${type} } from "@chamfer-css/core/runtime";\n\n` +
+      `import { create${type}, type ${type} } from "@chamfer-css/core";\n\n` +
       `import { config } from "./config.js";\n` +
       `import type { Tokens } from "./tokens.js";\n\n` +
-      `export const ${util}: ${type}<Tokens> = builtIns.${util}.toUtil(${json(vars)}, ${helpers});\n`;
+      `export const ${util}: ${type}<Tokens> = create${type}(${json(vars)}, ${helpers});\n`;
   } else {
     const from = `../utils/${baseName(file!, ".ts")}.js`;
     contents =
@@ -497,7 +497,7 @@ export async function compile(input: {
       path: "_generated/config.ts",
       contents:
         HEADER +
-        `import type { Config } from "@chamfer-css/core/runtime";\n\n` +
+        `import type { Config } from "@chamfer-css/core";\n\n` +
         `export const config: Config = ${json(config)};\n`
     },
     tokensFile(made, themeNames),

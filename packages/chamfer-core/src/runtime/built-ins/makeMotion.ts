@@ -1,12 +1,5 @@
-import { cssVarName, defineUtil, type CSSVars, type TokenMap } from "../define.js";
-
-export type MakeDuration<T extends TokenMap = TokenMap> = (name: T["duration"]) => string;
-export type MakeEasing<T extends TokenMap = TokenMap> = (name: T["easing"]) => string;
-export type MakeTransition<T extends TokenMap = TokenMap> = (
-  properties: string | readonly string[],
-  duration: T["duration"],
-  easing: T["easing"]
-) => string;
+import { createMakeDuration, createMakeEasing, createMakeTransition } from "../create.js";
+import { defineUtil, type CSSVars } from "../define.js";
 
 /**
  * What every duration becomes under `prefers-reduced-motion: reduce`.
@@ -27,20 +20,14 @@ export const duration = defineUtil({
     for (const [name, ms] of Object.entries(motion.duration)) vars[name] = `${ms}ms`;
     return vars;
   },
-  toUtil:
-    (_vars, { cssVar }): MakeDuration =>
-    (name) =>
-      cssVar(name)
+  toUtil: createMakeDuration
 });
 
 /** `makeEasing("enter")` → `var(--p-easing-enter)`, a timing function. */
 export const easing = defineUtil({
   name: "easing",
   toVars: ({ motion }) => ({ ...motion.easing }),
-  toUtil:
-    (_vars, { cssVar }): MakeEasing =>
-    (name) =>
-      cssVar(name)
+  toUtil: createMakeEasing
 });
 
 /**
@@ -50,17 +37,6 @@ export const easing = defineUtil({
  */
 export const transition = defineUtil({
   name: "transition",
-  toVars: () => ({}),
-  toUtil:
-    (_vars, { config, prefix }): MakeTransition =>
-    (properties, durationName, easingName) => {
-      if (config.motion.duration[durationName] === undefined)
-        throw new Error(`No duration named "${durationName}"`);
-      if (config.motion.easing[easingName] === undefined)
-        throw new Error(`No easing named "${easingName}"`);
-      const list = typeof properties === "string" ? [properties] : properties;
-      if (list.length === 0) throw new Error("makeTransition needs at least one property");
-      const timing = `var(${cssVarName(prefix, "duration", durationName)}) var(${cssVarName(prefix, "easing", easingName)})`;
-      return list.map((property) => `${property} ${timing}`).join(", ");
-    }
+  toVars: (): CSSVars => ({}),
+  toUtil: createMakeTransition
 });

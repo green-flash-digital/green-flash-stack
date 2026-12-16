@@ -4,7 +4,7 @@
  */
 import { useState, type ReactNode } from "react";
 
-import { isLargeText, type ContrastGrade } from "@chamfer-css/core/color";
+import { isLargeText, type ContrastGrade } from "@chamfer-css/core/studio";
 import { makeColor, makeFontWeight, makeRem, makeSpace } from "@chamfer-css/studio-tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";

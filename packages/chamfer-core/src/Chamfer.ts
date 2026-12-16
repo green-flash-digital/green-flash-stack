@@ -14,24 +14,15 @@ import { emitDist } from "./build/build.5.dist.js";
 import type { Diagnostic } from "./build/types.js";
 import { writeProject } from "./scaffold.js";
 
+/**
+ * `@chamfer-css/core/node`: the build, for the `chamfer` CLI and Studio's
+ * server. Apps import `@chamfer-css/core`.
+ */
 export { TokensFileSchema } from "./schemas/schema.tokens-file.js";
-export type { ChamferTokensFile, ChamferTokensFileInput } from "./schemas/schema.tokens-file.js";
-// Scaffolding (chamfer init, chamfer add util)
-export {
-  addUtil,
-  tokensFileContents,
-  toUtilKey,
-  utilFileContents,
-  writeProject
-} from "./scaffold.js";
-// The build (tokens.json + .chamfer/utils/)
-export { findChamferDir, findUtilFiles, load } from "./build/build.1.load.js";
-export type { BuildGlobals, EvaluateUtils, Loaded, LoadedUtil } from "./build/build.1.load.js";
-export { compile, helpersFor, resolveBuiltInVars } from "./build/build.2.compile.js";
-export type { CompileResult, CompiledFile, Diagnostic } from "./build/types.js";
-export { formatDiagnostic, reportDiagnostics } from "./build/build.3.report.js";
-export { writeCompiledFiles } from "./build/build.4.write.js";
-export { emitDist } from "./build/build.5.dist.js";
+export type { ChamferTokensFile } from "./schemas/schema.tokens-file.js";
+export { addUtil } from "./scaffold.js";
+export { findChamferDir } from "./build/build.1.load.js";
+export type { Diagnostic } from "./build/types.js";
 
 export type LogLevel = IsoScribeLogLevel;
 

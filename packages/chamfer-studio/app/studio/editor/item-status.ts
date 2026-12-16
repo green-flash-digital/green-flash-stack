@@ -4,7 +4,7 @@
  */
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
-import type { Diagnostic } from "@chamfer-css/core/client";
+import type { Diagnostic } from "@chamfer-css/core/studio";
 
 export type ItemStatus = "ok" | "warning" | "error" | "unchecked";
 

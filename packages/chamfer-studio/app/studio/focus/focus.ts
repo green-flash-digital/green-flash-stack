@@ -4,12 +4,12 @@
  * the build. The checks match the build's: a real color, 3:1 against every
  * surface role in both modes (WCAG 1.4.11, AA), 2px or more (2.4.13, AAA).
  */
-import { gradeContrast } from "@chamfer-css/core/color";
 import {
+  gradeContrast,
   cssVarName,
   FOCUS_RING_MIN_CONTRAST,
   FOCUS_RING_MIN_WIDTH
-} from "@chamfer-css/core/runtime";
+} from "@chamfer-css/core/studio";
 
 import { valueInMode } from "../color/palette";
 import type { ItemStatus } from "../editor/item-status";

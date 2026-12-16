@@ -7,7 +7,7 @@
  *   other target or circle.
  * - WCAG 2.5.5 Target Size (Enhanced), AAA: 44×44 CSS px.
  */
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { cssVarName } from "@chamfer-css/core/studio";
 
 import { varsForTheme } from "../css-vars";
 import type { ItemStatus } from "../editor/item-status";

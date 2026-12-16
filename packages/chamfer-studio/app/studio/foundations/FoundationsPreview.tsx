@@ -10,7 +10,7 @@
  *   be off on other grids.
  * - The prefix: the variables the build writes with it.
  */
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { cssVarName } from "@chamfer-css/core/studio";
 import {
   makeColor,
   makeFontFamily,

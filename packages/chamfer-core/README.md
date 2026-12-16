@@ -196,7 +196,7 @@ A util is one file in `.chamfer/utils/`, named after it. Its values go in `token
 
 ```ts
 // .chamfer/utils/border.ts
-import { defineUtil } from "@chamfer-css/core/runtime";
+import { defineUtil } from "@chamfer-css/core";
 
 import type { Token } from "../_generated/tokens.js";
 
@@ -270,18 +270,20 @@ To share your utils, publish the package that holds `.chamfer/`. `chamfer build 
 }
 ```
 
-Add `@chamfer-css/core` to `dependencies`, not `devDependencies`: the published utils import their implementation from `@chamfer-css/core/runtime`. Apps then `import { makeColor } from "@acme/tokens"` and `import "@acme/tokens/root.css"`.
+Add `@chamfer-css/core` to `dependencies`, not `devDependencies`: the published utils import their implementation from `@chamfer-css/core`. Apps then `import { makeColor } from "@acme/tokens"` and `import "@acme/tokens/root.css"`.
 
 The pure parts (`compile`, `resolveBuiltInVars`) are exported for tools such as Studio previews.
 
 ## Package exports
 
-| Import                      | What                                                                                                                  |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `@chamfer-css/core/runtime` | `defineUtil`, the built-ins and their types. No Node dependencies: safe in apps, workers and SSR.                     |
-| `@chamfer-css/core`         | The `Chamfer` class (build, dev), the build steps, scaffolding, `TokensFileSchema`                                    |
-| `@chamfer-css/core/schema`  | The JSON Schema for `tokens.json`                                                                                     |
-| `@chamfer-css/core/color`   | Color math: palette variants, conversions, accessible text color and contrast checks (used by `makeColor` and Studio) |
+Apps and util files import one thing: `@chamfer-css/core`.
+
+| Export                     | What's in it                                                                                                                                                                                                    |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@chamfer-css/core`        | `defineUtil` and its types, the `Make*` types, and the `createMake*` functions the generated files call. No Node, zod or chroma, and tree-shakable: an app that uses only `makeSpace` bundles about 2 KB of chamfer. |
+| `@chamfer-css/core/schema` | The JSON Schema for `tokens.json`                                                                                                                                                                               |
+
+Two more are for chamfer's own tools, not apps: `@chamfer-css/core/node` (the build, for the `chamfer` CLI) and `@chamfer-css/core/studio` (the browser-side build and contrast checks, for Chamfer Studio).
 
 ## License
 

@@ -1,7 +1,7 @@
 /**
- * `@chamfer-css/core/runtime`: what util files and the generated
- * `_generated/make*.ts` import. Safe anywhere: no Node, no zod, no chroma
- * (color's build-time code loads lazily and never runs in an app).
+ * Inside core: utils as the build sees them (definitions, with their
+ * build-time toVars and checks). Not a package entry; apps import
+ * `@chamfer-css/core` (src/index.ts), which never loads these.
  */
 export { cssVarName, defineUtil, toKebab, utilNameOf } from "./define.js";
 export type {

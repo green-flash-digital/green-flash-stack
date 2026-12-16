@@ -137,7 +137,7 @@ export async function load(chamferDir: string): Promise<Loaded> {
   const tokensFile = path.resolve(chamferDir, "tokens.json");
   const utilsDir = path.resolve(chamferDir, "utils");
   const utilFiles = findUtilFiles(chamferDir);
-  // Inside .chamfer/ so the bundle's bare imports (@chamfer-css/core/runtime)
+  // Inside .chamfer/ so the bundle's bare imports (@chamfer-css/core)
   // resolve from the project's own node_modules.
   const outfile = path.resolve(chamferDir, `.utils-${process.pid}-${Date.now()}.mjs`);
   const loaded: Loaded = {

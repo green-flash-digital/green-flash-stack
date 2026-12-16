@@ -4,8 +4,8 @@
  * your own utils (they're code, bundled only by the real build on save;
  * Studio doesn't edit `custom` either).
  */
-import { compile, TokensFileSchema } from "@chamfer-css/core/client";
-import type { ChamferTokensFileInput, Diagnostic } from "@chamfer-css/core/client";
+import { compile, TokensFileSchema } from "@chamfer-css/core/studio";
+import type { ChamferTokensFileInput, Diagnostic } from "@chamfer-css/core/studio";
 
 export type TokensDraft = ChamferTokensFileInput;
 

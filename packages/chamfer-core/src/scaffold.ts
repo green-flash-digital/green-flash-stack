@@ -41,7 +41,7 @@ export function toUtilKey(name: string): string {
 
 /** The starting `.chamfer/utils/<name>.ts`: one CSS variable per value. Pure. */
 export function utilFileContents(name: string, prefix = "<prefix>"): string {
-  return `import { defineUtil } from "@chamfer-css/core/runtime";
+  return `import { defineUtil } from "@chamfer-css/core";
 
 import type { Token } from "../_generated/tokens.js";
 

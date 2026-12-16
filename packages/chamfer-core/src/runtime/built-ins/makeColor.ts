@@ -1,10 +1,5 @@
-import { defineUtil, type TokenMap, type CSSVars } from "../define.js";
-import { withOpacity, type OpacityOptions } from "./shared.js";
-
-export type MakeColor<T extends TokenMap = TokenMap> = (
-  token: T["color"],
-  options?: OpacityOptions
-) => string;
+import { createMakeColor } from "../create.js";
+import { defineUtil, type CSSVars } from "../define.js";
 
 /** `makeColor("primary-300", { opacity: 0.5 })` */
 export const color = defineUtil({
@@ -22,8 +17,5 @@ export const color = defineUtil({
     }
     return vars;
   },
-  toUtil:
-    (_vars, { cssVar }): MakeColor =>
-    (token, options) =>
-      withOpacity(cssVar(token), options?.opacity)
+  toUtil: createMakeColor
 });

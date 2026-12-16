@@ -4,7 +4,7 @@
  * so the preview reads them from the build. Under prefers-reduced-motion the
  * build drops every duration to 0.01ms; the checks here are about feel.
  */
-import { cssVarName } from "@chamfer-css/core/runtime";
+import { cssVarName } from "@chamfer-css/core/studio";
 
 import { varsForTheme } from "../css-vars";
 import type { ItemStatus } from "../editor/item-status";

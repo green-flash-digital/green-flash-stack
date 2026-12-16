@@ -1,18 +1,5 @@
-import { defineUtil, type TokenMap } from "../define.js";
-
-const VISUALLY_HIDDEN = `
-  clip-path: inset(100%);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-`;
-
-export type MakeVisuallyHidden<_T extends TokenMap = TokenMap> = (options?: {
-  focusable?: boolean;
-}) => string;
+import { createMakeVisuallyHidden } from "../create.js";
+import { defineUtil, type CSSVars } from "../define.js";
 
 /**
  * Hides an element visually while keeping it available to screen readers.
@@ -21,13 +8,6 @@ export type MakeVisuallyHidden<_T extends TokenMap = TokenMap> = (options?: {
  */
 export const visuallyHidden = defineUtil({
   name: "visuallyHidden",
-  toVars: () => ({}),
-  toUtil: () => (options?: { focusable?: boolean }) =>
-    options?.focusable
-      ? `
-      &:not(:focus):not(:focus-within) {
-        ${VISUALLY_HIDDEN}
-      }
-    `
-      : VISUALLY_HIDDEN
+  toVars: (): CSSVars => ({}),
+  toUtil: createMakeVisuallyHidden
 });
