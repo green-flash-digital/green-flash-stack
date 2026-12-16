@@ -5,6 +5,5 @@ node_modules
 /build-local
 .env
 .react-router/
-.buttery
 StudioServer.d.ts
 StudioServer.js

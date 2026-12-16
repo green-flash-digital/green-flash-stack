@@ -33,7 +33,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc --project ./tsconfig.build.json",
+    "build": "rm -rf dist && tsc --project ./tsconfig.build.json",
     "dev": "yarn build --watch",
     "test": "yarn vitest",
     "test:ci": "yarn vitest --run",

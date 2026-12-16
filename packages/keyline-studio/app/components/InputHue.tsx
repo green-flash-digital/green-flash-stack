@@ -1,6 +1,6 @@
 import { forwardRef, useCallback } from "react";
 
-import { makeSpace, makeRem } from "@keylinejs/studio-tokens";
+import { makeSpace } from "@keylinejs/studio-tokens";
 import { css } from "@linaria/core";
 
 import { ColorBlob, useColorBlob } from "./ColorBlob";

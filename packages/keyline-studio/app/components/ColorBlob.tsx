@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { makeSpace, makeRem } from "@keylinejs/studio-tokens";
+import { makeSpace } from "@keylinejs/studio-tokens";
 import { css } from "@linaria/core";
 
 export type ColorBlobPropsNative = Omit<JSX.IntrinsicElements["div"], "children">;

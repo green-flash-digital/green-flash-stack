@@ -13,6 +13,9 @@
     "url": "git+ssh://git@github.com/green-flash-digital/fizmoo.git",
     "directory": "packages/fizmoo-core"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {

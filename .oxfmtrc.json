@@ -10,7 +10,6 @@
     "**/.vite-cache/**",
     "**/.yarn/**",
     "**/.keyline/tokens.json",
-    "**/.keyline/_versions/**",
     "**/.keyline/_generated/**",
     "packages/keyline-core/src/schemas/tokens.schema.json"
   ],

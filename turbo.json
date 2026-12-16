@@ -10,7 +10,8 @@
         "build/**",
         "bin/**",
         "build-local/**",
-        "studio-server/**",
+        "studio-server/*.js",
+        "studio-server/*.d.ts",
         ".keyline/_generated/**"
       ],
       "env": ["NODE_ENV"]

@@ -13,6 +13,9 @@
     "url": "git+ssh://git@github.com/green-flash-digital/green-flash-stack.git",
     "directory": "packages/core"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
