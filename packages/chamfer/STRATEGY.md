@@ -350,7 +350,27 @@ Studio edits the built-in sections and theme values in the new layout, runs the 
 
      Then Breakpoints and Base (in Foundations), built in the new pattern.
      - **Done 2026-12-15.** Foundations (`foundations/`): prefix, root font size, grid and grid check, each with its problems; the preview shows every text style and size at the browser's default, large and very large text settings (WCAG 1.4.4; a root font size other than 16 explains the `html { font-size: n% }` it needs), every grid-checked value on or off the grid and how many would be off on other grids, and the variables the prefix makes. Breakpoints (`breakpoints/`): list + detail like Sizes (the build's defaults are shown until tokens.json has its own; the first edit writes them out; `renamePx`/`removePx`/`freePxName` in space.ts serve both); the preview draws the layouts to scale with a 1280px screen marked at 100–400% zoom, a zoom table flagging the 320px reflow width (WCAG 1.4.10), and each layout's makeResponsive call and media query. Both are on the Overview. Next: theme editing.
-4. Theme editing.
+4. Theme editing (planned 2026-12-15).
+   - **The problem.** The top bar's theme and mode only change what the previews show; every edit still goes to the top-level (default, light) values. Picking "glass" and changing `danger` changes it for every theme.
+   - **Where an edit goes** follows the top bar:
+
+     | Theme   | Mode  | Palette and vibe edits go to | Every other section's edits go to |
+     | ------- | ----- | ---------------------------- | --------------------------------- |
+     | default | light | `color`                      | the top level (as now)            |
+     | default | dark  | `dark.color`                 | the top level                     |
+     | glass   | light | `themes.glass.color`         | `themes.glass.<section>`          |
+     | glass   | dark  | `themes.glass.dark.color`    | `themes.glass.<section>`          |
+
+     Dark mode is colors only, so outside the palette the mode doesn't change where an edit goes, and the note says so. Roles already have a light and a dark side, so they edit both in either mode. `prefix` can't be themed, so it's read-only under a theme.
+
+   - **Inherited or overridden, per field.** Under a theme or dark mode, each field shows its effective value (what the build merges) and whether it's inherited ("from default") or set here, with Reset to drop the override. Overrides are written at the field's own key (`themes.glass.color.palette.primary.hue`), following the build's merge rules (objects merge; `hue`/`hex` and `steps`/`values` replace each other; arrays replace). Resetting the last key in an object removes the emptied objects too, so tokens.json stays tidy.
+   - **Same tokens in every theme.** A theme must make the same tokens as the default, so under a theme Add, Rename and Remove are off, with a note to make those changes in the default. List rows mark items the theme overrides.
+   - **Managing themes.** The theme switch gains New theme…, Rename and Delete (deleting asks first). A new theme starts empty: everything inherited.
+   - **Problems.** A theme's own problems (`themes.glass.…`) show at their fields when that theme is picked, via the same path mapping the Overview uses.
+   - **Steps, with a check-in after each:**
+     1. The edit target: one module that, for a theme and mode, gives each field's effective value, whether it's overridden, and set and reset (pure, tested), and a hook the forms use instead of writing to the draft directly.
+     2. The top bar and notes: what's being edited ("Editing glass · dark: colors"), New/Rename/Delete theme, and the old previewing note replaced.
+     3. Move the forms onto it one section at a time, Palette first (the one place dark mode matters), then Roles, Type, Space, Sizes, Breakpoints and Foundations.
 5. A live sample app as a preview. Open question, decided after step 3: how it knows which token is the surface, the text, the button (conventional semantic role names, or a mapping set in Studio).
 
 ### Cleanup along the way
