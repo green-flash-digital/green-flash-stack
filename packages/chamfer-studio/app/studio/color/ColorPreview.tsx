@@ -11,6 +11,7 @@ import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
 import {
+  ContrastGrades,
   previewPageStyles,
   PreviewToolbar,
   TextSampleFields,
@@ -33,7 +34,7 @@ function defaultBackground(tokens: Swatch[]): string {
 
 const styles = css`
   .row {
-    margin-bottom: ${makeSpace(24)};
+    margin-bottom: ${makeSpace(20)};
   }
 
   .row-name {
@@ -44,60 +45,66 @@ const styles = css`
     overflow-wrap: anywhere;
   }
 
-  /* One line of tiles per color, sharing the width (columns set per row). */
+  /* A color's steps edge to edge, one band per color (columns set per row). */
   .cells {
     display: grid;
-    gap: ${makeSpace(12)} ${makeSpace(8)};
+    gap: ${makeRem(2)};
+
+    > :first-child {
+      border-top-left-radius: ${makeRem(8)};
+      border-bottom-left-radius: ${makeRem(8)};
+    }
+
+    > :last-child {
+      border-top-right-radius: ${makeRem(8)};
+      border-bottom-right-radius: ${makeRem(8)};
+    }
   }
 `;
 
 const cellStyles = css`
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  gap: ${makeRem(4)};
   min-width: 0;
-  font-size: ${makeRem(11)};
-  line-height: 1.35;
-
-  /* A plain block of the color; the text to put on it shows on hover. */
-  .chip {
-    height: ${makeRem(40)};
-    display: grid;
-    place-items: center;
-    border-radius: ${makeRem(6)};
-    /* A hairline, so a swatch the same as the background still has an edge. */
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  }
-
-  .on-chip {
-    font-size: ${makeRem(14)};
-    font-weight: ${makeFontWeight("bold")};
-    opacity: 0;
-    transition: opacity 0.15s ease-in-out;
-  }
-
-  .chip:hover .on-chip {
-    opacity: 1;
-  }
+  min-height: ${makeRem(84)};
+  padding: ${makeRem(6)};
+  /* A hairline, so a swatch the same as the background still has an edge. */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  line-height: 1.2;
 
   .step {
-    margin-top: ${makeRem(6)};
-    font-weight: ${makeFontWeight("semi-bold")};
-    font-size: ${makeRem(12)};
-  }
-
-  .hex,
-  .level {
-    font-family: ${makeFontFamily("mono")};
-    font-size: ${makeRem(10)};
-    opacity: 0.65;
-  }
-
-  .level {
-    opacity: 1;
+    font-size: ${makeRem(11)};
+    font-weight: ${makeFontWeight("bold")};
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .failing {
-    opacity: 0.45;
+  .ratio {
+    font-family: ${makeFontFamily("mono")};
+    font-size: ${makeRem(12)};
+    font-weight: ${makeFontWeight("bold")};
+  }
+
+  /* The chips, small enough to fit; passing ones are opaque so they read on any swatch. */
+  .grades {
+    margin-top: auto;
+    flex-wrap: wrap;
+    gap: ${makeRem(2)};
+
+    span {
+      padding: 0 ${makeRem(3)};
+      font-size: ${makeRem(9)};
+      line-height: 1.5;
+    }
+
+    /* Passes stand out; fails stay legible but quiet, in the cell's own text color. */
+    .fail {
+      background: transparent;
+      color: inherit;
+      opacity: 0.45;
+    }
   }
 
   .sr-only {
@@ -112,14 +119,6 @@ const cellStyles = css`
 
 const swatchCount = (color: { base?: Swatch | null; variants: Swatch[] }) =>
   (color.base ? 1 : 0) + color.variants.length;
-
-/** The best level a color reaches as text on the background: AAA, AA, UI (3:1) or none. */
-function bestLevel(grade: ContrastGrade): string {
-  if (grade.aaa) return "AAA";
-  if (grade.aa) return "AA";
-  if (grade.nonText) return "UI";
-  return "fail";
-}
 
 /** "AA: pass, AAA: fail, UI: pass": the full grade, for the tooltip and screen readers. */
 function describe(grade: ContrastGrade, background: string): string {
@@ -143,26 +142,22 @@ function Cell({
   const onChip = bestTextColor(swatch.value);
   const hex = toHex(swatch.value);
   return (
-    <div className={cellStyles} title={grade ? describe(grade, backgroundName) : "Not a color"}>
-      <div className="chip" style={{ background: `var(${swatch.cssVar})`, color: onChip?.color }}>
-        {onChip && (
-          <span
-            className="on-chip"
-            title={`${onChip.color === "white" ? "White" : "Black"} text on this color: ${onChip.ratio}:1`}
-          >
-            Aa
-          </span>
-        )}
-      </div>
+    <div
+      className={cellStyles}
+      style={{ background: `var(${swatch.cssVar})`, color: onChip?.color }}
+      title={`${swatch.token} ${(hex ?? swatch.value).toLowerCase()}${
+        grade ? `\n${describe(grade, backgroundName)}` : ""
+      }${onChip ? `\n${onChip.color} text on it: ${onChip.ratio}:1` : ""}`}
+    >
       <span className="step">{swatch.variant || "base"}</span>
-      <span className="hex">{(hex ?? swatch.value).toLowerCase()}</span>
       {grade ? (
-        <span className={classes("level", { failing: !grade.nonText })}>
-          {bestLevel(grade)} {grade.ratio}
+        <>
+          <span className="ratio">{grade.ratio}</span>
+          <ContrastGrades grade={grade} className="grades" />
           <span className="sr-only">{describe(grade, backgroundName)}</span>
-        </span>
+        </>
       ) : (
-        <span className="level failing">not a color</span>
+        <span className="ratio">?</span>
       )}
     </div>
   );
@@ -220,8 +215,8 @@ export function ColorPreview() {
         On {backgroundName}, {count((g) => g.aa)} of {all.length} colors pass AA as{" "}
         {large ? "large " : ""}text at {text.px}px
         {text.weight >= 700 ? " bold" : ""}, {count((g) => g.aaa)} pass AAA, and{" "}
-        {count((g) => g.nonText)} are visible enough for borders and icons (3:1). Under each swatch:
-        its best grade as text on {backgroundName}. Hover a swatch for the text to put on it.
+        {count((g) => g.nonText)} are visible enough for borders and icons (3:1). Each swatch shows
+        its ratio and grades as text on {backgroundName}, written in the text to put on it.
       </p>
       {palette.map((color) => (
         <PreviewItem key={color.name} id={`color.palette.${color.name}`} className="row">
@@ -231,8 +226,8 @@ export function ColorPreview() {
           <div
             className="cells"
             style={{
-              // Up to 14 to a line, each at most 120px; past 14 they wrap rather than shrink.
-              gridTemplateColumns: `repeat(${Math.min(swatchCount(color), 14)}, minmax(0, 7.5rem))`
+              // Up to 14 to a line, each at most 96px; past 14 they wrap rather than shrink.
+              gridTemplateColumns: `repeat(${Math.min(swatchCount(color), 14)}, minmax(0, 6rem))`
             }}
           >
             {[...(color.base ? [color.base] : []), ...color.variants].map((swatch) => (
