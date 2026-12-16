@@ -16,13 +16,20 @@ export type {
 } from "./define.js";
 export { BUILT_INS, builtIns, RESERVED_UTIL_NAMES } from "./built-ins/index.js";
 export { REDUCED_DURATION } from "./built-ins/makeMotion.js";
+export {
+  FOCUS_RING_MIN_CONTRAST,
+  FOCUS_RING_MIN_WIDTH,
+  surfaceRoles
+} from "./built-ins/makeFocusRing.js";
 export type {
   ColorArg,
+  FocusRingOptions,
   MakeColor,
   MakeContainer,
   MakeContainerQuery,
   MakeDuration,
   MakeEasing,
+  MakeFocusRing,
   MakeFontFamily,
   MakeFontWeight,
   MakeLayer,

@@ -80,10 +80,10 @@ export function defineUtil<const V extends CSSVars, U extends Util>(
   return definition;
 }
 
-/** `focusRing` → `focus-ring` */
+/** `dropShadow` → `drop-shadow` */
 export const toKebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-/** `focusRing` → `makeFocusRing` */
+/** `dropShadow` → `makeDropShadow` */
 export const utilNameOf = (name: string) => `make${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 
 /** `--<prefix>-<name>-<token>` (the name without `var()`). */

@@ -131,7 +131,7 @@ async function makeCustomUtils(
     if (!UtilNameSchema.safeParse(expected).success) {
       error(
         "util-name",
-        `"${expected}" must be camelCase (focusRing), because the util is make<Name>.`
+        `"${expected}" must be camelCase (dropShadow), because the util is make<Name>.`
       );
       continue;
     }

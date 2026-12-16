@@ -18,7 +18,7 @@ const button = css`
   padding: ${makeSpace(8)} ${makeSpace(16)}; /* var(--ds-space-8-rem) … */
   background: ${makeColor("primary")}; /* var(--ds-color-primary) */
   &:focus-visible {
-    ${makeFocusRing("secondary", "md")}
+    ${makeFocusRing()}
   }
   ${makeResponsive({ from: "tablet" })} {
     padding: ${makeSpace(12)};
@@ -75,6 +75,7 @@ Each section has a built-in util:
 | `radius`        | `makeRadius`         | `makeRadius("md")` (px; 9999 for a pill)                   |
 | `layer`         | `makeLayer`          | `z-index: ${makeLayer("modal")}`                           |
 | `motion`        | `makeDuration`, `makeEasing`, `makeTransition` | `transition: ${makeTransition(["opacity", "transform"], "base", "standard")}` |
+| `focusRing`     | `makeFocusRing`      | `&:focus-visible { ${makeFocusRing()} }`                    |
 | `font`          | `makeFontFamily`     | `makeFontFamily("sans")`                                   |
 | `font`          | `makeFontWeight`     | `makeFontWeight("bold")`                                   |
 | `text`          | `makeText`           | `makeText("heading")` (font + letter-spacing)              |
@@ -104,6 +105,7 @@ Each section has a built-in util:
   "container": { "names": ["card", "sidebar"], "widths": { "sm": 320, "md": 480, "lg": 640 } },
   "radius": { "sm": 4, "md": 8, "full": 9999 },
   "layer": ["dropdown", "sticky", "modal", "toast", "tooltip"], // lowest first
+  "focusRing": { "color": "interactive", "width": 2, "offset": 2 }, // a semantic role or a color
   "motion": {
     "duration": { "fast": 120, "base": 200, "slow": 320 }, // ms
     "easing": { "standard": "cubic-bezier(0.2, 0, 0, 1)", "enter": "cubic-bezier(0, 0, 0, 1)" }
@@ -127,12 +129,13 @@ Each section has a built-in util:
 ```
 
 - **`$schema`** points at the schema the build writes, so your editor validates and autocompletes `tokens.json` with the schema of the chamfer version you have installed. The build validates it too, and stops with a message before writing anything.
-- **Names:** token names are kebab-case (`primary-50`, `ultra-wide`), because they become CSS variables. Util names under `custom` are camelCase (`focusRing`), because they become `makeFocusRing`.
+- **Names:** token names are kebab-case (`primary-50`, `ultra-wide`), because they become CSS variables. Util names under `custom` are camelCase (`dropShadow`), because they become `makeDropShadow`.
 - **Fonts are named by their job** (`sans`, `mono`, `display`), not their typeface, so a theme can swap Source Sans 3 for Inter behind `makeFontFamily("sans")`. `fallback` is `"sans-serif"`, `"serif"` or `"monospace"` (each becomes a full system stack) or your own CSS list. `weights` are the weights your app loads; chamfer doesn't load fonts.
 - **Text styles** (`text`) set a font, weight, size, line height and letter spacing at once. Each must use a real font, in a weight that font is loaded in. The build checks it, and so does your editor as you type: the `_generated/tokens.schema.json` the build writes lists your fonts, and each font's weights.
 - **Container queries.** `container.names` are the elements children respond to (`makeContainer("card")` on the card), and `container.widths` the widths they respond at: `makeContainerQuery({ name: "card", from: "md" })` writes `@container card (min-width: 480px)`. Queries always name their container, so one never lands on whichever container happens to be nearest. Like breakpoints, the widths are written into the queries (CSS can't use variables there), so they're the same in every theme.
 - **Layers** are listed lowest first, and each is a z-index 100 above the last (`dropdown` 100, `sticky` 200 …), leaving room for z-indexes inside a layer. Only the order is yours, so two layers can't tie and nobody reaches for 9999. Elements in the browser's top layer (`<dialog>` opened with `showModal()`, popovers) sit above every z-index.
 - **Motion respects reduced motion for you.** Under `prefers-reduced-motion: reduce`, root.css drops every duration to 0.01ms (not 0, which would never fire `transitionend`), so anything built with `makeDuration` or `makeTransition` stops moving. Fades stop too. Keyframe animations take `makeDuration` the same way: `animation: fade-in ${makeDuration("slow")} ${makeEasing("enter")}`.
+- **The focus ring is an outline,** so it follows `border-radius`, takes no space, and still shows in forced-colors mode (Windows High Contrast), where box-shadow rings vanish. Its color names a semantic role, so it can change with light and dark mode. The build warns when the ring is under 3:1 against any surface role (WCAG 1.4.11) or thinner than 2px (2.4.13). `makeFocusRing({ inset: true })` draws it inside the element, for ones a container clips.
 - **The grid.** Space steps are multiples of `base.grid`. Size values and exact space values must be too: a size of 11 on a 4px grid fails the build. Set `base.gridCheck` to `"warn"` to only warn, or to `"off"`.
 - **Semantic colors and contrast.** A semantic role picks a color per mode. Give a role `on` to say what it's drawn on, and the build warns when the pair drops below 4.5:1 (WCAG AA) in either mode:
 

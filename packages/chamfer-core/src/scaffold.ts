@@ -34,7 +34,7 @@ export async function writeProject(rootDir: string, prefix: string) {
 
 // ---- chamfer add util --------------------------------------------------------
 
-/** "focus-ring" | "focus_ring" | "focusRing" → "focusRing". */
+/** "drop-shadow" | "drop_shadow" | "dropShadow" → "dropShadow". */
 export function toUtilKey(name: string): string {
   return name.trim().replace(/[-_\s]+([a-zA-Z0-9])/g, (_, c: string) => c.toUpperCase());
 }
@@ -70,7 +70,7 @@ export async function addUtil(chamferDir: string, rawName: string) {
   const name = toUtilKey(rawName);
   if (!UtilNameSchema.safeParse(name).success) {
     throw new Error(
-      `"${rawName}" can't be a util name: use letters and numbers (focus-ring, elevation).`
+      `"${rawName}" can't be a util name: use letters and numbers (drop-shadow, elevation).`
     );
   }
   if (RESERVED_UTIL_NAMES.includes(name)) {

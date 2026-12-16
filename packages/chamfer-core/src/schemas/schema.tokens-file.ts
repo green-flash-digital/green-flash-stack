@@ -324,6 +324,23 @@ const MotionSchema = z
   .prefault({})
   .describe("Durations and easings for transitions.");
 
+// ---- focus ring -------------------------------------------------------------
+
+const FocusRingSchema = z
+  .strictObject({
+    color: TokenNameSchema.describe(
+      "A semantic role (so the ring follows light/dark mode) or a palette color. Needs 3:1 against every surface role."
+    ),
+    width: z
+      .number()
+      .min(1)
+      .default(2)
+      .describe("Thickness in px. 2 or more meets WCAG 2.4.13 (AAA)."),
+    offset: z.number().min(0).default(2).describe("Gap between the element and the ring, in px.")
+  })
+  .optional()
+  .describe("The focus ring, for makeFocusRing: an outline shown on :focus-visible.");
+
 // ---- themes -----------------------------------------------------------------
 //
 // Overrides are partial, so they're checked after merging: the build lays a
@@ -349,6 +366,7 @@ const ThemeSchema = z
     breakpoint: override("breakpoint"),
     radius: override("radius"),
     motion: override("motion"),
+    focusRing: override("focusRing"),
     font: override("font"),
     text: override("text"),
     custom: override("custom"),
@@ -384,6 +402,7 @@ export const TokensFileSchema = z
       .default({})
       .describe("Corner radii in px (sm, md, full), for makeRadius. 9999 makes a pill."),
     motion: MotionSchema,
+    focusRing: FocusRingSchema,
     layer: z
       .array(TokenNameSchema)
       .default([])

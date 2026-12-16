@@ -48,7 +48,8 @@ export const button = `
   box-shadow: ${makeElevation("low")};
   max-width: ${makeLayout("max-width")};
   ${makeTruncate()}
-  &:focus-visible { ${makeFocusRing("secondary", "lg")} }
+  &:focus-visible { ${makeFocusRing()} }
+  .row:focus-visible { ${makeFocusRing({ inset: true })} }
   ${makeResponsive({ from: "tablet", to: "ultra-wide" })} { ${makeTruncate(2)} }
 `;
 
@@ -111,10 +112,8 @@ makeDuration("medium");
 makeEasing("bounce");
 // @ts-expect-error: makeTransition's duration and easing are typed
 makeTransition("opacity", "base", "bounce");
-// @ts-expect-error: makeFocusRing's colors are typed…
-makeFocusRing("tertiary", "md");
-// @ts-expect-error: …and its radii
-makeFocusRing("primary", "xl");
+// @ts-expect-error: the ring's color is in tokens.json, not an argument
+makeFocusRing("primary");
 // @ts-expect-error: makeTruncate takes a line count
 makeTruncate("2");
 // @ts-expect-error: no "caption" text style

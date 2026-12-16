@@ -10,6 +10,7 @@ import {
   utilFileContents,
   writeProject
 } from "../src/Chamfer.js";
+import { focusRing } from "../src/runtime/built-ins/makeFocusRing.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tests = path.resolve(__dirname, "../src/__tests__");
@@ -30,17 +31,19 @@ try {
   const { chamferDir } = await writeProject(tmp, "acme");
   const again = await writeProject(tmp, "acme");
   if (again.skipped[0] !== "tokens.json") fail("writeProject overwrote tokens.json");
-  const { name, util, file } = await addUtil(chamferDir, "focus-ring");
-  if (name !== "focusRing" || util !== "makeFocusRing") fail(`addUtil named it ${name} / ${util}`);
+  const { name, util, file } = await addUtil(chamferDir, "drop-shadow");
+  if (name !== "dropShadow" || util !== "makeDropShadow")
+    fail(`addUtil named it ${name} / ${util}`);
   const tokens = JSON.parse(await readFile(path.resolve(chamferDir, "tokens.json"), "utf8"));
   if (!TokensFileSchema.safeParse(tokens).success) fail("scaffolded tokens.json doesn't validate");
-  if (JSON.stringify(tokens.custom) !== '{"focusRing":{}}')
-    fail("addUtil didn't add custom.focusRing");
-  if ((await readFile(file, "utf8")) !== utilFileContents("focusRing", "acme")) {
-    fail("addUtil wrote an unexpected utils/focusRing.ts");
+  if (JSON.stringify(tokens.custom) !== '{"dropShadow":{}}')
+    fail("addUtil didn't add custom.dropShadow");
+  if ((await readFile(file, "utf8")) !== utilFileContents("dropShadow", "acme")) {
+    fail("addUtil wrote an unexpected utils/dropShadow.ts");
   }
   for (const [bad, why] of [
-    ["focus-ring", "duplicate"],
+    ["drop-shadow", "duplicate"],
+    ["focus-ring", "built-in name"],
     ["color", "built-in name"],
     ["rem", "built-in util"],
     ["2x", "not camelCase"]
@@ -79,11 +82,13 @@ for (const expected of [
   "--documints-easing-enter: cubic-bezier(0, 0, 0, 1);",
   "--documints-duration-base: 300ms;",
   "@media (prefers-reduced-motion: reduce)",
-  "--documints-duration-slow: 0.01ms;"
+  "--documints-duration-slow: 0.01ms;",
+  "--documints-focus-ring-color: var(--documints-semantic-interactive);",
+  "--documints-focus-ring-width: 2px;"
 ]) {
   if (!rootCss.includes(expected)) fail(`root.css is missing ${expected}`);
 }
-const { makeContainer, makeContainerQuery, makeTransition } = await import(
+const { makeContainer, makeContainerQuery, makeFocusRing, makeTransition } = await import(
   path.resolve(generated, "index.ts")
 );
 if (makeContainer("card") !== "container: card / inline-size;")
@@ -99,6 +104,41 @@ if (
   fail(`makeTransition wrote ${fade}`);
 if (rootCss.lastIndexOf("prefers-reduced-motion") < rootCss.lastIndexOf('[data-theme="glass"]'))
   fail("root.css's reduced-motion block must come after the theme blocks");
+
+const inset = makeFocusRing({ inset: true });
+if (
+  inset !==
+  "outline: var(--documints-focus-ring-width) solid var(--documints-focus-ring-color); outline-offset: calc(-1 * (var(--documints-focus-ring-width) + var(--documints-focus-ring-offset)));"
+)
+  fail(`makeFocusRing wrote ${inset}`);
+
+// The focus ring is checked: a real color, 3:1 on every surface, 2px
+const ringConfig = TokensFileSchema.parse({
+  prefix: "x",
+  color: {
+    palette: { ink: { hex: "#111111" }, paper: { hex: "#ffffff" }, mist: { hex: "#eeeeee" } }
+  },
+  semantic: {
+    page: { light: "paper", dark: "ink" },
+    text: { light: "ink", dark: "paper", on: "page" }
+  },
+  focusRing: { color: "mist", width: 1 }
+});
+const ringCodes = focusRing.check!({
+  config: ringConfig,
+  vars: {},
+  all: { color: { ink: "#111111", paper: "#ffffff", mist: "#eeeeee" } },
+  mode: "light"
+}).map((p) => p.code);
+if (JSON.stringify(ringCodes) !== '["focus-ring-thin","focus-ring-contrast"]')
+  fail(`focus ring check found ${JSON.stringify(ringCodes)}`);
+const unknown = focusRing.check!({
+  config: { ...ringConfig, focusRing: { color: "nope", width: 2, offset: 2 } },
+  vars: {},
+  all: { color: {} },
+  mode: "light"
+});
+if (unknown[0]?.code !== "focus-ring-unknown-color") fail("focus ring accepted an unknown color");
 
 // Easings are checked
 const easingIssues = TokensFileSchema.safeParse({

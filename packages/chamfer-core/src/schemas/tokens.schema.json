@@ -33,7 +33,11 @@
         "gridCheck": {
           "default": "error",
           "type": "string",
-          "enum": ["error", "warn", "off"],
+          "enum": [
+            "error",
+            "warn",
+            "off"
+          ],
           "description": "What happens when a size or space value isn't a multiple of `grid`: fail the build, warn, or nothing."
         }
       },
@@ -64,7 +68,11 @@
                   "maximum": 0.22
                 }
               },
-              "required": ["type", "lightness", "chroma"]
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
             },
             {
               "type": "object",
@@ -84,7 +92,11 @@
                   "maximum": 0.1
                 }
               },
-              "required": ["type", "lightness", "chroma"]
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
             },
             {
               "type": "object",
@@ -104,7 +116,11 @@
                   "maximum": 0.1
                 }
               },
-              "required": ["type", "lightness", "chroma"]
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
             },
             {
               "type": "object",
@@ -124,7 +140,11 @@
                   "maximum": 0.02
                 }
               },
-              "required": ["type", "lightness", "chroma"]
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
             },
             {
               "type": "object",
@@ -144,7 +164,11 @@
                   "maximum": 0.28
                 }
               },
-              "required": ["type", "lightness", "chroma"]
+              "required": [
+                "type",
+                "lightness",
+                "chroma"
+              ]
             }
           ]
         },
@@ -186,7 +210,9 @@
                     ]
                   }
                 },
-                "required": ["hue"],
+                "required": [
+                  "hue"
+                ],
                 "additionalProperties": false
               },
               {
@@ -228,7 +254,9 @@
                     ]
                   }
                 },
-                "required": ["hex"],
+                "required": [
+                  "hex"
+                ],
                 "additionalProperties": false
               }
             ]
@@ -263,7 +291,10 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           }
         },
-        "required": ["light", "dark"],
+        "required": [
+          "light",
+          "dark"
+        ],
         "additionalProperties": false
       }
     },
@@ -282,7 +313,9 @@
               "description": "How many grid steps: 10 on a 4px grid gives 4, 8 … 40."
             }
           },
-          "required": ["steps"],
+          "required": [
+            "steps"
+          ],
           "additionalProperties": false
         },
         {
@@ -298,7 +331,9 @@
               "description": "Exact px values. Checked against the grid."
             }
           },
-          "required": ["values"],
+          "required": [
+            "values"
+          ],
           "additionalProperties": false
         }
       ]
@@ -411,6 +446,33 @@
       },
       "additionalProperties": false
     },
+    "focusRing": {
+      "description": "The focus ring, for makeFocusRing: an outline shown on :focus-visible.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "A semantic role (so the ring follows light/dark mode) or a palette color. Needs 3:1 against every surface role."
+        },
+        "width": {
+          "default": 2,
+          "description": "Thickness in px. 2 or more meets WCAG 2.4.13 (AAA).",
+          "type": "number",
+          "minimum": 1
+        },
+        "offset": {
+          "default": 2,
+          "description": "Gap between the element and the ring, in px.",
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "color"
+      ],
+      "additionalProperties": false
+    },
     "layer": {
       "default": [],
       "description": "Stacking layers, lowest first (dropdown, sticky, modal, toast, tooltip), for makeLayer. Each is a z-index 100 above the last.",
@@ -462,7 +524,10 @@
             "description": "The weights your app loads this typeface in. Text styles may only use these."
           }
         },
-        "required": ["name", "weights"],
+        "required": [
+          "name",
+          "weights"
+        ],
         "additionalProperties": false
       }
     },
@@ -521,7 +586,12 @@
             ]
           }
         },
-        "required": ["font", "weight", "size", "lineHeight"],
+        "required": [
+          "font",
+          "weight",
+          "size",
+          "lineHeight"
+        ],
         "additionalProperties": false
       }
     },
@@ -621,6 +691,12 @@
             "properties": {},
             "additionalProperties": {}
           },
+          "focusRing": {
+            "description": "Overrides for focusRing; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
           "font": {
             "description": "Overrides for font; anything left out is inherited.",
             "type": "object",
@@ -658,6 +734,8 @@
       }
     }
   },
-  "required": ["prefix"],
+  "required": [
+    "prefix"
+  ],
   "additionalProperties": false
 }
