@@ -1,11 +1,11 @@
 import { gradeContrast } from "../../color/contrast.js";
 import {
   cssVarName,
-  defineUtil,
   type CSSVars,
   type UtilProblem,
   type TokenMap,
-  type UtilHelpers
+  type UtilHelpers,
+  type UtilDefinition
 } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -32,7 +32,7 @@ export const createMakeFocusRing =
     return `outline: ${v("width")} solid ${v("color")}; outline-offset: ${offset};`;
   };
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** WCAG 2.4.13 Focus Appearance (AAA) asks for a ring at least this thick. */
 export const FOCUS_RING_MIN_WIDTH = 2;
@@ -56,7 +56,7 @@ export function surfaceRoles(semantic: Record<string, { on?: string }>): string[
  * Contrast), where box-shadows vanish. tokens.json `focusRing.color` names a
  * semantic role (so the ring follows light/dark) or a palette color.
  */
-export const focusRing = /* @__PURE__ */ defineUtil({
+export const focusRing: UtilDefinition<CSSVars, MakeFocusRing> = {
   name: "focusRing",
   toVars: ({ prefix, focusRing, semantic }): CSSVars => {
     if (!focusRing) return {};
@@ -110,4 +110,4 @@ export const focusRing = /* @__PURE__ */ defineUtil({
     }
     return problems;
   }
-});
+};

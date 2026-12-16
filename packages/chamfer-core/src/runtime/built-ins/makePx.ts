@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -10,11 +10,11 @@ export const createMakePx =
   (value) =>
     `${value}px`;
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makePx(12)` → `12px` */
-export const px = /* @__PURE__ */ defineUtil({
+export const px: UtilDefinition<CSSVars, MakePx> = {
   name: "px",
-  toVars: (): CSSVars => ({}),
+  toVars: () => ({}),
   toUtil: createMakePx
-});
+};

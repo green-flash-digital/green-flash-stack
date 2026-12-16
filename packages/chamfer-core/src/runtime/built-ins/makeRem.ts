@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -10,11 +10,11 @@ export const createMakeRem =
   (px) =>
     `${px / config.base.fontSize}rem`;
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makeRem(24)` → `1.5rem`. Owns `base`: the root font size and the grid. */
-export const rem = /* @__PURE__ */ defineUtil({
+export const rem: UtilDefinition<CSSVars, MakeRem> = {
   name: "base",
-  toVars: ({ base }): CSSVars => ({ "font-size": `${base.fontSize}px`, grid: `${base.grid}px` }),
+  toVars: ({ base }) => ({ "font-size": `${base.fontSize}px`, grid: `${base.grid}px` }),
   toUtil: createMakeRem
-});
+};

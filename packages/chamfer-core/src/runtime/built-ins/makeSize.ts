@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 import { checkGrid } from "./grid.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -16,10 +16,10 @@ export const createMakeSize =
   (name, options) =>
     cssVar(`${name}-${options?.unit ?? "rem"}`);
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makeSize("button")` → rem; `makeSize("button", { unit: "px" })` → px */
-export const size = /* @__PURE__ */ defineUtil({
+export const size: UtilDefinition<CSSVars, MakeSize> = {
   name: "size",
   toVars: ({ base, size }) => {
     const vars: CSSVars = {};
@@ -35,4 +35,4 @@ export const size = /* @__PURE__ */ defineUtil({
       config,
       Object.entries(config.size).map(([name, px]) => [`size.${name}`, px])
     )
-});
+};

@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -10,10 +10,10 @@ export const createMakeRadius =
   (name) =>
     cssVar(name);
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makeRadius("md")` → `var(--p-radius-md)`; tokens.json `radius` is px (9999 for a pill). */
-export const radius = /* @__PURE__ */ defineUtil({
+export const radius: UtilDefinition<CSSVars, MakeRadius> = {
   name: "radius",
   toVars: ({ radius }) => {
     const vars: CSSVars = {};
@@ -21,4 +21,4 @@ export const radius = /* @__PURE__ */ defineUtil({
     return vars;
   },
   toUtil: createMakeRadius
-});
+};

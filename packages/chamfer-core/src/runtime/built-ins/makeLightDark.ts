@@ -1,9 +1,9 @@
 import {
-  defineUtil,
   type CSSVars,
   cssVarName,
   type TokenMap,
-  type UtilHelpers
+  type UtilHelpers,
+  type UtilDefinition
 } from "../define.js";
 import { withOpacity } from "./shared.js";
 
@@ -27,14 +27,14 @@ export const createMakeLightDark = (_vars: CSSVars, { prefix }: UtilHelpers): Ma
   return (light, dark) => `light-dark(${resolve(light)}, ${resolve(dark)})`;
 };
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /**
  * A typed `light-dark()`: `makeLightDark("neutral-50", ["neutral-900", { opacity: 0.8 }])`.
  * Needs `color-scheme` on a containing element. Chrome 123+, Firefox 120+, Safari 17.5+.
  */
-export const lightDark = /* @__PURE__ */ defineUtil({
+export const lightDark: UtilDefinition<CSSVars, MakeLightDark> = {
   name: "lightDark",
-  toVars: (): CSSVars => ({}),
+  toVars: () => ({}),
   toUtil: createMakeLightDark
-});
+};

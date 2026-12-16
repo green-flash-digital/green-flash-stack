@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -46,14 +46,14 @@ export const createMakeContainerQuery =
     return `@container ${name} ${[min, max].filter(Boolean).join(" and ")}`;
   };
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /**
  * `makeContainer("card")` → `container: card / inline-size;`, on the element
  * whose width its children respond to. Containers are named, so a query
  * never lands on whichever container happens to be nearest.
  */
-export const container = /* @__PURE__ */ defineUtil({
+export const container: UtilDefinition<CSSVars, MakeContainer> = {
   name: "container",
   toVars: ({ container }) => {
     const vars: CSSVars = {};
@@ -62,15 +62,15 @@ export const container = /* @__PURE__ */ defineUtil({
     return vars;
   },
   toUtil: createMakeContainer
-});
+};
 
 /**
  * `makeContainerQuery({ name: "card", from: "md" })` →
  * `@container card (min-width: 480px)`. Like media queries, container
  * queries can't use var(), so this writes the widths themselves.
  */
-export const containerQuery = /* @__PURE__ */ defineUtil({
+export const containerQuery: UtilDefinition<CSSVars, MakeContainerQuery> = {
   name: "containerQuery",
-  toVars: (): CSSVars => ({}),
+  toVars: () => ({}),
   toUtil: createMakeContainerQuery
-});
+};

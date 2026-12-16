@@ -1,10 +1,10 @@
 import { gradeContrast } from "../../color/contrast.js";
 import {
-  defineUtil,
   type CSSVars,
   type UtilProblem,
   type TokenMap,
-  type UtilHelpers
+  type UtilHelpers,
+  type UtilDefinition
 } from "../define.js";
 import { withOpacity, type OpacityOptions } from "./shared.js";
 
@@ -21,10 +21,10 @@ export const createMakeSemanticColor =
   (role, options) =>
     withOpacity(cssVar(role), options?.opacity);
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makeSemanticColor("text")`: a role whose color switches with light/dark mode. */
-export const semanticColor = /* @__PURE__ */ defineUtil({
+export const semanticColor: UtilDefinition<CSSVars, MakeSemanticColor> = {
   name: "semantic",
   toVars: ({ prefix, semantic }) => {
     const vars: CSSVars = {};
@@ -75,4 +75,4 @@ export const semanticColor = /* @__PURE__ */ defineUtil({
     }
     return diagnostics;
   }
-});
+};

@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -81,11 +81,11 @@ function resetCss(element: ResetElement): string {
   }
 }
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makeReset("button")`: CSS that strips an element's browser defaults. */
-export const reset = /* @__PURE__ */ defineUtil({
+export const reset: UtilDefinition<CSSVars, MakeReset> = {
   name: "reset",
-  toVars: (): CSSVars => ({}),
+  toVars: () => ({}),
   toUtil: createMakeReset
-});
+};

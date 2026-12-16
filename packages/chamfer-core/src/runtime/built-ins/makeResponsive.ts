@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -20,10 +20,10 @@ export const createMakeResponsive =
     return `@media ${[min, max].filter(Boolean).join(" and ")}`;
   };
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makeResponsive({ from: "tablet" })` → `@media (min-width: 768px)` */
-export const responsive = /* @__PURE__ */ defineUtil({
+export const responsive: UtilDefinition<CSSVars, MakeResponsive> = {
   name: "breakpoint",
   toVars: ({ breakpoint }) => {
     const vars: CSSVars = {};
@@ -32,4 +32,4 @@ export const responsive = /* @__PURE__ */ defineUtil({
   },
   // Media queries can't use var(), so this reads the values themselves.
   toUtil: createMakeResponsive
-});
+};

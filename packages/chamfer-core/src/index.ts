@@ -9,10 +9,11 @@
  *   your `_generated/index.js`.
  *
  * Safe anywhere and tree-shakable. Each built-in file holds its runtime
- * half (`createMake*`, imported from here) and its build half (its
- * `defineUtil(...)` definition, marked @__PURE__, with toVars and checks).
- * With `sideEffects: false`, an app keeps only the runtime half of the
- * utils it imports; the size test in scripts/ fails the build if not.
+ * half (`createMake*`, re-exported here) and its build half: a plain
+ * `UtilDefinition` object with toVars and checks. A plain object can't have
+ * side effects, so with `sideEffects: false` an app keeps only the runtime
+ * half of the utils it imports. The size test in scripts/ fails the build
+ * if that ever stops being true.
  */
 export { defineUtil } from "./runtime/define.js";
 export type {

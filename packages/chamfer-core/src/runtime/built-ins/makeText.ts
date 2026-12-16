@@ -1,10 +1,10 @@
 import { letterSpacingEm } from "../../schemas/schema.tokens-file.js";
 import {
   cssVarName,
-  defineUtil,
   type CSSVars,
   type TokenMap,
-  type UtilHelpers
+  type UtilHelpers,
+  type UtilDefinition
 } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -24,14 +24,14 @@ export const createMakeText =
       ";\n  "
     );
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /**
  * `makeText("heading")` → the `font` shorthand (weight, size/line height,
  * family) plus `letter-spacing`, which the shorthand can't hold, as
  * declarations for a CSS block.
  */
-export const text = /* @__PURE__ */ defineUtil({
+export const text: UtilDefinition<CSSVars, MakeText> = {
   name: "text",
   toVars: ({ prefix, base, text }) => {
     const vars: CSSVars = {};
@@ -44,4 +44,4 @@ export const text = /* @__PURE__ */ defineUtil({
     return vars;
   },
   toUtil: createMakeText
-});
+};

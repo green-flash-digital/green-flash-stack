@@ -1,5 +1,6 @@
 /**
- * The built-in utils: each is a `defineUtil`, like yours, in its own file,
+ * The built-in utils, each in its own file: `createMake<Name>` (what apps
+ * run) and a `UtilDefinition` object, the same shape as your `defineUtil`,
  * with an exported type named after it (`makeColor` → `MakeColor<Tokens>`)
  * that the generated file uses to type it by the project's token names.
  * Keyed by util name; the order is the build order and the CSS order.

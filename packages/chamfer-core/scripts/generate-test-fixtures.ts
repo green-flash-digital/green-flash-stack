@@ -139,7 +139,8 @@ if (unknown[0]?.code !== "focus-ring-unknown-color") fail("focus ring accepted a
 
 // Apps bundle only the utils they use: each built-in's runtime half, never
 // its build half (toVars, checks) or what that imports (zod, chroma). This
-// breaks if a definition loses its @__PURE__ mark or core its sideEffects: false.
+// breaks if a definition stops being a plain object (a call such as
+// defineUtil(...) can't be dropped) or core loses sideEffects: false.
 async function bundleApp(utils: string[]) {
   const result = await bundle({
     stdin: {

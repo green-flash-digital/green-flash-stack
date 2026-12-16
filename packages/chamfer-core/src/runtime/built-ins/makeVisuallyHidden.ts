@@ -1,4 +1,4 @@
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -32,15 +32,15 @@ export const createMakeVisuallyHidden =
     `
       : VISUALLY_HIDDEN;
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /**
  * Hides an element visually while keeping it available to screen readers.
  * With `focusable: true` it shows again while it (or anything inside it) has
  * focus, e.g. a "Skip to content" link.
  */
-export const visuallyHidden = /* @__PURE__ */ defineUtil({
+export const visuallyHidden: UtilDefinition<CSSVars, MakeVisuallyHidden> = {
   name: "visuallyHidden",
-  toVars: (): CSSVars => ({}),
+  toVars: () => ({}),
   toUtil: createMakeVisuallyHidden
-});
+};

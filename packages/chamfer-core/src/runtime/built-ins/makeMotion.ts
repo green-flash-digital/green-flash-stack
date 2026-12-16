@@ -1,9 +1,9 @@
 import {
-  defineUtil,
   type CSSVars,
   cssVarName,
   type TokenMap,
-  type UtilHelpers
+  type UtilHelpers,
+  type UtilDefinition
 } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -46,7 +46,7 @@ export const createMakeTransition =
     return list.map((property) => `${property} ${timing}`).join(", ");
   };
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /**
  * What every duration becomes under `prefers-reduced-motion: reduce`.
@@ -60,7 +60,7 @@ export const REDUCED_DURATION = "0.01ms";
  * `motion.duration` is ms. Under reduced motion every duration drops to
  * 0.01ms in root.css, so anything built from these respects it.
  */
-export const duration = /* @__PURE__ */ defineUtil({
+export const duration: UtilDefinition<CSSVars, MakeDuration> = {
   name: "duration",
   toVars: ({ motion }) => {
     const vars: CSSVars = {};
@@ -68,22 +68,22 @@ export const duration = /* @__PURE__ */ defineUtil({
     return vars;
   },
   toUtil: createMakeDuration
-});
+};
 
 /** `makeEasing("enter")` → `var(--p-easing-enter)`, a timing function. */
-export const easing = /* @__PURE__ */ defineUtil({
+export const easing: UtilDefinition<CSSVars, MakeEasing> = {
   name: "easing",
   toVars: ({ motion }) => ({ ...motion.easing }),
   toUtil: createMakeEasing
-});
+};
 
 /**
  * `makeTransition(["opacity", "transform"], "base", "standard")` →
  * `opacity var(--p-duration-base) var(--p-easing-standard), transform …`,
  * the value for `transition:`.
  */
-export const transition = /* @__PURE__ */ defineUtil({
+export const transition: UtilDefinition<CSSVars, MakeTransition> = {
   name: "transition",
-  toVars: (): CSSVars => ({}),
+  toVars: () => ({}),
   toUtil: createMakeTransition
-});
+};

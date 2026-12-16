@@ -1,9 +1,9 @@
 import {
-  defineUtil,
   type Config,
   type CSSVars,
   type TokenMap,
-  type UtilHelpers
+  type UtilHelpers,
+  type UtilDefinition
 } from "../define.js";
 import { checkGrid } from "./grid.js";
 
@@ -22,7 +22,7 @@ export const createMakeSpace =
   (px, options) =>
     cssVar(`${px}-${options?.unit ?? "rem"}`);
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 const stepsOf = ({ base, space }: Config) =>
   "values" in space
@@ -30,7 +30,7 @@ const stepsOf = ({ base, space }: Config) =>
     : Array.from({ length: space.steps }, (_, i) => base.grid * (i + 1));
 
 /** `makeSpace(8)` → rem; `makeSpace(8, { unit: "px" })` → px */
-export const space = /* @__PURE__ */ defineUtil({
+export const space: UtilDefinition<CSSVars, MakeSpace> = {
   name: "space",
   /** Grid steps (or exact values), each as px and rem. */
   toVars: (config) => {
@@ -49,4 +49,4 @@ export const space = /* @__PURE__ */ defineUtil({
           config.space.values.map((px, i) => [`space.values.${i}`, px])
         )
       : []
-});
+};

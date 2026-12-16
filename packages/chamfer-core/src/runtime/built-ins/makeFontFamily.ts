@@ -1,5 +1,5 @@
 import { FONT_FALLBACKS } from "../../schemas/schema.tokens-file.js";
-import { defineUtil, type CSSVars, type TokenMap, type UtilHelpers } from "../define.js";
+import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -9,10 +9,10 @@ export type MakeFontFamily<T extends TokenMap = TokenMap> = (font: T["fontFamily
 export const createMakeFontFamily = (_vars: CSSVars, { cssVar }: UtilHelpers): MakeFontFamily =>
   cssVar;
 
-// ---- at build time: the definition (tree-shaken out of apps) -----------------
+// ---- at build time: the definition (a plain object, so apps drop it) ---------
 
 /** `makeFontFamily("sans")`: the font's typeface, then its fallback stack. */
-export const fontFamily = /* @__PURE__ */ defineUtil({
+export const fontFamily: UtilDefinition<CSSVars, MakeFontFamily> = {
   name: "fontFamily",
   toVars: ({ font }) => {
     const vars: CSSVars = {};
@@ -23,4 +23,4 @@ export const fontFamily = /* @__PURE__ */ defineUtil({
     return vars;
   },
   toUtil: createMakeFontFamily
-});
+};
