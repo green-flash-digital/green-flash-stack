@@ -27,9 +27,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "engines": {
-    "node": ">=22.13.0"
-  },
   "scripts": {
     "dev:cli": "yarn fizmoo dev",
     "dev:docs": "yarn build:cli && yarn documints dev",
@@ -95,5 +92,8 @@
     "storybook": "10.5.0",
     "typescript": "6.0.3",
     "wrangler": "4.110.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

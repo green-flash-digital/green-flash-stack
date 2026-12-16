@@ -14,9 +14,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "engines": {
-    "node": ">=22.13.0"
-  },
   "scripts": {
     "build": "react-router build && yarn tsc --project tsconfig.studio-server.json",
     "dev": "NODE_ENV=development yarn tsx ./scripts/dev.ts",
@@ -57,5 +54,8 @@
     "vite": "8.1.4",
     "vite-plugin-devtools-json": "1.0.0",
     "vitest": "4.1.10"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }
