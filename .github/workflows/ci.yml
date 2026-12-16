@@ -45,7 +45,10 @@ jobs:
 
       # Fails when packages changed but the PR has no changeset at all. For a
       # change that shouldn't release anything: `yarn changeset add --empty`.
+      # Skipped on the version PR (changesets/action's branch), which bumps
+      # packages by consuming the changesets, so it never has any.
       - name: Check for Changesets
+        if: github.head_ref != 'changeset-release/main'
         run: yarn changeset status --since=origin/main
 
       - name: Check Formatting
