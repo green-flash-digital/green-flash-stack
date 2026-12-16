@@ -33,11 +33,7 @@
         "gridCheck": {
           "default": "error",
           "type": "string",
-          "enum": [
-            "error",
-            "warn",
-            "off"
-          ],
+          "enum": ["error", "warn", "off"],
           "description": "What happens when a size or space value isn't a multiple of `grid`: fail the build, warn, or nothing."
         }
       },
@@ -68,11 +64,7 @@
                   "maximum": 0.22
                 }
               },
-              "required": [
-                "type",
-                "lightness",
-                "chroma"
-              ]
+              "required": ["type", "lightness", "chroma"]
             },
             {
               "type": "object",
@@ -92,11 +84,7 @@
                   "maximum": 0.1
                 }
               },
-              "required": [
-                "type",
-                "lightness",
-                "chroma"
-              ]
+              "required": ["type", "lightness", "chroma"]
             },
             {
               "type": "object",
@@ -116,11 +104,7 @@
                   "maximum": 0.1
                 }
               },
-              "required": [
-                "type",
-                "lightness",
-                "chroma"
-              ]
+              "required": ["type", "lightness", "chroma"]
             },
             {
               "type": "object",
@@ -140,11 +124,7 @@
                   "maximum": 0.02
                 }
               },
-              "required": [
-                "type",
-                "lightness",
-                "chroma"
-              ]
+              "required": ["type", "lightness", "chroma"]
             },
             {
               "type": "object",
@@ -164,11 +144,7 @@
                   "maximum": 0.28
                 }
               },
-              "required": [
-                "type",
-                "lightness",
-                "chroma"
-              ]
+              "required": ["type", "lightness", "chroma"]
             }
           ]
         },
@@ -210,9 +186,7 @@
                     ]
                   }
                 },
-                "required": [
-                  "hue"
-                ],
+                "required": ["hue"],
                 "additionalProperties": false
               },
               {
@@ -254,9 +228,7 @@
                     ]
                   }
                 },
-                "required": [
-                  "hex"
-                ],
+                "required": ["hex"],
                 "additionalProperties": false
               }
             ]
@@ -291,10 +263,7 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           }
         },
-        "required": [
-          "light",
-          "dark"
-        ],
+        "required": ["light", "dark"],
         "additionalProperties": false
       }
     },
@@ -313,9 +282,7 @@
               "description": "How many grid steps: 10 on a 4px grid gives 4, 8 … 40."
             }
           },
-          "required": [
-            "steps"
-          ],
+          "required": ["steps"],
           "additionalProperties": false
         },
         {
@@ -331,9 +298,7 @@
               "description": "Exact px values. Checked against the grid."
             }
           },
-          "required": [
-            "values"
-          ],
+          "required": ["values"],
           "additionalProperties": false
         }
       ]
@@ -413,6 +378,39 @@
         "minimum": 0
       }
     },
+    "motion": {
+      "description": "Durations and easings for transitions.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "duration": {
+          "default": {},
+          "description": "Durations in ms (fast, base, slow), for makeDuration and makeTransition. Under prefers-reduced-motion they all drop to 0.01ms.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "easing": {
+          "default": {},
+          "description": "Timing functions (standard, enter, exit), for makeEasing and makeTransition.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "layer": {
       "default": [],
       "description": "Stacking layers, lowest first (dropdown, sticky, modal, toast, tooltip), for makeLayer. Each is a z-index 100 above the last.",
@@ -464,10 +462,7 @@
             "description": "The weights your app loads this typeface in. Text styles may only use these."
           }
         },
-        "required": [
-          "name",
-          "weights"
-        ],
+        "required": ["name", "weights"],
         "additionalProperties": false
       }
     },
@@ -526,12 +521,7 @@
             ]
           }
         },
-        "required": [
-          "font",
-          "weight",
-          "size",
-          "lineHeight"
-        ],
+        "required": ["font", "weight", "size", "lineHeight"],
         "additionalProperties": false
       }
     },
@@ -625,6 +615,12 @@
             "properties": {},
             "additionalProperties": {}
           },
+          "motion": {
+            "description": "Overrides for motion; anything left out is inherited.",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
           "font": {
             "description": "Overrides for font; anything left out is inherited.",
             "type": "object",
@@ -662,8 +658,6 @@
       }
     }
   },
-  "required": [
-    "prefix"
-  ],
+  "required": ["prefix"],
   "additionalProperties": false
 }

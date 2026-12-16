@@ -74,6 +74,7 @@ Each section has a built-in util:
 | `container`     | `makeContainerQuery` | `makeContainerQuery({ name: "card", from: "md" })`         |
 | `radius`        | `makeRadius`         | `makeRadius("md")` (px; 9999 for a pill)                   |
 | `layer`         | `makeLayer`          | `z-index: ${makeLayer("modal")}`                           |
+| `motion`        | `makeDuration`, `makeEasing`, `makeTransition` | `transition: ${makeTransition(["opacity", "transform"], "base", "standard")}` |
 | `font`          | `makeFontFamily`     | `makeFontFamily("sans")`                                   |
 | `font`          | `makeFontWeight`     | `makeFontWeight("bold")`                                   |
 | `text`          | `makeText`           | `makeText("heading")` (font + letter-spacing)              |
@@ -103,6 +104,10 @@ Each section has a built-in util:
   "container": { "names": ["card", "sidebar"], "widths": { "sm": 320, "md": 480, "lg": 640 } },
   "radius": { "sm": 4, "md": 8, "full": 9999 },
   "layer": ["dropdown", "sticky", "modal", "toast", "tooltip"], // lowest first
+  "motion": {
+    "duration": { "fast": 120, "base": 200, "slow": 320 }, // ms
+    "easing": { "standard": "cubic-bezier(0.2, 0, 0, 1)", "enter": "cubic-bezier(0, 0, 0, 1)" }
+  },
   "font": {
     "sans": { "name": "Source Sans 3", "fallback": "sans-serif", "weights": ["regular", "bold"] },
     "mono": { "name": "JetBrains Mono", "fallback": "monospace", "weights": ["regular"] }
@@ -127,6 +132,7 @@ Each section has a built-in util:
 - **Text styles** (`text`) set a font, weight, size, line height and letter spacing at once. Each must use a real font, in a weight that font is loaded in. The build checks it, and so does your editor as you type: the `_generated/tokens.schema.json` the build writes lists your fonts, and each font's weights.
 - **Container queries.** `container.names` are the elements children respond to (`makeContainer("card")` on the card), and `container.widths` the widths they respond at: `makeContainerQuery({ name: "card", from: "md" })` writes `@container card (min-width: 480px)`. Queries always name their container, so one never lands on whichever container happens to be nearest. Like breakpoints, the widths are written into the queries (CSS can't use variables there), so they're the same in every theme.
 - **Layers** are listed lowest first, and each is a z-index 100 above the last (`dropdown` 100, `sticky` 200 …), leaving room for z-indexes inside a layer. Only the order is yours, so two layers can't tie and nobody reaches for 9999. Elements in the browser's top layer (`<dialog>` opened with `showModal()`, popovers) sit above every z-index.
+- **Motion respects reduced motion for you.** Under `prefers-reduced-motion: reduce`, root.css drops every duration to 0.01ms (not 0, which would never fire `transitionend`), so anything built with `makeDuration` or `makeTransition` stops moving. Fades stop too. Keyframe animations take `makeDuration` the same way: `animation: fade-in ${makeDuration("slow")} ${makeEasing("enter")}`.
 - **The grid.** Space steps are multiples of `base.grid`. Size values and exact space values must be too: a size of 11 on a 4px grid fails the build. Set `base.gridCheck` to `"warn"` to only warn, or to `"off"`.
 - **Semantic colors and contrast.** A semantic role picks a color per mode. Give a role `on` to say what it's drawn on, and the build warns when the pair drops below 4.5:1 (WCAG AA) in either mode:
 

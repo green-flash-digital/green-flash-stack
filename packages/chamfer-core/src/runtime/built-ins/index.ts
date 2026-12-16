@@ -11,6 +11,7 @@ import { fontFamily } from "./makeFontFamily.js";
 import { fontWeight } from "./makeFontWeight.js";
 import { layer } from "./makeLayer.js";
 import { lightDark } from "./makeLightDark.js";
+import { duration, easing, transition } from "./makeMotion.js";
 import { px } from "./makePx.js";
 import { radius } from "./makeRadius.js";
 import { rem } from "./makeRem.js";
@@ -34,6 +35,9 @@ export const builtIns = {
   makeContainerQuery: containerQuery,
   makeRadius: radius,
   makeLayer: layer,
+  makeDuration: duration,
+  makeEasing: easing,
+  makeTransition: transition,
   makeFontFamily: fontFamily,
   makeFontWeight: fontWeight,
   makeText: text,
@@ -56,6 +60,7 @@ export type { MakeContainer, MakeContainerQuery } from "./makeContainer.js";
 export type { MakeFontFamily } from "./makeFontFamily.js";
 export type { MakeFontWeight } from "./makeFontWeight.js";
 export type { MakeLayer } from "./makeLayer.js";
+export type { MakeDuration, MakeEasing, MakeTransition } from "./makeMotion.js";
 export type { ColorArg, MakeLightDark } from "./makeLightDark.js";
 export type { MakePx } from "./makePx.js";
 export type { MakeRadius } from "./makeRadius.js";

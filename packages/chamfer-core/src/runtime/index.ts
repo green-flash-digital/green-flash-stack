@@ -15,11 +15,14 @@ export type {
   UtilProblem
 } from "./define.js";
 export { BUILT_INS, builtIns, RESERVED_UTIL_NAMES } from "./built-ins/index.js";
+export { REDUCED_DURATION } from "./built-ins/makeMotion.js";
 export type {
   ColorArg,
   MakeColor,
   MakeContainer,
   MakeContainerQuery,
+  MakeDuration,
+  MakeEasing,
   MakeFontFamily,
   MakeFontWeight,
   MakeLayer,
@@ -33,6 +36,7 @@ export type {
   MakeSize,
   MakeSpace,
   MakeText,
+  MakeTransition,
   MakeVisuallyHidden,
   OpacityOptions,
   ResetElement

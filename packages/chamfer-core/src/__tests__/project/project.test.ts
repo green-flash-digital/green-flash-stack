@@ -14,11 +14,14 @@ import {
   makeColor,
   makeContainer,
   makeContainerQuery,
+  makeDuration,
+  makeEasing,
   makeElevation,
   makeFocusRing,
   makeFontFamily,
   makeFontWeight,
   makeText,
+  makeTransition,
   makeLayer,
   makeLayout,
   makeLightDark,
@@ -55,6 +58,8 @@ export const card = `
   z-index: ${makeLayer("sticky")};
   ${makeContainerQuery({ name: "card", from: "md" })} { .title { ${makeText("heading")}; } }
   ${makeContainerQuery({ name: "sidebar", from: "sm", to: "lg" })} { display: none; }
+  transition: ${makeTransition(["opacity", "transform"], "base", "standard")};
+  animation: fade-in ${makeDuration("slow")} ${makeEasing("enter")};
 `;
 
 export const typography = `
@@ -100,6 +105,12 @@ makeContainer("main");
 makeContainerQuery({ name: "card", from: "xl" });
 // @ts-expect-error: a container query names its container
 makeContainerQuery({ from: "md" });
+// @ts-expect-error: durations are fast | base | slow
+makeDuration("medium");
+// @ts-expect-error: no "bounce" easing
+makeEasing("bounce");
+// @ts-expect-error: makeTransition's duration and easing are typed
+makeTransition("opacity", "base", "bounce");
 // @ts-expect-error: makeFocusRing's colors are typed…
 makeFocusRing("tertiary", "md");
 // @ts-expect-error: …and its radii

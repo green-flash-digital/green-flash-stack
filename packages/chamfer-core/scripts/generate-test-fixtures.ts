@@ -74,19 +74,44 @@ for (const expected of [
   "--documints-container-width-md: 480px;",
   "--documints-radius-md: 8px;",
   "--documints-layer-dropdown: 100;",
-  "--documints-layer-tooltip: 500;"
+  "--documints-layer-tooltip: 500;",
+  "--documints-duration-base: 200ms;",
+  "--documints-easing-enter: cubic-bezier(0, 0, 0, 1);",
+  "--documints-duration-base: 300ms;",
+  "@media (prefers-reduced-motion: reduce)",
+  "--documints-duration-slow: 0.01ms;"
 ]) {
   if (!rootCss.includes(expected)) fail(`root.css is missing ${expected}`);
 }
-const { makeContainer, makeContainerQuery } = await import(path.resolve(generated, "index.ts"));
+const { makeContainer, makeContainerQuery, makeTransition } = await import(
+  path.resolve(generated, "index.ts")
+);
 if (makeContainer("card") !== "container: card / inline-size;")
   fail(`makeContainer wrote ${makeContainer("card")}`);
 const query = makeContainerQuery({ name: "sidebar", from: "sm", to: "lg" });
 if (query !== "@container sidebar (min-width: 320px) and (max-width: 639px)")
   fail(`makeContainerQuery wrote ${query}`);
+const fade = makeTransition(["opacity", "transform"], "fast", "exit");
+if (
+  fade !==
+  "opacity var(--documints-duration-fast) var(--documints-easing-exit), transform var(--documints-duration-fast) var(--documints-easing-exit)"
+)
+  fail(`makeTransition wrote ${fade}`);
+if (rootCss.lastIndexOf("prefers-reduced-motion") < rootCss.lastIndexOf('[data-theme="glass"]'))
+  fail("root.css's reduced-motion block must come after the theme blocks");
+
+// Easings are checked
+const easingIssues = TokensFileSchema.safeParse({
+  prefix: "x",
+  motion: { easing: { ok: "ease-out", bad: "cubic-bezier(1.5, 0, 0, 1)", junk: "bouncy" } }
+}).error?.issues.map((issue) => issue.path.join("."));
+if (JSON.stringify(easingIssues) !== '["motion.easing.bad","motion.easing.junk"]')
+  fail(`easing check found ${JSON.stringify(easingIssues)}`);
 
 // The project's JSON Schema knows its fonts and each font's weights
-const projectSchema = JSON.parse(await readFile(path.resolve(generated, "tokens.schema.json"), "utf8"));
+const projectSchema = JSON.parse(
+  await readFile(path.resolve(generated, "tokens.schema.json"), "utf8")
+);
 const textSchema = projectSchema.properties.text.additionalProperties;
 if (JSON.stringify(textSchema.properties.font.enum) !== '["sans","mono"]')
   fail("tokens.schema.json doesn't list the project's fonts for text.*.font");
@@ -114,5 +139,6 @@ for (const expected of [
   'text.code.font: "mono" isn\'t a font (sans).',
   'text.hero.weight: sans (Inter) isn\'t loaded in "black"; it has regular, bold.'
 ]) {
-  if (!fontIssues?.includes(expected)) fail(`expected "${expected}", got ${JSON.stringify(fontIssues)}`);
+  if (!fontIssues?.includes(expected))
+    fail(`expected "${expected}", got ${JSON.stringify(fontIssues)}`);
 }

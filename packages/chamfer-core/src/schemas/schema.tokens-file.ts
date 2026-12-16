@@ -248,7 +248,10 @@ const TextSchema = z.strictObject({
   font: TokenNameSchema.describe("Which font (a key of `font`): sans, mono…"),
   weight: FontWeightSchema.describe("One of that font's weights."),
   size: z.number().positive().describe("In px."),
-  lineHeight: z.number().positive().describe("A multiple of the size: 1.5 is one and a half lines."),
+  lineHeight: z
+    .number()
+    .positive()
+    .describe("A multiple of the size: 1.5 is one and a half lines."),
   letterSpacing: LetterSpacingSchema
 });
 
@@ -270,6 +273,56 @@ const CustomSchema = z
   .describe(
     "Values for your own utils: custom.<name> is read by .chamfer/utils/<name>.ts. Studio leaves this alone."
   );
+
+// ---- motion -----------------------------------------------------------------
+
+const EASING_KEYWORDS = [
+  "ease",
+  "ease-in",
+  "ease-out",
+  "ease-in-out",
+  "linear",
+  "step-start",
+  "step-end"
+];
+const NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
+const CUBIC_BEZIER = new RegExp(
+  String.raw`^cubic-bezier\(\s*(${NUMBER})\s*,\s*(${NUMBER})\s*,\s*(${NUMBER})\s*,\s*(${NUMBER})\s*\)$`
+);
+
+/** Why a timing function isn't valid CSS, or undefined if it is. */
+export function easingProblem(value: string): string | undefined {
+  const v = value.trim();
+  if (EASING_KEYWORDS.includes(v) || /^(linear|steps)\(.+\)$/.test(v)) return undefined;
+  const bezier = CUBIC_BEZIER.exec(v);
+  if (!bezier) return "Use a keyword (ease-out), cubic-bezier(…), linear(…) or steps(…)";
+  const [x1, x2] = [Number(bezier[1]), Number(bezier[3])];
+  if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1)
+    return "cubic-bezier's 1st and 3rd numbers are times, so they must be between 0 and 1";
+  return undefined;
+}
+
+const MotionSchema = z
+  .strictObject({
+    duration: z
+      .record(TokenNameSchema, z.number().min(0))
+      .default({})
+      .describe(
+        "Durations in ms (fast, base, slow), for makeDuration and makeTransition. Under prefers-reduced-motion they all drop to 0.01ms."
+      ),
+    easing: z
+      .record(
+        TokenNameSchema,
+        z.string().superRefine((value, ctx) => {
+          const message = easingProblem(value);
+          if (message) ctx.addIssue({ code: "custom", message });
+        })
+      )
+      .default({})
+      .describe("Timing functions (standard, enter, exit), for makeEasing and makeTransition.")
+  })
+  .prefault({})
+  .describe("Durations and easings for transitions.");
 
 // ---- themes -----------------------------------------------------------------
 //
@@ -295,6 +348,7 @@ const ThemeSchema = z
     size: override("size"),
     breakpoint: override("breakpoint"),
     radius: override("radius"),
+    motion: override("motion"),
     font: override("font"),
     text: override("text"),
     custom: override("custom"),
@@ -306,81 +360,88 @@ const ThemeSchema = z
 
 // ---- the file ---------------------------------------------------------------
 
-export const TokensFileSchema = z.strictObject({
-  $schema: z.string().optional(),
-  prefix: TokenNameSchema.describe(
-    "Prefixes every CSS variable (--<prefix>-color-primary), so they can't clash with anyone else's."
-  ),
-  base: BaseSchema,
-  color: ColorSchema,
-  semantic: z.record(TokenNameSchema, SemanticRoleSchema).default({}),
-  space: SpaceSchema,
-  size: z
-    .record(TokenNameSchema, z.number().positive())
-    .default({})
-    .describe("Heights of inline elements in px (button, input). Checked against the grid."),
-  breakpoint: z
-    .record(TokenNameSchema, z.number().positive())
-    .default(DEFAULT_BREAKPOINTS)
-    .describe("Viewport widths in px, for makeResponsive."),
-  container: ContainerSchema,
-  radius: z
-    .record(TokenNameSchema, z.number().min(0))
-    .default({})
-    .describe("Corner radii in px (sm, md, full), for makeRadius. 9999 makes a pill."),
-  layer: z
-    .array(TokenNameSchema)
-    .default([])
-    .refine((names) => new Set(names).size === names.length, { error: "Each layer once" })
-    .describe(
-      "Stacking layers, lowest first (dropdown, sticky, modal, toast, tooltip), for makeLayer. Each is a z-index 100 above the last."
+export const TokensFileSchema = z
+  .strictObject({
+    $schema: z.string().optional(),
+    prefix: TokenNameSchema.describe(
+      "Prefixes every CSS variable (--<prefix>-color-primary), so they can't clash with anyone else's."
     ),
-  font: z
-    .record(TokenNameSchema, FontSchema)
-    .default({})
-    .describe("Fonts by the job they do (sans, mono, display), for makeFontFamily and makeFontWeight."),
-  text: z
-    .record(TokenNameSchema, TextSchema)
-    .default({})
-    .describe("Text styles (body, heading, caption): font, weight, size, line height, letter spacing. For makeText."),
-  custom: CustomSchema,
-  dark: DarkSchema.optional(),
-  themes: z
-    .record(z.string(), ThemeSchema)
-    .default({})
-    // Names are checked here, not as the record's key schema, so the error says why.
-    .superRefine((themes, ctx) => {
-      for (const name of Object.keys(themes)) {
-        const message =
-          name === "default"
-            ? '"default" is the top-level values; name this theme something else.'
-            : TokenNameSchema.safeParse(name).error?.issues[0]?.message;
-        if (message) ctx.addIssue({ code: "custom", path: [name], message });
+    base: BaseSchema,
+    color: ColorSchema,
+    semantic: z.record(TokenNameSchema, SemanticRoleSchema).default({}),
+    space: SpaceSchema,
+    size: z
+      .record(TokenNameSchema, z.number().positive())
+      .default({})
+      .describe("Heights of inline elements in px (button, input). Checked against the grid."),
+    breakpoint: z
+      .record(TokenNameSchema, z.number().positive())
+      .default(DEFAULT_BREAKPOINTS)
+      .describe("Viewport widths in px, for makeResponsive."),
+    container: ContainerSchema,
+    radius: z
+      .record(TokenNameSchema, z.number().min(0))
+      .default({})
+      .describe("Corner radii in px (sm, md, full), for makeRadius. 9999 makes a pill."),
+    motion: MotionSchema,
+    layer: z
+      .array(TokenNameSchema)
+      .default([])
+      .refine((names) => new Set(names).size === names.length, { error: "Each layer once" })
+      .describe(
+        "Stacking layers, lowest first (dropdown, sticky, modal, toast, tooltip), for makeLayer. Each is a z-index 100 above the last."
+      ),
+    font: z
+      .record(TokenNameSchema, FontSchema)
+      .default({})
+      .describe(
+        "Fonts by the job they do (sans, mono, display), for makeFontFamily and makeFontWeight."
+      ),
+    text: z
+      .record(TokenNameSchema, TextSchema)
+      .default({})
+      .describe(
+        "Text styles (body, heading, caption): font, weight, size, line height, letter spacing. For makeText."
+      ),
+    custom: CustomSchema,
+    dark: DarkSchema.optional(),
+    themes: z
+      .record(z.string(), ThemeSchema)
+      .default({})
+      // Names are checked here, not as the record's key schema, so the error says why.
+      .superRefine((themes, ctx) => {
+        for (const name of Object.keys(themes)) {
+          const message =
+            name === "default"
+              ? '"default" is the top-level values; name this theme something else.'
+              : TokenNameSchema.safeParse(name).error?.issues[0]?.message;
+          if (message) ctx.addIssue({ code: "custom", path: [name], message });
+        }
+      })
+      .describe(
+        'Named themes, switched at runtime with data-theme="<name>". The top-level values are the "default" theme.'
+      )
+  })
+  .superRefine((file, ctx) => {
+    // Text styles must use a real font, in a weight that font is loaded with.
+    const fonts = Object.keys(file.font);
+    for (const [name, text] of Object.entries(file.text)) {
+      const font = file.font[text.font];
+      if (!font) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["text", name, "font"],
+          message: `"${text.font}" isn't a font (${fonts.join(", ") || "add one under font"}).`
+        });
+      } else if (!font.weights.includes(text.weight)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["text", name, "weight"],
+          message: `${text.font} (${font.name}) isn't loaded in "${text.weight}"; it has ${font.weights.join(", ")}.`
+        });
       }
-    })
-    .describe(
-      'Named themes, switched at runtime with data-theme="<name>". The top-level values are the "default" theme.'
-    )
-}).superRefine((file, ctx) => {
-  // Text styles must use a real font, in a weight that font is loaded with.
-  const fonts = Object.keys(file.font);
-  for (const [name, text] of Object.entries(file.text)) {
-    const font = file.font[text.font];
-    if (!font) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["text", name, "font"],
-        message: `"${text.font}" isn't a font (${fonts.join(", ") || "add one under font"}).`
-      });
-    } else if (!font.weights.includes(text.weight)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["text", name, "weight"],
-        message: `${text.font} (${font.name}) isn't loaded in "${text.weight}"; it has ${font.weights.join(", ")}.`
-      });
     }
-  }
-});
+  });
 
 /** tokens.json after validation, with every default filled in. */
 export type ChamferTokensFile = z.output<typeof TokensFileSchema>;

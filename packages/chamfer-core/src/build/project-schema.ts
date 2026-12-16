@@ -31,7 +31,10 @@ export function projectJsonSchema(packageSchema: string, config: Config): string
       if: { properties: { font: { const: role } }, required: ["font"] },
       then: {
         properties: {
-          weight: { enum: f.weights, description: `${role} (${f.name}) is loaded in ${f.weights.join(", ")}.` }
+          weight: {
+            enum: f.weights,
+            description: `${role} (${f.name}) is loaded in ${f.weights.join(", ")}.`
+          }
         }
       }
     }));
