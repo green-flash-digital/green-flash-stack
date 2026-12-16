@@ -20,6 +20,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "yarn fizmoo dev",
     "build": "yarn fizmoo build"

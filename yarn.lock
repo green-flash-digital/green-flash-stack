@@ -6213,7 +6213,6 @@ __metadata:
     pagefind: "npm:1.5.2"
     react: "npm:19.2.7"
     react-dom: "npm:19.2.7"
-    react-hook-primitives: "workspace:*"
     react-router: "npm:8.2.0"
     rehype-autolink-headings: "npm:7.1.0"
     rehype-slug: "npm:6.0.0"
@@ -9857,7 +9856,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-hook-primitives@workspace:*, react-hook-primitives@workspace:packages/react-hook-primitives":
+"react-hook-primitives@workspace:packages/react-hook-primitives":
   version: 0.0.0-use.local
   resolution: "react-hook-primitives@workspace:packages/react-hook-primitives"
   dependencies:

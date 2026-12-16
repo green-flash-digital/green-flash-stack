@@ -27,6 +27,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "build": "yarn generate:schema && yarn build:lib && yarn copy:schema && yarn test",
     "build:lib": "rm -rf dist && tsc --project tsconfig.build.json",

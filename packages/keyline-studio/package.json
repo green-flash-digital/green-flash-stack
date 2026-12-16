@@ -14,6 +14,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "build": "react-router build && yarn tsc --project tsconfig.studio-server.json",
     "dev": "NODE_ENV=development yarn tsx ./scripts/dev.ts",

@@ -32,9 +32,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Enable Corepack # Ensures the correct version of yarn is used
-        run: corepack enable
-
+      # No corepack (Node 25+ doesn't bundle it): the runner's global yarn
+      # hands off to the release committed at .yarn/releases (yarnPath).
       - name: Set Up Node.js
         uses: actions/setup-node@v4
         with:
