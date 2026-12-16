@@ -16,6 +16,7 @@ import {
   type ItemStatus
 } from "./editor/item-status";
 import { layerCheck, layersOf } from "./layers/layers";
+import { durationCheck, durationTokens, easingCheck, easingTokens } from "./motion/motion";
 import { radiusTokens } from "./radius/radius";
 import { pairCheck, semanticRoles } from "./semantic/semantic";
 import { baseOf, onGrid, sizeCheck, sizeTokens, spaceSteps } from "./space/space";
@@ -150,6 +151,15 @@ export function collectChecks({
   );
   const layers = layersOf(draft);
   const layerItems = layers.map((n) => item(`layer.${n}`, n, layerCheck(n, layers)));
+  const durations = durationTokens(rootCss, prefix, theme);
+  const motionItems = [
+    ...durations.map((d) =>
+      item(`motion.duration.${d.name}`, d.name, durationCheck(d.name, d.ms, durations))
+    ),
+    ...easingTokens(rootCss, prefix, theme).map((e) =>
+      item(`motion.easing.${e.name}`, e.name, easingCheck(e.value))
+    )
+  ];
 
   const sections: SectionChecks[] = [
     { route: "foundations", title: "Foundations", items: [foundations] },
@@ -161,7 +171,8 @@ export function collectChecks({
     { route: "radius", title: "Radius", items: radiusItems },
     { route: "breakpoints", title: "Breakpoints", items: breakpointItems },
     { route: "containers", title: "Containers", items: containerItems },
-    { route: "layers", title: "Layers", items: layerItems }
+    { route: "layers", title: "Layers", items: layerItems },
+    { route: "motion", title: "Motion", items: motionItems }
   ];
   const ids = sections.flatMap((s) => s.items.map((i) => i.id));
   const other = found.filter((d) => !ids.some((id) => isUnder(d.path, id)));

@@ -119,6 +119,10 @@ export function problemLocation(
       return at("radius", second ? `radius.${second}` : undefined);
     case "layer":
       return at("layers");
+    case "motion":
+      return (second === "duration" || second === "easing") && third
+        ? at("motion", `motion.${second}.${third}`)
+        : at("motion");
     case "container":
       return (second === "names" || second === "widths") && third
         ? at("containers", `container.${second}.${third}`)

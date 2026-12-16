@@ -16,6 +16,8 @@ import { FoundationsEditor } from "~/studio/foundations/FoundationsEditor";
 import { FoundationsPreview } from "~/studio/foundations/FoundationsPreview";
 import { LayersEditor } from "~/studio/layers/LayersEditor";
 import { LayersPreview } from "~/studio/layers/LayersPreview";
+import { MotionEditor } from "~/studio/motion/MotionEditor";
+import { MotionPreview } from "~/studio/motion/MotionPreview";
 import { RadiusEditor } from "~/studio/radius/RadiusEditor";
 import { RadiusPreview } from "~/studio/radius/RadiusPreview";
 import { MOVED_SECTIONS, resolveSection } from "~/studio/sections";
@@ -42,7 +44,8 @@ const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
   breakpoints: { editor: <BreakpointsEditor />, preview: <BreakpointsPreview /> },
   containers: { editor: <ContainersEditor />, preview: <ContainersPreview /> },
   radius: { editor: <RadiusEditor />, preview: <RadiusPreview /> },
-  layers: { editor: <LayersEditor />, preview: <LayersPreview /> }
+  layers: { editor: <LayersEditor />, preview: <LayersPreview /> },
+  motion: { editor: <MotionEditor />, preview: <MotionPreview /> }
 };
 
 export { skipQueryOnlyRevalidation as shouldRevalidate } from "~/studio/editor/ItemList";

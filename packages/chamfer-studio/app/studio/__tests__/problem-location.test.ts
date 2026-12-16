@@ -27,6 +27,10 @@ describe("problemLocation", () => {
     expect(problemLocation("container.widths.md")?.item).toBe("container.widths.md");
     expect(problemLocation("container.names")?.href).toBe("/config/containers");
     expect(problemLocation("radius.md")?.item).toBe("radius.md");
+    expect(problemLocation("motion.easing.enter")?.item).toBe("motion.easing.enter");
+    expect(problemLocation("themes.calm.motion.duration.base")?.href).toBe(
+      "/config/motion?item=motion.duration.base"
+    );
     expect(problemLocation("layer")?.href).toBe("/config/layers");
     expect(problemLocation("breakpoint.tablet")?.href).toBe(
       "/config/breakpoints?item=breakpoint.tablet"

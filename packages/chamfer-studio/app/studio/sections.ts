@@ -8,6 +8,7 @@ import { IconLayers } from "~/icons/IconLayers";
 import { IconLayout01 } from "~/icons/IconLayout01";
 import { IconLayoutO2 } from "~/icons/IconLayout02";
 import { IconLayout2Column } from "~/icons/IconLayout2Column";
+import { IconMotion } from "~/icons/IconMotion";
 import { IconSettings05 } from "~/icons/IconSettings05";
 import { IconTextFont } from "~/icons/IconTextFont";
 
@@ -99,6 +100,12 @@ export const SECTIONS: Section[] = [
     title: "Layers",
     description: "What stacks on what: z-indexes in order.",
     Icon: IconLayers
+  },
+  {
+    id: "motion",
+    title: "Motion",
+    description: "Durations and easings for transitions; they stop under reduced motion.",
+    Icon: IconMotion
   }
 ];
 
