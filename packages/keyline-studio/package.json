@@ -19,6 +19,7 @@
     "dev": "NODE_ENV=development yarn tsx ./scripts/dev.ts",
     "typecheck": "react-router typegen && tsc -b",
     "test": "vitest run",
+    "test:ci": "yarn test",
     "test:watch": "vitest"
   },
   "dependencies": {

@@ -1,9 +1,9 @@
 import type { FC } from "react";
 import { Link } from "react-router";
 
+import { makeColor, makeFontWeight, makeRem } from "@documints/tokens";
 import { css } from "@linaria/core";
 
-import { makeColor, makeFontWeight, makeRem } from "@documints/tokens";
 import { DocumintsMetaComponent } from "./DocumintsMetaComponent.js";
 
 const containerStyles = css`

@@ -4,7 +4,6 @@ import type { UseTrackingNodeCallback } from "react-hook-primitives";
 import { useForwardedRef, useTrackingNode } from "react-hook-primitives";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import {
   makeSpace,
   makeColor,
@@ -13,6 +12,7 @@ import {
   makeRem,
   makeReset
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { NavTabsContextProvider } from "./NavTabs.context";
 

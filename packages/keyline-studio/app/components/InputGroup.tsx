@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export type InputGroupPropsNative = JSX.IntrinsicElements["div"];
 // export type InputGroupPropsCustom = {};

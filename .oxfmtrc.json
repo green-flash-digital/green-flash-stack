@@ -8,7 +8,11 @@
     "**/.store/**",
     "**/.react-router/**",
     "**/.vite-cache/**",
-    "**/.yarn/**"
+    "**/.yarn/**",
+    "**/.keyline/tokens.json",
+    "**/.keyline/_versions/**",
+    "**/.keyline/_generated/**",
+    "packages/keyline-core/src/schemas/tokens.schema.json"
   ],
   "trailingComma": "none",
   "singleQuote": false,
@@ -23,7 +27,7 @@
       },
       {
         "groupName": "greenflash",
-        "elementNamePattern": ["@greenflash/**"]
+        "elementNamePattern": ["@green-flash/**"]
       }
     ],
     "groups": ["builtin", "react", "external", "internal", ["sibling", "parent", "index"]]

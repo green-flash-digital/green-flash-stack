@@ -29,7 +29,7 @@
     "build": "yarn tsc --project tsconfig.build.json",
     "dev": "yarn build --watch",
     "test": "vitest",
-    "test:ci": "vitest run"
+    "test:ci": "vitest run --passWithNoTests"
   },
   "devDependencies": {
     "@green-flash/tsconfig": "workspace:*",

@@ -1,5 +1,5 @@
+import { ErrorResponseSchema, type ErrorResponse } from "@green-flash/http-errors";
 import { tryHandle } from "@green-flash/ts-utils/isomorphic";
-import { ErrorResponseSchema, type ErrorResponse } from "@greenflash/http-errors";
 import type { z, ZodType } from "zod";
 
 export type ApiClientArgs = {

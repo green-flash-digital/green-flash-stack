@@ -1,5 +1,4 @@
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The radius preview: each radius on the things it rounds, at real size and
  * with the build's own variables (so themes show): a button at each of your
@@ -13,6 +12,7 @@ import {
   makeRem,
   makeSpace
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { previewPageStyles } from "../contrast/ContrastUi";
 import { InfoTip } from "../editor/InfoTip";

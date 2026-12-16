@@ -1,10 +1,10 @@
-import { css } from "@linaria/core";
 /**
  * The fallback preview: every token the live build makes, by util, in the
  * selected theme and mode. Color swatches resolve light-dark() themselves.
  */
 import { BUILT_INS, cssVarName } from "@keylinejs/core/studio";
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { varsForTheme } from "./css-vars";
 import { useStudio } from "./studio.context";

@@ -7,8 +7,8 @@
 import { useEffect, useState } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";

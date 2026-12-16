@@ -1,4 +1,4 @@
-import type { ErrorResponse } from "@greenflash/http-errors";
+import type { ErrorResponse } from "@green-flash/http-errors";
 import type { z } from "zod";
 
 import type { ApiClientResult } from "./ApiClient.js";

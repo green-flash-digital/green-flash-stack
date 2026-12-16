@@ -21,7 +21,7 @@ that across a package boundary only adds indirection - a self-referencing import
 `tsconfig` `rootDir` to reason about there - without buying anything, since nothing outside
 documints itself ever needs the shell on its own.
 
-The one piece that *is* split out is design tokens (`@documints/tokens`) - genuinely useful
+The one piece that _is_ split out is design tokens (`@documints/tokens`) - genuinely useful
 independent of the engine, so it's built and versioned separately with keyline.
 
 ## The `Documints` class
@@ -29,7 +29,7 @@ independent of the engine, so it's built and versioned separately with keyline.
 Nearly everything documints does is reached through one class. Its shape mirrors what it
 does:
 
-- **Static methods handle finding and locating**, since they run *before* an instance
+- **Static methods handle finding and locating**, since they run _before_ an instance
   exists: `Documints.findConfigFile()` walks up from `cwd` looking for
   `.documints/config.ts`; `Documints.loadConfig()` compiles that file in-process with
   esbuild and validates it against a Zod schema; `Documints.getDirectories()` resolves
@@ -65,7 +65,7 @@ Given a resolved project, building a route manifest is a straight pipeline:
 The flat manifest (`route path → file info`) then gets turned into a **route graph** - the
 same flat data, nested by route-path segment, which is what actually drives the sidebar and
 the `section`-type header links. This is a pure, path-agnostic transform: it only reads
-`routePath`, so it doesn't care *how* those paths were derived.
+`routePath`, so it doesn't care _how_ those paths were derived.
 
 ## Virtual modules
 

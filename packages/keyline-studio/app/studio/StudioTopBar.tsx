@@ -1,6 +1,6 @@
-import { css } from "@linaria/core";
 /** File, theme and mode switchers, the problem count, and Save. */
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { IconMoon2 } from "~/icons/IconMoon2";

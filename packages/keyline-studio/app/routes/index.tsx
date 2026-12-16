@@ -1,7 +1,6 @@
 import type { MetaFunction } from "react-router";
 import { Link, href } from "react-router";
 
-import { css } from "@linaria/core";
 import {
   makeSpace,
   makeColor,
@@ -9,6 +8,7 @@ import {
   makeFontWeight,
   makeRem
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export const meta: MetaFunction = () => {
   return [

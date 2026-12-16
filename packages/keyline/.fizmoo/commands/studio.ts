@@ -1,6 +1,6 @@
-import { defineCommand } from "fizmoo";
 import { findKeylineTokensFile } from "@keylinejs/core/node";
 import { StudioServer } from "@keylinejs/studio/server";
+import { defineCommand } from "fizmoo";
 
 export default defineCommand({
   name: "studio",

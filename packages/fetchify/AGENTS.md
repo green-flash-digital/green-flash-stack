@@ -1,6 +1,6 @@
-# @greenflash/fetchify — Agent Implementation Guide
+# @green-flash/fetchify — Agent Implementation Guide
 
-This document is the authoritative reference for writing code that uses `@greenflash/fetchify`. Follow it exactly. Do not invent fetch utilities, custom error classes, or response shapes — everything you need is already in this package.
+This document is the authoritative reference for writing code that uses `@green-flash/fetchify`. Follow it exactly. Do not invent fetch utilities, custom error classes, or response shapes — everything you need is already in this package.
 
 ---
 
@@ -22,7 +22,7 @@ Never bypass any of these layers. Never use `fetch` directly in a loader or comp
 
 ```typescript
 // packages/webapp/app/clients/playlists.client.ts
-import { ApiClient, type ApiClientArgs } from "@greenflash/fetchify";
+import { ApiClient, type ApiClientArgs } from "@green-flash/fetchify";
 import { z } from "zod";
 
 const CreatePlaylistSchema = z.object({ name: z.string().min(1) });
@@ -311,7 +311,7 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 ### ALWAYS throw `HTTPError.*` in route handlers
 
 ```typescript
-import { HTTPError } from "@greenflash/fetchify";
+import { HTTPError } from "@green-flash/fetchify";
 
 // ✅ Correct
 app.get("/:id", async (c) => {
@@ -330,7 +330,7 @@ app.get("/:id", async (c) => {
 ### ALWAYS wire `serializeError` into the global error handler — once, never per-route
 
 ```typescript
-import { serializeError } from "@greenflash/fetchify";
+import { serializeError } from "@green-flash/fetchify";
 
 app.onError((err, c) => {
   const error = serializeError(err);

@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
+import { makeLayout, makeRem } from "@documints/tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
-
-import { makeLayout, makeRem } from "@documints/tokens";
 
 export type LayoutBodyPropsNative = JSX.IntrinsicElements["main"];
 export type LayoutBodyProps = LayoutBodyPropsNative;

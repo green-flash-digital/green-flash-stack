@@ -3,8 +3,8 @@ import { forwardRef } from "react";
 import { useDropdownTooltip } from "react-hook-primitives";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace, makeColor, makeFontFamily, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 import "react-hook-primitives/styles";
 
 export type TooltipVariant = "light" | "dark";

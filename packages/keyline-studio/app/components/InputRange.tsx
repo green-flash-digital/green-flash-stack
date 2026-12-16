@@ -3,8 +3,8 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { useForwardedRef } from "react-hook-primitives";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace, makeColor, makeFontFamily, makeRem, makeReset } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { InputNumber } from "./InputNumber";
 

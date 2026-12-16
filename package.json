@@ -52,6 +52,7 @@
     "lint:fix": "oxlint . --fix",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean",
+    "changeset:version": "changeset version && yarn install --mode=update-lockfile",
     "release": "yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish && yarn changeset tag",
     "release:check": "node scripts/release-check.ts"
   },

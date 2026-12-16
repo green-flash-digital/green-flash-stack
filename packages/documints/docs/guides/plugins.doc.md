@@ -22,7 +22,7 @@ import { defineDocumintsConfig } from "documints";
 import someVitePlugin from "some-vite-plugin";
 
 export default defineDocumintsConfig({
-  vitePlugins: [someVitePlugin({ /* plugin options */ })],
+  vitePlugins: [someVitePlugin({/* plugin options */})]
 });
 ```
 
@@ -32,9 +32,7 @@ be installed), use the function form instead - it receives
 
 ```ts
 export default defineDocumintsConfig({
-  vitePlugins: ({ rootDir }) => [
-    someVitePlugin({ configPath: `${rootDir}/some.config.json` }),
-  ],
+  vitePlugins: ({ rootDir }) => [someVitePlugin({ configPath: `${rootDir}/some.config.json` })]
 });
 ```
 
@@ -56,18 +54,18 @@ import { vitePluginDocumintInteractivePreview } from "documints/plugins/interact
 export default defineDocumintsConfig({
   vitePlugins: ({ rootDir }) => [
     vitePluginDocumintInteractivePreview({
-      componentRootDir: path.resolve(rootDir, "components"),
-    }),
-  ],
+      componentRootDir: path.resolve(rootDir, "components")
+    })
+  ]
 });
 ```
 
 `componentRootDir` is the directory your preview paths below are resolved against. In an
 `.doc.mdx` file, reference a component with a comment in this shape:
 
-````md
+```md
 {/* preview: type="interactive"; path="./Button.tsx"; export="Button" */}
-````
+```
 
 This renders the exported component live, with a button to reveal `Button.tsx`'s source
 alongside it. Use `type="fence"` instead (with a `lang` param) to just inline a file's

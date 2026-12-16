@@ -18,7 +18,7 @@ export default defineConfig({
         replacement: path.resolve(__dirname, "../ts-utils/src/isomorphic/index.ts")
       },
       {
-        find: "@greenflash/http-errors",
+        find: "@green-flash/http-errors",
         replacement: path.resolve(__dirname, "../http-errors/src/index.ts")
       },
       // Strip .js extensions so Vitest resolves NodeNext-style imports to .ts source files

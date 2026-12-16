@@ -1,5 +1,4 @@
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The foundations preview:
  *
@@ -20,6 +19,7 @@ import {
   makeRem,
   makeSpace
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { previewPageStyles } from "../contrast/ContrastUi";
 import { InfoTip } from "../editor/InfoTip";

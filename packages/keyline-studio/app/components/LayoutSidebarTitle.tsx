@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { css } from "@linaria/core";
 import { makeColor, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 const styles = css`
   padding: ${makeRem(8)} ${makeRem(12)};

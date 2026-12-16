@@ -1,6 +1,6 @@
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 const dropdownStyles = css`
   opacity: 0;

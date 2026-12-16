@@ -1,5 +1,5 @@
 {
-  "name": "@greenflash/fetchify",
+  "name": "@green-flash/fetchify",
   "version": "0.1.0",
   "description": "A complete typed HTTP toolkit — isomorphic fetch client, typed error system, SSR relay utilities, and Zod validation. Works in browsers, Node.js, and Cloudflare Workers.",
   "keywords": [
@@ -35,13 +35,14 @@
     "build": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:ci": "yarn test",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@green-flash/ts-utils": "workspace:*",
-    "@greenflash/http-errors": "workspace:*"
+    "@green-flash/http-errors": "workspace:*",
+    "@green-flash/ts-utils": "workspace:*"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "4.1.10",

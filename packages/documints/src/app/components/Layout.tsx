@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 import { forwardRef } from "react";
 
+import { makeColor, makeFontFamily, makeLayout, makeRem } from "@documints/tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
-
-import { makeColor, makeFontFamily, makeLayout, makeRem } from "@documints/tokens";
 
 export const bodyStyles = css`
   font-family: ${makeFontFamily("sans")};

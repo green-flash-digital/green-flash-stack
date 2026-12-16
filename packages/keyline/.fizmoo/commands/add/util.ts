@@ -1,6 +1,6 @@
-import { defineCommand } from "fizmoo";
 import type { LogLevel } from "@keylinejs/core/node";
 import { addUtil, Keyline, findKeylineDir } from "@keylinejs/core/node";
+import { defineCommand } from "fizmoo";
 
 export default defineCommand({
   name: "util",

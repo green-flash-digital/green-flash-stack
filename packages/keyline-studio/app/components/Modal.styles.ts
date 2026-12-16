@@ -1,6 +1,6 @@
+import { makeSpace, makeRem, makeColor } from "@keylinejs/studio-tokens";
 import type { LinariaClassName } from "@linaria/core";
 import { css } from "@linaria/core";
-import { makeSpace, makeRem, makeColor } from "@keylinejs/studio-tokens";
 
 import type { ModalType } from "./Modal";
 

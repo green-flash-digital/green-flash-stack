@@ -4,8 +4,8 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration, useRevalidator } from 
 import "@keylinejs/studio-tokens/root.css";
 import type { LinksFunction } from "react-router";
 
-import { css } from "@linaria/core";
 import { makeFontFamily } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import type { Route } from "./+types/root";
 import { TokensPathContext } from "./context";

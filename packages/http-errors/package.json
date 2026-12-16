@@ -1,5 +1,5 @@
 {
-  "name": "@greenflash/http-errors",
+  "name": "@green-flash/http-errors",
   "version": "0.1.0",
   "description": "Typed HTTP error classes and serialization utilities for server-side use — HTTPError factory, serializeError, deserializeError, and the shared ErrorResponse type.",
   "keywords": [
@@ -28,6 +28,7 @@
     "build": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:ci": "yarn test",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "clean": "rm -rf dist"

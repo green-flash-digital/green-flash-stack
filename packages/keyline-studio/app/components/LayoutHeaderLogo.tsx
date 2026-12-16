@@ -2,7 +2,6 @@ import type { JSX, ReactNode } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import {
   makeSpace,
   makeLayout,
@@ -10,6 +9,7 @@ import {
   makeFontWeight,
   makeRem
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export type LayoutHeaderLogoPropsNative = JSX.IntrinsicElements["div"];
 export type LayoutHeaderLogoPropsCustom = {

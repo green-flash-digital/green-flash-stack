@@ -1602,6 +1602,34 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@green-flash/fetchify@workspace:packages/fetchify":
+  version: 0.0.0-use.local
+  resolution: "@green-flash/fetchify@workspace:packages/fetchify"
+  dependencies:
+    "@green-flash/http-errors": "workspace:*"
+    "@green-flash/ts-utils": "workspace:*"
+    "@vitest/coverage-v8": "npm:4.1.10"
+    typescript: "npm:6.0.3"
+    vitest: "npm:4.1.10"
+    zod: "npm:4.4.3"
+  peerDependencies:
+    zod: ">=4.0.0"
+  languageName: unknown
+  linkType: soft
+
+"@green-flash/http-errors@workspace:*, @green-flash/http-errors@workspace:packages/http-errors":
+  version: 0.0.0-use.local
+  resolution: "@green-flash/http-errors@workspace:packages/http-errors"
+  dependencies:
+    "@vitest/coverage-v8": "npm:4.1.10"
+    typescript: "npm:6.0.3"
+    vitest: "npm:4.1.10"
+    zod: "npm:4.4.3"
+  peerDependencies:
+    zod: ">=4.0.0"
+  languageName: unknown
+  linkType: soft
+
 "@green-flash/reactor@workspace:, @green-flash/reactor@workspace:*, @green-flash/reactor@workspace:packages/reactor":
   version: 0.0.0-use.local
   resolution: "@green-flash/reactor@workspace:packages/reactor"
@@ -1633,34 +1661,6 @@ __metadata:
   resolution: "@green-flash/tsconfig@workspace:packages/ts-configs"
   dependencies:
     typescript: "npm:6.0.3"
-  languageName: unknown
-  linkType: soft
-
-"@greenflash/fetchify@workspace:packages/fetchify":
-  version: 0.0.0-use.local
-  resolution: "@greenflash/fetchify@workspace:packages/fetchify"
-  dependencies:
-    "@green-flash/ts-utils": "workspace:*"
-    "@greenflash/http-errors": "workspace:*"
-    "@vitest/coverage-v8": "npm:4.1.10"
-    typescript: "npm:6.0.3"
-    vitest: "npm:4.1.10"
-    zod: "npm:4.4.3"
-  peerDependencies:
-    zod: ">=4.0.0"
-  languageName: unknown
-  linkType: soft
-
-"@greenflash/http-errors@workspace:*, @greenflash/http-errors@workspace:packages/http-errors":
-  version: 0.0.0-use.local
-  resolution: "@greenflash/http-errors@workspace:packages/http-errors"
-  dependencies:
-    "@vitest/coverage-v8": "npm:4.1.10"
-    typescript: "npm:6.0.3"
-    vitest: "npm:4.1.10"
-    zod: "npm:4.4.3"
-  peerDependencies:
-    zod: ">=4.0.0"
   languageName: unknown
   linkType: soft
 

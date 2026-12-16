@@ -1,37 +1,57 @@
-# name: CI - Test & Build
+name: CI - Build, Test & Release Check
 
-# on:
-#   pull_request:
-#     branches:
-#       - main
+# On every PR to main: the repo builds, typechecks and passes its tests, and
+# the pending changesets would release packages that install and work
+# (`yarn release:check`: packs them, installs the tarballs into a blank npm
+# project, imports every entry point and runs every CLI).
+#
+# Not yet: `yarn lint`. It has errors from before this workflow existed; add
+# it once `yarn lint` passes.
 
-# jobs:
-#   test-and-build:
-#     name: CI - Test & Build Distribution
-#     runs-on: ubuntu-latest
+on:
+  pull_request:
+    branches:
+      - main
 
-#     steps:
-#       - name: Checkout Repository
-#         uses: actions/checkout@v4
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
-#       - name: Read Node.js Version
-#         id: node_version
-#         run: echo "NODE_VERSION=$(cat .nvmrc)" >> $GITHUB_ENV
+permissions:
+  contents: read
 
-#       - name: Enable Corepack # Ensures the correct version of yarn is used
-#         run: corepack enable
+jobs:
+  build-and-test:
+    name: Build, Test & Release Check
+    runs-on: ubuntu-latest
 
-#       - name: Set Up Node.js
-#         uses: actions/setup-node@v4
-#         with:
-#           node-version: ${{ env.NODE_VERSION }}
-#           cache: "yarn"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-#       - name: Install Dependencies
-#         run: yarn install --immutable
+      - name: Enable Corepack # Ensures the correct version of yarn is used
+        run: corepack enable
 
-#       - name: Run Tests
-#         run: yarn test:ci
+      - name: Set Up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: "yarn"
 
-#       - name: Build Project
-#         run: yarn build
+      - name: Install Dependencies
+        run: yarn install --immutable
+
+      - name: Check Formatting
+        run: yarn format:check
+
+      - name: Build
+        run: yarn build
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Test
+        run: yarn test:ci
+
+      - name: Release Check
+        run: yarn release:check

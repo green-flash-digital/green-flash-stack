@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The motion editor: durations (ms) and easings, for makeDuration,
  * makeEasing and makeTransition. Two lists, like Containers. Themeable;
  * this edits the default's.
  */
 import { makeFontFamily, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputText } from "~/components/InputText";

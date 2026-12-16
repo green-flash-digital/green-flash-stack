@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { css } from "@linaria/core";
 import { makeLayout } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 const styles = css`
   grid-area: preview-header;

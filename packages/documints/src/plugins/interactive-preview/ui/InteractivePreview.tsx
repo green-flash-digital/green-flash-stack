@@ -1,8 +1,7 @@
 import React, { type ReactNode, useState } from "react";
 
-import { css } from "@linaria/core";
-
 import { makeColor } from "@documints/tokens";
+import { css } from "@linaria/core";
 
 const SourceCodeIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg

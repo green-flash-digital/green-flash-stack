@@ -7,8 +7,8 @@ import {
   useForwardedRef
 } from "react-hook-primitives";
 
-import { css } from "@linaria/core";
 import { makeSpace, makeColor, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { IconArrowDown } from "~/icons/IconArrowDown";
 

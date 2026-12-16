@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace, makeLayout, makeReset, makeFontWeight } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { InformationCircleIcon } from "~/icons/IconInformationCircle";
 

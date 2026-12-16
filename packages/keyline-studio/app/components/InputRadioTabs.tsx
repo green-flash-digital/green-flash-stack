@@ -4,8 +4,8 @@ import type { UseTrackingNodeCallback } from "react-hook-primitives";
 import { useForwardedRef, useTrackingNode } from "react-hook-primitives";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace, makeColor, makePx, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export type InputRadioTabsPropsNative = JSX.IntrinsicElements["div"];
 export type InputRadioTabsProps = InputRadioTabsPropsNative;

@@ -5,8 +5,8 @@
  */
 import { Link } from "react-router";
 
-import { css } from "@linaria/core";
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import type { ItemStatus } from "./editor/item-status";
 import { problemLocation } from "./editor/item-status";

@@ -4,7 +4,8 @@
  *   node scripts/release-check.ts            (or: yarn release:check)
  *
  * In a throwaway copy of the repo (your checkout is never touched):
- *   1. apply the pending changesets (`changeset version`)
+ *   1. apply the pending changesets (`yarn changeset:version`, as CD does),
+ *      and check the lockfile it leaves passes `yarn install --immutable`
  *   2. build the packages being released and the workspace packages they use
  *   3. `yarn pack` each one, exactly what `yarn npm publish` would upload
  *   4. check every tarball: no `workspace:` ranges left, and every file its
@@ -118,10 +119,12 @@ function readWorkspaces(): Map<string, Workspace> {
 
 // The copy has no git history, which `changeset status` needs, so the release
 // is read off the versions `changeset version` changes.
-step("Applying the pending changesets (changeset version)");
+step("Applying the pending changesets (yarn changeset:version, as CD runs it)");
 const before = readWorkspaces();
-run("yarn", ["changeset", "version"], repo);
-run("yarn", ["install"], repo, { YARN_ENABLE_IMMUTABLE_INSTALLS: "false" });
+run("yarn", ["changeset:version"], repo);
+// CD installs with --immutable after merging the Version Packages PR: the
+// lockfile changeset:version left must already match.
+run("yarn", ["install", "--immutable"], repo, { YARN_ENABLE_IMMUTABLE_INSTALLS: "true" });
 const workspaces = readWorkspaces();
 const releases = [...workspaces.values()]
   .filter((ws) => before.get(ws.name)?.pkg.version !== ws.pkg.version)

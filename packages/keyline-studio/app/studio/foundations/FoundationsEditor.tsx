@@ -1,11 +1,11 @@
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The foundations editor: the prefix every variable carries, the root font
  * size rem values are worked out from, and the grid sizes and space sit on
  * (and how strictly the build checks it).
  */
 import { makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { InputSelect } from "~/components/InputSelect";
 

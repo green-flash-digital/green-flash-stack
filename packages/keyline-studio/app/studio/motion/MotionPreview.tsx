@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The motion preview: every duration with every easing, played side by
  * side from the build's own variables (so themes show); each easing's
@@ -21,6 +20,7 @@ import {
   makeRem,
   makeSpace
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 

@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeColor, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export type VariantContainerBarTextPropsNative = JSX.IntrinsicElements["div"];
 export type VariantContainerBarTextProps = VariantContainerBarTextPropsNative;

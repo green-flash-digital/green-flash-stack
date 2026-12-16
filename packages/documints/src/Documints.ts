@@ -1217,7 +1217,9 @@ Sitemap: ${siteUrl}/sitemap.xml
       outputPath: path.resolve(this.#dirs.staticOutputDir, Documints.FILE_NAMES.pagefindDir)
     });
     if (writeErrors.length > 0) {
-      LOG.warn(`Pagefind reported errors while writing the search index:${printAsBullets(writeErrors)}`);
+      LOG.warn(
+        `Pagefind reported errors while writing the search index:${printAsBullets(writeErrors)}`
+      );
     }
 
     await pagefind.close();

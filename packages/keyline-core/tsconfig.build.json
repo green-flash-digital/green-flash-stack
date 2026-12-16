@@ -8,9 +8,5 @@
     "declaration": true,
     "declarationMap": true
   },
-  "include": [
-    "src/index.ts",
-    "src/Keyline.ts",
-    "src/studio.ts"
-  ]
+  "include": ["src/index.ts", "src/Keyline.ts", "src/studio.ts"]
 }

@@ -25,7 +25,7 @@ point `docs` there instead:
 
 ```ts
 export default defineDocumintsConfig({
-  docs: "../docs/**/*.doc.{md,mdx,tsx}",
+  docs: "../docs/**/*.doc.{md,mdx,tsx}"
 });
 ```
 
@@ -39,7 +39,7 @@ Your site's canonical, absolute base URL, no trailing slash:
 
 ```ts
 export default defineDocumintsConfig({
-  siteUrl: "https://your-docs-site.com",
+  siteUrl: "https://your-docs-site.com"
 });
 ```
 
@@ -54,7 +54,7 @@ A base URL for editing a doc's source at its host, pointed at the directory cont
 
 ```ts
 export default defineDocumintsConfig({
-  editUrl: "https://github.com/your-org/your-repo/edit/main/packages/your-docs",
+  editUrl: "https://github.com/your-org/your-repo/edit/main/packages/your-docs"
 });
 ```
 
@@ -92,7 +92,7 @@ account, or API key - and writes the resulting index to `pagefind/` in the build
 A "Search" button in the header (`Cmd+K`/`Ctrl+K` also opens it) shows Pagefind's own default
 search UI in a modal.
 
-Because Pagefind indexes the *built* HTML, there's nothing to search against in
+Because Pagefind indexes the _built_ HTML, there's nothing to search against in
 `documints dev` - the button still opens the same modal there (useful for checking styling),
 it just won't return real results until you build the site.
 
@@ -112,11 +112,11 @@ export default defineDocumintsConfig({
           type: "social",
           provider: "github",
           href: "https://github.com/your-org/your-repo",
-          label: "GitHub",
-        },
-      ],
-    ],
-  },
+          label: "GitHub"
+        }
+      ]
+    ]
+  }
 });
 ```
 
@@ -135,7 +135,7 @@ types are supported:
   section in the header, since it can never drift out of sync with your actual content.
 - **`dropdown`** - a labeled button opening a menu of manually-specified items
   (`text`/`href`, plus optional `subText`/`iconSrc`/`iconAlt`). Use this for links that
-  *aren't* part of your doc hierarchy - external resources, product links, etc.
+  _aren't_ part of your doc hierarchy - external resources, product links, etc.
 - **`social`** - an icon-only link for `github` or `discord`. `label` is required for
   accessibility even though only the icon renders.
 - **`internal`** - a plain text link to another route within the site.
@@ -152,8 +152,8 @@ they're the more discoverable thing to write here:
 ```ts
 export default defineDocumintsConfig({
   order: {
-    guides: ["writing-docs", "configuration"],
-  },
+    guides: ["writing-docs", "configuration"]
+  }
 });
 ```
 
@@ -168,9 +168,9 @@ export default defineDocumintsConfig({
     guides: [
       { introduction: ["getting-started", "why-documints"] },
       "writing-docs",
-      "configuration",
-    ],
-  },
+      "configuration"
+    ]
+  }
 });
 ```
 
@@ -186,9 +186,9 @@ export default defineDocumintsConfig({
     guides: [
       { introduction: ["getting-started", "why-documints"] },
       "writing-docs",
-      "configuration",
-    ],
-  }),
+      "configuration"
+    ]
+  })
 });
 ```
 
@@ -211,7 +211,7 @@ plugins. A plain array works for plugins that need no project-specific paths:
 import someVitePlugin from "some-vite-plugin";
 
 export default defineDocumintsConfig({
-  vitePlugins: [someVitePlugin()],
+  vitePlugins: [someVitePlugin()]
 });
 ```
 
@@ -220,6 +220,6 @@ plugins that need to resolve paths relative to your project:
 
 ```ts
 export default defineDocumintsConfig({
-  vitePlugins: ({ rootDir }) => [someVitePlugin({ root: rootDir })],
+  vitePlugins: ({ rootDir }) => [someVitePlugin({ root: rootDir })]
 });
 ```

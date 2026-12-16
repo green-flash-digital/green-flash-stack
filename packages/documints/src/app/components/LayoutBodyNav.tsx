@@ -1,16 +1,10 @@
 import type { FC } from "react";
 import { NavLink } from "react-router";
 
-import type { DocumintRouteManifestGraphObject } from "../../utils/util.types.js";
+import { makeColor, makeFontWeight, makeLayout, makeRem, makeReset } from "@documints/tokens";
 import { css } from "@linaria/core";
 
-import {
-  makeColor,
-  makeFontWeight,
-  makeLayout,
-  makeRem,
-  makeReset
-} from "@documints/tokens";
+import type { DocumintRouteManifestGraphObject } from "../../utils/util.types.js";
 import { LayoutBodyNavItem } from "./LayoutBodyNavItem.js";
 import { LayoutTextOverline } from "./LayoutTextOverline.js";
 

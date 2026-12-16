@@ -5,8 +5,8 @@
 import { useRef, type ReactNode } from "react";
 import { NavLink } from "react-router";
 
-import { css } from "@linaria/core";
 import { makeColor, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { useScrollSelectedIntoView } from "./editor/PreviewItem";
 import type { Section } from "./sections";

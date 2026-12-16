@@ -1,5 +1,5 @@
-import { css } from "@linaria/core";
 import { makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export const layoutSidebarStyles = css`
   border-right: 1px solid #ededed;

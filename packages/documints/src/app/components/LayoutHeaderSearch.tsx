@@ -1,11 +1,6 @@
 import { type FC, type SVGProps, useCallback, useEffect, useRef, useState } from "react";
 
-import {
-  makeColor,
-  makeFontFamily,
-  makeRem,
-  makeReset
-} from "@documints/tokens";
+import { makeColor, makeFontFamily, makeRem, makeReset } from "@documints/tokens";
 import { css } from "@linaria/core";
 import type { PagefindUI } from "@pagefind/default-ui";
 
@@ -122,7 +117,12 @@ export const LayoutHeaderSearch: FC = () => {
 
   return (
     <>
-      <button type="button" className={triggerStyles} onClick={() => setIsOpen(true)} title="Search">
+      <button
+        type="button"
+        className={triggerStyles}
+        onClick={() => setIsOpen(true)}
+        title="Search"
+      >
         <IconSearch />
         Search
         <kbd className={kbdStyles}>⌘K</kbd>

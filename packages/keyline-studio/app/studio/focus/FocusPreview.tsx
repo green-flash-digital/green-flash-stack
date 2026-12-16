@@ -1,5 +1,4 @@
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The focus ring preview: the ring on every surface role, in the modes the
  * toolbar shows, drawn with the build's own variables (so themes show), on
@@ -20,6 +19,7 @@ import {
   makeRem,
   makeSpace
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { colorTokens } from "../color/palette";
 import { CompareModesField, previewPageStyles, PreviewToolbar } from "../contrast/ContrastUi";

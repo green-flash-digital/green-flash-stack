@@ -5,8 +5,8 @@
  */
 import { useEffect, useState } from "react";
 
-import { css } from "@linaria/core";
 import { makeColor, makeFontWeight, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { InputText } from "~/components/InputText";
 

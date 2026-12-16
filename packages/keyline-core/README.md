@@ -61,28 +61,28 @@ Tokens live in `:root` as CSS custom properties: that's where they exist at runt
 
 Each section has a built-in util:
 
-| Section         | Util                 | Example                                                    |
-| --------------- | -------------------- | ---------------------------------------------------------- |
-| `color.palette` | `makeColor`          | `makeColor("primary-300", { opacity: 0.5 })`               |
-| `semantic`      | `makeSemanticColor`  | `makeSemanticColor("text")` (switches light/dark)          |
-| `color.palette` | `makeLightDark`      | `makeLightDark("neutral-50", "neutral-900")`               |
-| `space`         | `makeSpace`          | `makeSpace(8)` → rem, `makeSpace(8, { unit: "px" })`       |
-| `size`          | `makeSize`           | `makeSize("button")`                                       |
-| `breakpoint`    | `makeResponsive`     | `makeResponsive({ from: "tablet", to: "desktop" })`        |
-| `container`     | `makeContainer`      | `makeContainer("card")` → `container: card / inline-size;` |
-| `container`     | `makeContainerQuery` | `makeContainerQuery({ name: "card", from: "md" })`         |
-| `radius`        | `makeRadius`         | `makeRadius("md")` (px; 9999 for a pill)                   |
-| `layer`         | `makeLayer`          | `z-index: ${makeLayer("modal")}`                           |
+| Section         | Util                                           | Example                                                                       |
+| --------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `color.palette` | `makeColor`                                    | `makeColor("primary-300", { opacity: 0.5 })`                                  |
+| `semantic`      | `makeSemanticColor`                            | `makeSemanticColor("text")` (switches light/dark)                             |
+| `color.palette` | `makeLightDark`                                | `makeLightDark("neutral-50", "neutral-900")`                                  |
+| `space`         | `makeSpace`                                    | `makeSpace(8)` → rem, `makeSpace(8, { unit: "px" })`                          |
+| `size`          | `makeSize`                                     | `makeSize("button")`                                                          |
+| `breakpoint`    | `makeResponsive`                               | `makeResponsive({ from: "tablet", to: "desktop" })`                           |
+| `container`     | `makeContainer`                                | `makeContainer("card")` → `container: card / inline-size;`                    |
+| `container`     | `makeContainerQuery`                           | `makeContainerQuery({ name: "card", from: "md" })`                            |
+| `radius`        | `makeRadius`                                   | `makeRadius("md")` (px; 9999 for a pill)                                      |
+| `layer`         | `makeLayer`                                    | `z-index: ${makeLayer("modal")}`                                              |
 | `motion`        | `makeDuration`, `makeEasing`, `makeTransition` | `transition: ${makeTransition(["opacity", "transform"], "base", "standard")}` |
-| `focusRing`     | `makeFocusRing`      | `&:focus-visible { ${makeFocusRing()} }`                    |
-| `font`          | `makeFontFamily`     | `makeFontFamily("sans")`                                   |
-| `font`          | `makeFontWeight`     | `makeFontWeight("bold")`                                   |
-| `text`          | `makeText`           | `makeText("heading")` (font + letter-spacing)              |
-| `base.fontSize` | `makeRem`            | `makeRem(24)` → `1.5rem`                                   |
-|                 | `makePx`             | `makePx(2)` → `2px`                                        |
-|                 | `makeReset`          | `makeReset("button")`                                      |
-|                 | `makeVisuallyHidden` | `makeVisuallyHidden({ focusable: true })`                  |
-| `custom.<name>` | your own utils       | see below                                                  |
+| `focusRing`     | `makeFocusRing`                                | `&:focus-visible { ${makeFocusRing()} }`                                      |
+| `font`          | `makeFontFamily`                               | `makeFontFamily("sans")`                                                      |
+| `font`          | `makeFontWeight`                               | `makeFontWeight("bold")`                                                      |
+| `text`          | `makeText`                                     | `makeText("heading")` (font + letter-spacing)                                 |
+| `base.fontSize` | `makeRem`                                      | `makeRem(24)` → `1.5rem`                                                      |
+|                 | `makePx`                                       | `makePx(2)` → `2px`                                                           |
+|                 | `makeReset`                                    | `makeReset("button")`                                                         |
+|                 | `makeVisuallyHidden`                           | `makeVisuallyHidden({ focusable: true })`                                     |
+| `custom.<name>` | your own utils                                 | see below                                                                     |
 
 ```jsonc
 {
@@ -219,7 +219,7 @@ makeBorder("xl"); // ✖ type error
 
 - **`toVars(config)`** gets the whole `tokens.json` (typed, with defaults filled in) and returns this util's CSS variables: token name → CSS value. It runs at build time only, so it can do real work.
 - **`toUtil(vars, { cssVar, prefix, data })`** returns the util. `makeBorder` is exactly that function, so its type is the signature you wrote. **A util always returns a string**; anything else is a type error.
-- **`toData(config)`** (optional) returns plain JSON that `toUtil` gets as `data`, typed by what `toData` returned: `toData: ({ base }) => ({ grid: base.grid })`, then `(_vars, { data }) => (steps: number) => \`${steps * data.grid}px\``. It's for what a CSS variable can't do, like the pixel widths a container query needs. `toUtil` never sees `tokens.json`: an app gets this util's vars and data, nothing else, so return only what `toUtil` reads.
+- **`toData(config)`** (optional) returns plain JSON that `toUtil` gets as `data`, typed by what `toData` returned: `toData: ({ base }) => ({ grid: base.grid })`, then `(_vars, { data }) => (steps: number) => \`${steps * data.grid}px\``. It's for what a CSS variable can't do, like the pixel widths a container query needs. `toUtil`never sees`tokens.json`: an app gets this util's vars and data, nothing else, so return only what `toUtil` reads.
 - **`CreateMake<Make, Vars, Data>`** types a factory written outside `defineUtil`: `const createMakeGutter: CreateMake<MakeGutter, CSSVars, { grid: number }> = (_vars, { data }) => …`.
 - **`Token<"border">`** is the util's token names, written out by the build from your real values. Rename a value in `tokens.json` and every call site that used it is a type error after the next build.
 - **`check`** (optional) reports problems with the values at build time: `check: ({ config, vars, all, mode }) => [{ level: "error", message: "…", path: "custom.border" }]`. It runs once per theme and color mode (`mode` is `"light"` or `"dark"`), with that theme's values; paths are relative to the theme, so `custom.border` is reported as `themes.glass.custom.border` when glass is the problem.
@@ -278,10 +278,10 @@ The pure parts (`compile`, `resolveBuiltInVars`) are exported for tools such as 
 
 Apps and util files import one thing: `@keylinejs/core`.
 
-| Export                     | What's in it                                                                                                                                                                                                    |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Export                   | What's in it                                                                                                                                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@keylinejs/core`        | `defineUtil` and its types, the `Make*` types, and the `createMake*` functions the generated files call. No Node, zod or chroma, and tree-shakable: an app that uses only `makeSpace` bundles about 0.5 KB, its values included. |
-| `@keylinejs/core/schema` | The JSON Schema for `tokens.json`                                                                                                                                                                               |
+| `@keylinejs/core/schema` | The JSON Schema for `tokens.json`                                                                                                                                                                                                |
 
 Two more are for keyline's own tools, not apps: `@keylinejs/core/node` (the build, for the `keyline` CLI) and `@keylinejs/core/studio` (the browser-side build and contrast checks, for Keyline Studio).
 

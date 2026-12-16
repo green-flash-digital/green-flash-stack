@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace, makeLayout, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export type ModalFooterPropsNative = JSX.IntrinsicElements["footer"];
 export type ModalFooterProps = ModalFooterPropsNative;

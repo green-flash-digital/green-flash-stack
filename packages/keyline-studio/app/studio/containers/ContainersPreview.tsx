@@ -11,7 +11,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import {
   makeColor,
   makeFontFamily,
@@ -19,6 +18,7 @@ import {
   makeRem,
   makeSpace
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import {
   mediaQuery,

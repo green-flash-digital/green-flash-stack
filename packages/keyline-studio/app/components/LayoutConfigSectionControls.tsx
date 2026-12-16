@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeColor, makeLayout, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export type LayoutConfigSectionControlsPropsNative = JSX.IntrinsicElements["article"];
 export type LayoutConfigSectionControlsProps = LayoutConfigSectionControlsPropsNative;

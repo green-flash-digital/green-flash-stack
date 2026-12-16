@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import {
   makeSpace,
   makeColor,
@@ -12,6 +11,7 @@ import {
   makeRem,
   makeReset
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { IconCancel } from "~/icons/IconCancel";
 

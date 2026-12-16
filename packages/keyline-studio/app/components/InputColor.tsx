@@ -2,8 +2,8 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { makeSpace, makeRem, makeReset } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 export type InputColorPropsNative = Omit<JSX.IntrinsicElements["input"], "type">;
 export type InputColorPropsCustom = {

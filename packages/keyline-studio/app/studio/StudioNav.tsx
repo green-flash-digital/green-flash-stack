@@ -6,8 +6,8 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router";
 
-import { css } from "@linaria/core";
 import { makeColor, makeFontWeight, makeRem, makeReset, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { SECTIONS } from "./sections";
 

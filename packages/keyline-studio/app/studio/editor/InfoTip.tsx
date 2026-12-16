@@ -5,8 +5,8 @@
  */
 import { useId, type CSSProperties, type ReactNode } from "react";
 
-import { css } from "@linaria/core";
 import { makeColor, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { InformationCircleIcon } from "~/icons/IconInformationCircle";
 

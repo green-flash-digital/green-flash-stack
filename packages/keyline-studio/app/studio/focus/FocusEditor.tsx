@@ -1,5 +1,4 @@
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The focus ring editor: one outline for every focusable element, for
  * makeFocusRing. Its color names a semantic role (so it follows light and
@@ -7,6 +6,7 @@ import { css } from "@linaria/core";
  * adding or removing the ring is the default's call.
  */
 import { makeFontFamily, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";

@@ -1,5 +1,4 @@
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 /**
  * The semantic editor: one card per role, with its color token in light and
  * dark mode and the role it's drawn on (which is what turns on the contrast
@@ -7,6 +6,7 @@ import { css } from "@linaria/core";
  */
 import { gradeContrast } from "@keylinejs/core/studio";
 import { makeColor, makeFontFamily, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { ButtonRegular } from "~/components/ButtonRegular";
 import { InputSelect } from "~/components/InputSelect";

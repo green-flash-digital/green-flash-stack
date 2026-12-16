@@ -11,7 +11,7 @@ class TestClient extends ApiClient {
   // Zero-delay retries so tests don't need fake timers or sleeps.
   protected _retryDelay = 0;
 
-  callGet(
+  callGet<T = unknown>(
     path: string,
     opts: {
       request?: Request;
@@ -20,7 +20,7 @@ class TestClient extends ApiClient {
       query?: [z.ZodType, unknown];
     } = {}
   ) {
-    return this.get({
+    return this.get<T>({
       path,
       request: opts.request,
       retries: opts.retries ?? 0,

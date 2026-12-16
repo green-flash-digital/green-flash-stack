@@ -10,7 +10,6 @@
 import type { CSSProperties } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import { gradeContrast, type ContrastGrade } from "@keylinejs/core/studio";
 import {
   makeColor,
@@ -19,6 +18,7 @@ import {
   makeRem,
   makeSpace
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import {
   CompareModesField,

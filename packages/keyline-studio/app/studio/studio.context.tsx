@@ -15,8 +15,8 @@ import {
 import type { ReactNode } from "react";
 import { useFetcher } from "react-router";
 
-import { produce } from "immer";
 import type { Diagnostic } from "@keylinejs/core/studio";
+import { produce } from "immer";
 
 import { compileDraft, themesOf, type LiveBuild, type TokensDraft } from "./studio.compile";
 

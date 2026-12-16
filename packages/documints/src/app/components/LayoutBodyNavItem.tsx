@@ -1,11 +1,11 @@
 import type { FC } from "react";
 import { NavLink } from "react-router";
 
-import type { DocumintRouteManifestGraphObject } from "../../utils/util.types.js";
+import { makeColor, makeFontWeight, makeRem } from "@documints/tokens";
 import { classes } from "@green-flash/ts-utils/isomorphic";
 import { css } from "@linaria/core";
 
-import { makeColor, makeFontWeight, makeRem } from "@documints/tokens";
+import type { DocumintRouteManifestGraphObject } from "../../utils/util.types.js";
 
 const ulStyles = css`
   list-style-type: none;

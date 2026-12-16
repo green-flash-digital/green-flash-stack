@@ -14,8 +14,8 @@ import {
 } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { css } from "@linaria/core";
 import { makeColor, makeRem } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { useSelectedItem } from "./ItemList";
 

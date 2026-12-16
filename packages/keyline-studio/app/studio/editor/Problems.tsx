@@ -12,9 +12,9 @@ import {
 } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import type { Diagnostic } from "@keylinejs/core/studio";
 import { makeColor, makeFontWeight, makeRem, makeSpace } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 
 import { useStudio } from "../studio.context";
 import { currentProblems, isUnder, problemsForTheme } from "./item-status";

@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { forwardRef } from "react";
 
 import { classes } from "@green-flash/ts-utils/isomorphic";
-import { css } from "@linaria/core";
 import {
   makeSpace,
   makeColor,
@@ -10,6 +9,7 @@ import {
   makeFontWeight,
   makeRem
 } from "@keylinejs/studio-tokens";
+import { css } from "@linaria/core";
 import { match } from "ts-pattern";
 
 type ColorAndVariants = Parameters<typeof makeColor>[0];
