@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 
 import { IconColors } from "~/icons/IconColors";
+import { IconCorner } from "~/icons/IconCorner";
 import { IconDashboardSquare3 } from "~/icons/IconDashboardSquare3";
 import { IconGrid } from "~/icons/IconGrid";
+import { IconLayers } from "~/icons/IconLayers";
 import { IconLayout01 } from "~/icons/IconLayout01";
 import { IconLayoutO2 } from "~/icons/IconLayout02";
 import { IconLayout2Column } from "~/icons/IconLayout2Column";
@@ -75,6 +77,12 @@ export const SECTIONS: Section[] = [
     Icon: IconLayout01
   },
   {
+    id: "radius",
+    title: "Radius",
+    description: "Corner radii, on the things they round.",
+    Icon: IconCorner
+  },
+  {
     id: "breakpoints",
     title: "Breakpoints",
     description: "Viewport widths for makeResponsive.",
@@ -85,6 +93,12 @@ export const SECTIONS: Section[] = [
     title: "Containers",
     description: "Named containers, and the widths their children respond at.",
     Icon: IconLayoutO2
+  },
+  {
+    id: "layers",
+    title: "Layers",
+    description: "What stacks on what: z-indexes in order.",
+    Icon: IconLayers
   }
 ];
 

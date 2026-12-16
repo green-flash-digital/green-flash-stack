@@ -87,7 +87,7 @@ export const onGrid = (px: number, grid: number) => px % grid === 0;
 
 type PxMap = Record<string, number>;
 /** tokens.json sections that are a flat map of names to px. */
-export type PxSection = "size" | "breakpoint";
+export type PxSection = "size" | "breakpoint" | "radius";
 
 /** The section's top-level map and each theme's overrides of it. */
 function pxMaps(draft: TokensDraft, key: PxSection): PxMap[] {

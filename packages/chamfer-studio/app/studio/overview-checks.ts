@@ -15,6 +15,8 @@ import {
   problemsForTheme,
   type ItemStatus
 } from "./editor/item-status";
+import { layerCheck, layersOf } from "./layers/layers";
+import { radiusTokens } from "./radius/radius";
 import { pairCheck, semanticRoles } from "./semantic/semantic";
 import { baseOf, onGrid, sizeCheck, sizeTokens, spaceSteps } from "./space/space";
 import type { TokensDraft } from "./studio.compile";
@@ -143,6 +145,12 @@ export function collectChecks({
     )
   ];
 
+  const radiusItems = radiusTokens(rootCss, prefix, theme).map((r) =>
+    item(`radius.${r.name}`, r.name, { status: "ok", label: r.value })
+  );
+  const layers = layersOf(draft);
+  const layerItems = layers.map((n) => item(`layer.${n}`, n, layerCheck(n, layers)));
+
   const sections: SectionChecks[] = [
     { route: "foundations", title: "Foundations", items: [foundations] },
     { route: "color/palette", title: "Palette", items: palette },
@@ -150,8 +158,10 @@ export function collectChecks({
     { route: "type", title: "Type", items: [...fontItems, ...textItems] },
     { route: "space", title: "Space", items: [spaceItem] },
     { route: "sizes", title: "Sizes", items: sizes },
+    { route: "radius", title: "Radius", items: radiusItems },
     { route: "breakpoints", title: "Breakpoints", items: breakpointItems },
-    { route: "containers", title: "Containers", items: containerItems }
+    { route: "containers", title: "Containers", items: containerItems },
+    { route: "layers", title: "Layers", items: layerItems }
   ];
   const ids = sections.flatMap((s) => s.items.map((i) => i.id));
   const other = found.filter((d) => !ids.some((id) => isUnder(d.path, id)));

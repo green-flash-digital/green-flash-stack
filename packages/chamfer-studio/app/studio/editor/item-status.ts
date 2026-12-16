@@ -115,6 +115,10 @@ export function problemLocation(
       return at("sizes", second ? `size.${second}` : undefined);
     case "breakpoint":
       return at("breakpoints", second ? `breakpoint.${second}` : undefined);
+    case "radius":
+      return at("radius", second ? `radius.${second}` : undefined);
+    case "layer":
+      return at("layers");
     case "container":
       return (second === "names" || second === "widths") && third
         ? at("containers", `container.${second}.${third}`)

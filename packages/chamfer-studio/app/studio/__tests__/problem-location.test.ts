@@ -26,6 +26,8 @@ describe("problemLocation", () => {
     expect(problemLocation("prefix")?.href).toBe("/config/foundations");
     expect(problemLocation("container.widths.md")?.item).toBe("container.widths.md");
     expect(problemLocation("container.names")?.href).toBe("/config/containers");
+    expect(problemLocation("radius.md")?.item).toBe("radius.md");
+    expect(problemLocation("layer")?.href).toBe("/config/layers");
     expect(problemLocation("breakpoint.tablet")?.href).toBe(
       "/config/breakpoints?item=breakpoint.tablet"
     );
