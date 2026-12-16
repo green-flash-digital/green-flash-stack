@@ -1614,6 +1614,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@green-flash/turbo-cache@workspace:packages/turbo-cache":
+  version: 0.0.0-use.local
+  resolution: "@green-flash/turbo-cache@workspace:packages/turbo-cache"
+  dependencies:
+    hono: "npm:5.0.3"
+    typescript: "npm:6.0.3"
+    vitest: "npm:4.1.10"
+    wrangler: "npm:4.110.0"
+  languageName: unknown
+  linkType: soft
+
 "@img/colour@npm:^1.0.0":
   version: 1.1.0
   resolution: "@img/colour@npm:1.1.0"
@@ -7272,6 +7283,13 @@ __metadata:
   dependencies:
     "@types/hast": "npm:^3.0.0"
   checksum: 10c0/b898bc9fe27884b272580d15260b6bbdabe239973a147e97fa98c45fa0ffec967a481aaa42291ec34fb56530dc2d484d473d7e2bae79f39c83f3762307edfea8
+  languageName: node
+  linkType: hard
+
+"hono@npm:5.0.3":
+  version: 5.0.3
+  resolution: "hono@npm:5.0.3"
+  checksum: 10c0/cd2d8c4ad7d45f4c7ad3f821c5d12b1331e6e365ca56ba427273106429ca2b0c9c232412d9686f96e7acd463b452e046d981d8e8224bd8c3f69db68528ec8caa
   languageName: node
   linkType: hard
 
