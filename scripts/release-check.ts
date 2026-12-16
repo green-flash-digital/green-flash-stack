@@ -12,7 +12,7 @@
  *      main / types / exports / bin point to is inside it
  *   5. `npm install` the tarballs into a blank project and import every entry
  *      point; run each CLI with --help
- *   6. when `keyline` is released: build a token project with the installed
+ *   6. when `keylinejs` (the `keyline` CLI) is released: build a token project with the installed
  *      CLI and bundle an app that uses its utils
  *
  * Exits non-zero on the first failure. Set KEEP=1 to keep the temp folder.
@@ -311,7 +311,7 @@ for (const name of released) {
   }
 }
 
-if (released.has("keyline")) {
+if (released.has("keylinejs")) {
   step("Using it: keyline init and build, then bundle an app with the generated utils");
   run("npx", ["--no-install", "keyline", "init", "--prefix", "demo"], app);
   run("npx", ["--no-install", "keyline", "build"], app);

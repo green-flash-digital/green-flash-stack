@@ -1,5 +1,5 @@
 {
-  "name": "keyline",
+  "name": "keylinejs",
   "version": "0.4.0",
   "description": "The missing piece between a design specification and developer tooling — typed CSS design tokens with generated utilities.",
   "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
@@ -10,9 +10,12 @@
   "author": "Drew DeCarme (drew@greenflash.digital)",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/green-flash-digital/green-flash-stack.git"
+    "url": "git+https://github.com/green-flash-digital/green-flash-stack.git",
+    "directory": "packages/keyline"
   },
-  "bin": "./bin/index.js",
+  "bin": {
+    "keyline": "./bin/index.js"
+  },
   "files": [
     "bin"
   ],

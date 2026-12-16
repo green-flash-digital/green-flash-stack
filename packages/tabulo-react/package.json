@@ -1,6 +1,7 @@
 {
   "name": "@tabulo/react",
   "version": "0.0.1",
+  "private": true,
   "description": "React bindings for Tabulo – seamless React state sync via useSyncExternalStore for Tabulo instances.",
   "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",
   "bugs": {

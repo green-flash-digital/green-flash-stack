@@ -19,6 +19,11 @@
     "zod"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/green-flash-digital/green-flash-stack.git",
+    "directory": "packages/fetchify"
+  },
   "files": [
     "dist"
   ],

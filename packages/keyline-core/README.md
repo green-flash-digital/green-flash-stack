@@ -32,7 +32,7 @@ makeColor("tertiary"); // ✖ type error: not a color in this design system
 
 ```sh
 npm install @keylinejs/core
-npm install -D keyline
+npm install -D keylinejs
 npx keyline init
 ```
 
