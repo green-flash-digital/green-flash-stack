@@ -12,6 +12,8 @@ import { ColorEditor } from "~/studio/color/ColorEditor";
 import { ColorPreview } from "~/studio/color/ColorPreview";
 import { ContainersEditor } from "~/studio/containers/ContainersEditor";
 import { ContainersPreview } from "~/studio/containers/ContainersPreview";
+import { FocusEditor } from "~/studio/focus/FocusEditor";
+import { FocusPreview } from "~/studio/focus/FocusPreview";
 import { FoundationsEditor } from "~/studio/foundations/FoundationsEditor";
 import { FoundationsPreview } from "~/studio/foundations/FoundationsPreview";
 import { LayersEditor } from "~/studio/layers/LayersEditor";
@@ -45,7 +47,8 @@ const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
   containers: { editor: <ContainersEditor />, preview: <ContainersPreview /> },
   radius: { editor: <RadiusEditor />, preview: <RadiusPreview /> },
   layers: { editor: <LayersEditor />, preview: <LayersPreview /> },
-  motion: { editor: <MotionEditor />, preview: <MotionPreview /> }
+  motion: { editor: <MotionEditor />, preview: <MotionPreview /> },
+  focus: { editor: <FocusEditor />, preview: <FocusPreview /> }
 };
 
 export { skipQueryOnlyRevalidation as shouldRevalidate } from "~/studio/editor/ItemList";

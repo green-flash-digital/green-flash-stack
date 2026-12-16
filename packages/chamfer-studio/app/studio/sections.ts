@@ -11,6 +11,7 @@ import { IconLayout2Column } from "~/icons/IconLayout2Column";
 import { IconMotion } from "~/icons/IconMotion";
 import { IconSettings05 } from "~/icons/IconSettings05";
 import { IconTextFont } from "~/icons/IconTextFont";
+import { IconView } from "~/icons/IconView";
 
 export type SectionTab = { id: string; title: string; description: string };
 
@@ -106,6 +107,12 @@ export const SECTIONS: Section[] = [
     title: "Motion",
     description: "Durations and easings for transitions; they stop under reduced motion.",
     Icon: IconMotion
+  },
+  {
+    id: "focus",
+    title: "Focus",
+    description: "The focus ring keyboard users follow, checked against every surface.",
+    Icon: IconView
   }
 ];
 

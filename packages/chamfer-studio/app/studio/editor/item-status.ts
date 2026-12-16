@@ -119,6 +119,8 @@ export function problemLocation(
       return at("radius", second ? `radius.${second}` : undefined);
     case "layer":
       return at("layers");
+    case "focusRing":
+      return { href: "/config/focus", item: undefined };
     case "motion":
       return (second === "duration" || second === "easing") && third
         ? at("motion", `motion.${second}.${third}`)

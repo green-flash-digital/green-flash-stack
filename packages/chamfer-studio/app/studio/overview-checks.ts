@@ -7,6 +7,7 @@
 import type { Diagnostic } from "@chamfer-css/core/client";
 
 import { breakpointCheck, breakpointTokens } from "./breakpoints/breakpoints";
+import { colorTokens } from "./color/palette";
 import { containersOf, widthCheck, widthList } from "./containers/containers";
 import {
   isUnder,
@@ -15,6 +16,7 @@ import {
   problemsForTheme,
   type ItemStatus
 } from "./editor/item-status";
+import { focusRingCheck, focusRingOf } from "./focus/focus";
 import { layerCheck, layersOf } from "./layers/layers";
 import { durationCheck, durationTokens, easingCheck, easingTokens } from "./motion/motion";
 import { radiusTokens } from "./radius/radius";
@@ -151,6 +153,14 @@ export function collectChecks({
   );
   const layers = layersOf(draft);
   const layerItems = layers.map((n) => item(`layer.${n}`, n, layerCheck(n, layers)));
+  const ring = focusRingOf(draft, theme);
+  const ringPalette = {
+    light: colorTokens(rootCss, prefix, theme, "light"),
+    dark: colorTokens(rootCss, prefix, theme, "dark")
+  };
+  const focusItems = ring
+    ? [item("focusRing", "focus ring", focusRingCheck(ring, roles, ringPalette))]
+    : [];
   const durations = durationTokens(rootCss, prefix, theme);
   const motionItems = [
     ...durations.map((d) =>
@@ -172,7 +182,8 @@ export function collectChecks({
     { route: "breakpoints", title: "Breakpoints", items: breakpointItems },
     { route: "containers", title: "Containers", items: containerItems },
     { route: "layers", title: "Layers", items: layerItems },
-    { route: "motion", title: "Motion", items: motionItems }
+    { route: "motion", title: "Motion", items: motionItems },
+    { route: "focus", title: "Focus", items: focusItems }
   ];
   const ids = sections.flatMap((s) => s.items.map((i) => i.id));
   const other = found.filter((d) => !ids.some((id) => isUnder(d.path, id)));
