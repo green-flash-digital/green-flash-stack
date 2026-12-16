@@ -85,39 +85,48 @@ export const onGrid = (px: number, grid: number) => px % grid === 0;
 
 // ---- edits (inside `update`) --------------------------------------------------
 
-type Sizes = Record<string, number>;
+type PxMap = Record<string, number>;
+/** tokens.json sections that are a flat map of names to px. */
+export type PxSection = "size" | "breakpoint";
 
-/** The top-level sizes and each theme's overrides. */
-function sizeMaps(draft: TokensDraft): Sizes[] {
-  const found: Sizes[] = [];
-  if (draft.size) found.push(draft.size);
-  for (const theme of Object.values(draft.themes ?? {}) as { size?: unknown }[]) {
-    if (theme.size && typeof theme.size === "object") found.push(theme.size as Sizes);
+/** The section's top-level map and each theme's overrides of it. */
+function pxMaps(draft: TokensDraft, key: PxSection): PxMap[] {
+  const found: PxMap[] = [];
+  if (draft[key]) found.push(draft[key] as PxMap);
+  for (const theme of Object.values(draft.themes ?? {}) as Partial<Record<PxSection, unknown>>[]) {
+    const map = theme[key];
+    if (map && typeof map === "object") found.push(map as PxMap);
   }
   return found;
 }
 
-/** Rename a size and its theme overrides, keeping its place. Does nothing if `to` is taken. */
-export function renameSize(draft: TokensDraft, from: string, to: string) {
-  const names = Object.keys(draft.size ?? {});
+/** Rename an entry and its theme overrides, keeping its place. Does nothing if `to` is taken. */
+export function renamePx(draft: TokensDraft, key: PxSection, from: string, to: string) {
+  const names = Object.keys(draft[key] ?? {});
   if (from === to || !names.includes(from) || names.includes(to)) return;
-  for (const sizes of sizeMaps(draft)) {
-    if (!(from in sizes)) continue;
-    const entries = Object.entries(sizes).map(([k, v]) => [k === from ? to : k, v] as const);
-    for (const key of Object.keys(sizes)) delete sizes[key];
-    for (const [key, value] of entries) sizes[key] = value;
+  for (const map of pxMaps(draft, key)) {
+    if (!(from in map)) continue;
+    const entries = Object.entries(map).map(([k, v]) => [k === from ? to : k, v] as const);
+    for (const name of Object.keys(map)) delete map[name];
+    for (const [name, value] of entries) map[name] = value;
   }
 }
 
-export function removeSize(draft: TokensDraft, name: string) {
-  for (const sizes of sizeMaps(draft)) delete sizes[name];
+export function removePx(draft: TokensDraft, key: PxSection, name: string) {
+  for (const map of pxMaps(draft, key)) delete map[name];
 }
 
-export function freeSizeName(draft: TokensDraft, base = "size"): string {
-  const names = new Set(Object.keys(draft.size ?? {}));
+/** `base`, or `base-2`, `base-3`… whichever isn't taken. */
+export function freePxName(draft: TokensDraft, key: PxSection, base: string): string {
+  const names = new Set(Object.keys(draft[key] ?? {}));
   if (!names.has(base)) return base;
   for (let i = 2; ; i++) if (!names.has(`${base}-${i}`)) return `${base}-${i}`;
 }
+
+export const renameSize = (draft: TokensDraft, from: string, to: string) =>
+  renamePx(draft, "size", from, to);
+export const removeSize = (draft: TokensDraft, name: string) => removePx(draft, "size", name);
+export const freeSizeName = (draft: TokensDraft, base = "size") => freePxName(draft, "size", base);
 
 /** A size's own check: big enough to tap, and on the grid. */
 export function sizeCheck(

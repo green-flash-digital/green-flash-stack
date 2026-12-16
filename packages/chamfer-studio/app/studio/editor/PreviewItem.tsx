@@ -4,7 +4,14 @@
  * ItemLink (the same, by keyboard). The selected item is outlined, and the
  * section scrolls it into view (useScrollSelectedIntoView).
  */
-import { useEffect, useRef, type MouseEvent, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject
+} from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { makeColor, makeRem } from "@chamfer-css/studio-tokens";
@@ -81,11 +88,13 @@ export function PreviewItem({
   id,
   className,
   as: Tag = "div",
+  style,
   children
 }: {
   id: string;
   className?: string;
   as?: "div" | "span";
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   const [selected, select] = useSelectedItem();
@@ -100,6 +109,7 @@ export function PreviewItem({
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <Tag
       className={className}
+      style={style}
       data-preview-item={id}
       data-selected={selected === id ? "" : undefined}
       onClick={onClick}

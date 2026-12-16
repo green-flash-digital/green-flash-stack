@@ -6,8 +6,12 @@
 import type { ReactNode } from "react";
 import { data, redirect } from "react-router";
 
+import { BreakpointsEditor } from "~/studio/breakpoints/BreakpointsEditor";
+import { BreakpointsPreview } from "~/studio/breakpoints/BreakpointsPreview";
 import { ColorEditor } from "~/studio/color/ColorEditor";
 import { ColorPreview } from "~/studio/color/ColorPreview";
+import { FoundationsEditor } from "~/studio/foundations/FoundationsEditor";
+import { FoundationsPreview } from "~/studio/foundations/FoundationsPreview";
 import { MOVED_SECTIONS, resolveSection } from "~/studio/sections";
 import { SemanticEditor } from "~/studio/semantic/SemanticEditor";
 import { SemanticPreview } from "~/studio/semantic/SemanticPreview";
@@ -23,11 +27,13 @@ import type { Route } from "./+types/section";
 
 /** Keyed by section id, or "section/tab" for sections with tabs. */
 const VIEWS: Record<string, { editor: ReactNode; preview: ReactNode }> = {
+  foundations: { editor: <FoundationsEditor />, preview: <FoundationsPreview /> },
   "color/palette": { editor: <ColorEditor />, preview: <ColorPreview /> },
   "color/roles": { editor: <SemanticEditor />, preview: <SemanticPreview /> },
   type: { editor: <TypographyEditor />, preview: <TypographyPreview /> },
   space: { editor: <SpaceStepsEditor />, preview: <SpacePreview /> },
-  sizes: { editor: <SizesEditor />, preview: <SizesPreview /> }
+  sizes: { editor: <SizesEditor />, preview: <SizesPreview /> },
+  breakpoints: { editor: <BreakpointsEditor />, preview: <BreakpointsPreview /> }
 };
 
 export { skipQueryOnlyRevalidation as shouldRevalidate } from "~/studio/editor/ItemList";

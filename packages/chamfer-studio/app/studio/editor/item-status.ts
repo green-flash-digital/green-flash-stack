@@ -113,10 +113,11 @@ export function problemLocation(
       return at("space");
     case "size":
       return at("sizes", second ? `size.${second}` : undefined);
-    case "breakpoints":
-      return at("breakpoints");
+    case "breakpoint":
+      return at("breakpoints", second ? `breakpoint.${second}` : undefined);
     case "base":
-      return at("foundations");
+    case "prefix":
+      return { href: "/config/foundations", item: undefined };
     default:
       return undefined;
   }

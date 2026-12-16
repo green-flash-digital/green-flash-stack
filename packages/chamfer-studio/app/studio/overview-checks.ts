@@ -6,6 +6,7 @@
  */
 import type { Diagnostic } from "@chamfer-css/core/client";
 
+import { breakpointCheck, breakpointTokens } from "./breakpoints/breakpoints";
 import {
   isUnder,
   itemStatus,
@@ -124,14 +125,35 @@ export function collectChecks({
     item(`size.${s.name}`, s.name, sizeCheck(s.px, grid, stepPx))
   );
 
+  const foundations = item("base", "base", fontSizeCheck(baseOf(draft, theme).fontSize));
+  const breakpoints = breakpointTokens(rootCss, prefix, theme);
+  const breakpointItems = breakpoints.map((b) =>
+    item(`breakpoint.${b.name}`, b.name, breakpointCheck(b.name, b.px, breakpoints))
+  );
+
   const sections: SectionChecks[] = [
+    { route: "foundations", title: "Foundations", items: [foundations] },
     { route: "color/palette", title: "Palette", items: palette },
     { route: "color/roles", title: "Roles", items: roleItems },
     { route: "type", title: "Type", items: [...fontItems, ...textItems] },
     { route: "space", title: "Space", items: [spaceItem] },
-    { route: "sizes", title: "Sizes", items: sizes }
+    { route: "sizes", title: "Sizes", items: sizes },
+    { route: "breakpoints", title: "Breakpoints", items: breakpointItems }
   ];
   const ids = sections.flatMap((s) => s.items.map((i) => i.id));
   const other = found.filter((d) => !ids.some((id) => isUnder(d.path, id)));
   return { sections, other };
+}
+
+/**
+ * 1rem other than the browser's 16px only works if the app sets html's font
+ * size as a %, which Studio can't see: not checked, with what to do.
+ */
+function fontSizeCheck(fontSize: number): Own {
+  return fontSize === 16
+    ? { status: "ok", label: "1rem is 16px, the browser default" }
+    : {
+        status: "unchecked",
+        label: `1rem is ${fontSize}px: set html { font-size: ${Math.round((fontSize / 16) * 1000) / 10}% } in your app`
+      };
 }

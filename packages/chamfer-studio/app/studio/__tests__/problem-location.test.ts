@@ -23,6 +23,10 @@ describe("problemLocation", () => {
   it("links sections without items to the section", () => {
     expect(problemLocation("space.values.2")).toEqual({ href: "/config/space", item: undefined });
     expect(problemLocation("base.grid")?.href).toBe("/config/foundations");
+    expect(problemLocation("prefix")?.href).toBe("/config/foundations");
+    expect(problemLocation("breakpoint.tablet")?.href).toBe(
+      "/config/breakpoints?item=breakpoint.tablet"
+    );
     expect(problemLocation("custom.radius")).toBeUndefined();
     expect(problemLocation(undefined)).toBeUndefined();
   });
