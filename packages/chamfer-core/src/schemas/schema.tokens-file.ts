@@ -376,6 +376,9 @@ const ThemeSchema = z
     "A theme: only what differs from the top-level values (the default theme). It must produce exactly the default's tokens, with different values."
   );
 
+/** What a theme can override (top-level keys); `dark` holds colors only. */
+export const THEMEABLE_KEYS = Object.keys(ThemeSchema.shape).filter((key) => key !== "dark");
+
 // ---- the file ---------------------------------------------------------------
 
 export const TokensFileSchema = z

@@ -31,7 +31,7 @@ const isObject = (value: unknown): value is Json =>
  * one replaces the other, so `{ hex }` over `{ hue, variants }` keeps
  * `variants` and drops `hue`.
  */
-const EXCLUSIVE: [string, string][] = [
+export const EXCLUSIVE_KEYS: readonly [string, string][] = [
   ["hue", "hex"],
   ["steps", "values"]
 ];
@@ -40,7 +40,7 @@ const EXCLUSIVE: [string, string][] = [
 export function deepMerge(base: unknown, override: unknown): unknown {
   if (!isObject(base) || !isObject(override)) return override === undefined ? base : override;
   const merged: Json = { ...base };
-  for (const [a, b] of EXCLUSIVE) {
+  for (const [a, b] of EXCLUSIVE_KEYS) {
     if (a in override) delete merged[b];
     if (b in override) delete merged[a];
   }

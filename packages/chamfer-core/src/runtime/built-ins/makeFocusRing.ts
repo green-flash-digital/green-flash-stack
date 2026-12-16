@@ -1,5 +1,11 @@
 import { gradeContrast } from "../../color/contrast.js";
-import { cssVarName, defineUtil, type CSSVars, type TokenMap, type UtilProblem } from "../define.js";
+import {
+  cssVarName,
+  defineUtil,
+  type CSSVars,
+  type TokenMap,
+  type UtilProblem
+} from "../define.js";
 
 export type FocusRingOptions = {
   /** Draw the ring inside the element, for ones a container clips (overflow: hidden, a list's edge). */
