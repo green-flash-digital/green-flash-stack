@@ -52,7 +52,8 @@
     "lint:fix": "oxlint . --fix",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean",
-    "release": "yarn changeset publish"
+    "release": "yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish && yarn changeset tag",
+    "release:check": "node scripts/release-check.ts"
   },
   "devDependencies": {
     "@changesets/cli": "2.31.0",

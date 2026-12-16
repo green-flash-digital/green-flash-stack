@@ -777,7 +777,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@chamfer-css/studio-tokens@workspace:packages/chamfer-studio-tokens":
+"@chamfer-css/studio-tokens@workspace:*, @chamfer-css/studio-tokens@workspace:packages/chamfer-studio-tokens":
   version: 0.0.0-use.local
   resolution: "@chamfer-css/studio-tokens@workspace:packages/chamfer-studio-tokens"
   dependencies:
@@ -795,6 +795,7 @@ __metadata:
     "@babel/preset-react": "npm:8.0.1"
     "@babel/preset-typescript": "npm:8.0.1"
     "@chamfer-css/core": "workspace:*"
+    "@chamfer-css/studio-tokens": "workspace:*"
     "@gfdigital/tsconfig": "npm:0.3.1"
     "@green-flash/ts-utils": "workspace:*"
     "@linaria/core": "npm:8.0.0"
