@@ -2,7 +2,7 @@ import {
   type CSSVars,
   cssVarName,
   type TokenMap,
-  type UtilHelpers,
+  type CreateMake,
   type UtilDefinition
 } from "../define.js";
 import { withOpacity } from "./shared.js";
@@ -19,7 +19,7 @@ export type MakeLightDark<T extends TokenMap = TokenMap> = (
  * A typed `light-dark()`: `makeLightDark("neutral-50", ["neutral-900", { opacity: 0.8 }])`.
  * Needs `color-scheme` on a containing element. Chrome 123+, Firefox 120+, Safari 17.5+.
  */
-export const createMakeLightDark = (_vars: CSSVars, { prefix }: UtilHelpers): MakeLightDark => {
+export const createMakeLightDark: CreateMake<MakeLightDark> = (_vars, { prefix }) => {
   const resolve = (arg: ColorArg<string>) =>
     typeof arg === "string"
       ? `var(${cssVarName(prefix, "color", arg)})`

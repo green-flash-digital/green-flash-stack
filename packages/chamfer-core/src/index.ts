@@ -22,6 +22,8 @@ export type {
   TokenMap,
   Util,
   UtilDefinition,
+  CreateMake,
+  UtilData,
   UtilHelpers,
   UtilProblem
 } from "./runtime/define.js";
@@ -29,6 +31,7 @@ export { createMakeColor, type MakeColor } from "./runtime/built-ins/makeColor.j
 export {
   createMakeContainer,
   createMakeContainerQuery,
+  type ContainerQueryData,
   type MakeContainer,
   type MakeContainerQuery
 } from "./runtime/built-ins/makeContainer.js";

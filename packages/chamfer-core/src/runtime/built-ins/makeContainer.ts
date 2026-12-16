@@ -1,4 +1,4 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type TokenMap, type CreateMake, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -12,12 +12,10 @@ export type MakeContainer<T extends TokenMap = TokenMap> = (
 ) => string;
 
 /** `makeContainer("card")` → `container: card / inline-size;` */
-export const createMakeContainer =
-  (vars: CSSVars, _helpers: UtilHelpers): MakeContainer =>
-  (name) => {
-    if (vars[`name-${name}`] === undefined) throw new Error(`No container named "${name}"`);
-    return `container: ${name} / inline-size;`;
-  };
+export const createMakeContainer: CreateMake<MakeContainer> = (vars) => (name) => {
+  if (vars[`name-${name}`] === undefined) throw new Error(`No container named "${name}"`);
+  return `container: ${name} / inline-size;`;
+};
 
 export type MakeContainerQuery<T extends TokenMap = TokenMap> = (query: {
   name: ContainerOf<T["container"]>;
@@ -30,10 +28,16 @@ export type MakeContainerQuery<T extends TokenMap = TokenMap> = (query: {
  * `@container card (min-width: 480px)`. Like media queries, container
  * queries can't use var(), so this writes the widths themselves.
  */
-export const createMakeContainerQuery =
-  (_vars: CSSVars, { config }: UtilHelpers): MakeContainerQuery =>
+/** What `makeContainerQuery` needs at runtime: tokens.json `container`, as it is. */
+export type ContainerQueryData = { names: string[]; widths: Record<string, number> };
+
+export const createMakeContainerQuery: CreateMake<
+  MakeContainerQuery,
+  CSSVars,
+  ContainerQueryData
+> =
+  (_vars, { data: { names, widths } }) =>
   ({ name, from, to }) => {
-    const { names, widths } = config.container;
     if (!names.includes(name)) throw new Error(`No container named "${name}"`);
     const px = (width: string) => {
       const value = widths[width];
@@ -69,8 +73,9 @@ export const container: UtilDefinition<CSSVars, MakeContainer> = {
  * `@container card (min-width: 480px)`. Like media queries, container
  * queries can't use var(), so this writes the widths themselves.
  */
-export const containerQuery: UtilDefinition<CSSVars, MakeContainerQuery> = {
+export const containerQuery: UtilDefinition<CSSVars, MakeContainerQuery, ContainerQueryData> = {
   name: "containerQuery",
   toVars: () => ({}),
+  toData: ({ container }) => ({ names: container.names, widths: container.widths }),
   toUtil: createMakeContainerQuery
 };

@@ -1,4 +1,4 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type TokenMap, type CreateMake, type UtilDefinition } from "../define.js";
 import { FONT_WEIGHTS, type FontWeightName } from "./fontWeights.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -6,8 +6,7 @@ import { FONT_WEIGHTS, type FontWeightName } from "./fontWeights.js";
 export type MakeFontWeight<T extends TokenMap = TokenMap> = (weight: T["fontWeight"]) => string;
 
 /** `makeFontWeight("bold")`: any weight some font is loaded in. */
-export const createMakeFontWeight = (_vars: CSSVars, { cssVar }: UtilHelpers): MakeFontWeight =>
-  cssVar;
+export const createMakeFontWeight: CreateMake<MakeFontWeight> = (_vars, { cssVar }) => cssVar;
 
 // ---- at build time: the definition (a plain object, so apps drop it) ---------
 

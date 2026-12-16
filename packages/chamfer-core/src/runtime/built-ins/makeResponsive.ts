@@ -1,4 +1,4 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type TokenMap, type CreateMake, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -11,8 +11,8 @@ export type MakeResponsive<T extends TokenMap = TokenMap> = (range: {
  * `makeResponsive({ from: "tablet" })` → `@media (min-width: 768px)`.
  * Media queries can't use var(), so this reads the values themselves.
  */
-export const createMakeResponsive =
-  (vars: CSSVars, _helpers: UtilHelpers): MakeResponsive =>
+export const createMakeResponsive: CreateMake<MakeResponsive> =
+  (vars) =>
   ({ from, to }) => {
     const min = from ? `(min-width: ${vars[from]})` : undefined;
     const max = to ? `(max-width: calc(${vars[to]} - 1px))` : undefined;

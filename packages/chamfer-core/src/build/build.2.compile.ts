@@ -1,5 +1,6 @@
 import {
   BUILT_INS,
+  UNTYPED_BUILT_INS,
   cssVarName,
   REDUCED_DURATION,
   RESERVED_UTIL_NAMES,
@@ -7,6 +8,7 @@ import {
   type Config,
   type CSSVars,
   type Util,
+  type UtilData,
   type UtilHelpers,
   type UtilProblem,
   utilNameOf
@@ -38,17 +40,42 @@ type Made = {
   util: string;
   definition: AnyUtilDefinition;
   vars: CSSVars;
+  /** What `toData` returned, when the definition has one. */
+  data?: unknown;
   builtIn: boolean;
   /** Custom utils only: absolute path of the util file. */
   file?: string;
 };
 
-export function helpersFor(config: Config, name: string): UtilHelpers {
+/** `toUtil`'s helpers for one util; `data` is its `toData` result, if any. */
+export function helpersFor(
+  config: Config,
+  name: string,
+  data: unknown
+): UtilHelpers<CSSVars, UtilData | undefined> {
   return {
-    config,
     prefix: config.prefix,
-    cssVar: (token) => `var(${cssVarName(config.prefix, name, token)})`
+    cssVar: (token) => `var(${cssVarName(config.prefix, name, token)})`,
+    data: data as UtilData | undefined
   };
+}
+
+/** `toData`'s result, if the definition has one; throws if it isn't plain JSON. */
+async function dataOf(definition: AnyUtilDefinition, config: Config): Promise<unknown> {
+  if (!definition.toData) return undefined;
+  const data = await definition.toData(config);
+  if (!isPlainJson(data)) {
+    throw new Error("must return plain JSON (objects, arrays, strings, numbers, booleans, null)");
+  }
+  return data;
+}
+
+function isPlainJson(value: unknown): boolean {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (Array.isArray(value)) return value.every(isPlainJson);
+  if (typeof value !== "object" || Object.getPrototypeOf(value) !== Object.prototype) return false;
+  return Object.values(value).every(isPlainJson);
 }
 
 /** Every built-in's CSS variables, by name ("color", "space", …). Pure. */
@@ -140,10 +167,17 @@ async function makeCustomUtils(
       continue;
     }
     let vars: CSSVars;
+    let data: unknown;
     try {
       vars = await definition.toVars(config);
     } catch (e) {
       error("util-failed", `toVars threw: ${(e as Error).message}`);
+      continue;
+    }
+    try {
+      data = await dataOf(definition, config);
+    } catch (e) {
+      error("util-failed", `toData: ${(e as Error).message}`);
       continue;
     }
     const varProblems = checkVars(vars, where);
@@ -151,7 +185,7 @@ async function makeCustomUtils(
       diagnostics.push(...varProblems);
       continue;
     }
-    made.push({ util: utilNameOf(expected), definition, vars, file, builtIn: false });
+    made.push({ util: utilNameOf(expected), definition, vars, data, file, builtIn: false });
   }
 
   // Values nobody reads are probably a typo, or a util that was deleted.
@@ -173,29 +207,34 @@ async function makeCustomUtils(
 
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 
+/**
+ * One util's file. Its helpers are written in as literals (the prefix, and
+ * `toData`'s result if it has one), so an app never loads tokens.json.
+ */
 function makeFile(made: Made, config: Config): CompiledFile {
-  const { util, definition, vars, builtIn, file } = made;
+  const { util, definition, vars, data, builtIn, file } = made;
   const helpers = `{
-  config,
-  prefix: config.prefix,
-  cssVar: (token) => \`var(${cssVarName(config.prefix, definition.name, "")}\${token})\`
+  prefix: ${JSON.stringify(config.prefix)},
+  cssVar: (token) => \`var(${cssVarName(config.prefix, definition.name, "")}\${token})\`${
+    data === undefined ? "" : `,\n  data: ${json(data).replace(/\n/g, "\n  ")}`
+  }
 }`;
   let contents: string;
   if (builtIn) {
-    // makeColor → createMakeColor, typed by this project's token names as MakeColor<Tokens>
+    // makeColor → createMakeColor, typed by this project's token names as
+    // MakeColor<Tokens>; one that takes no token names (makeRem) is just MakeRem
     const type = util.charAt(0).toUpperCase() + util.slice(1);
+    const typed = !UNTYPED_BUILT_INS.has(util as never);
     contents =
       HEADER +
       `import { create${type}, type ${type} } from "@chamfer-css/core";\n\n` +
-      `import { config } from "./config.js";\n` +
-      `import type { Tokens } from "./tokens.js";\n\n` +
-      `export const ${util}: ${type}<Tokens> = create${type}(${json(vars)}, ${helpers});\n`;
+      (typed ? `import type { Tokens } from "./tokens.js";\n\n` : "") +
+      `export const ${util}: ${type}${typed ? "<Tokens>" : ""} = create${type}(${json(vars)}, ${helpers});\n`;
   } else {
     const from = `../utils/${baseName(file!, ".ts")}.js`;
     contents =
       HEADER +
       `import definition from ${JSON.stringify(from)};\n\n` +
-      `import { config } from "./config.js";\n\n` +
       `export const ${util} = definition.toUtil(${json(vars)}, ${helpers});\n`;
   }
   return { path: `_generated/${util}.ts`, contents };
@@ -390,15 +429,21 @@ export async function compile(input: {
 
   // Built-ins: vars, checks, utils
   const all = await resolveBuiltInVars(config);
-  const made: Made[] = BUILT_INS.map(([util, definition]) => ({
-    util,
-    definition,
-    vars: all[definition.name],
-    builtIn: true
-  }));
+  const made: Made[] = await Promise.all(
+    BUILT_INS.map(async ([util, definition]) => ({
+      util,
+      definition,
+      vars: all[definition.name],
+      data: await dataOf(definition, config),
+      builtIn: true
+    }))
+  );
   const utils: Record<string, Util> = {};
-  for (const { util, definition, vars } of made) {
-    utils[util] = definition.toUtil(vars as never, helpersFor(config, definition.name) as never);
+  for (const { util, definition, vars, data } of made) {
+    utils[util] = definition.toUtil(
+      vars as never,
+      helpersFor(config, definition.name, data) as never
+    );
   }
 
   // Your utils
@@ -410,7 +455,7 @@ export async function compile(input: {
       make: async (definition) =>
         definition.toUtil(
           (await definition.toVars(config)) as never,
-          helpersFor(config, definition.name) as never
+          helpersFor(config, definition.name, await dataOf(definition, config)) as never
         )
     });
   } catch (error) {
@@ -493,13 +538,6 @@ export async function compile(input: {
   const themeNames = themes.map(({ name }) => name);
 
   return done([
-    {
-      path: "_generated/config.ts",
-      contents:
-        HEADER +
-        `import type { Config } from "@chamfer-css/core";\n\n` +
-        `export const config: Config = ${json(config)};\n`
-    },
     tokensFile(made, themeNames),
     ...made.map((m) => makeFile(m, config)),
     {

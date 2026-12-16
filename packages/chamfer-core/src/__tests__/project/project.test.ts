@@ -20,6 +20,7 @@ import {
   makeFocusRing,
   makeFontFamily,
   makeFontWeight,
+  makeGutter,
   makeText,
   makeTransition,
   makeLayer,
@@ -114,6 +115,8 @@ makeEasing("bounce");
 makeTransition("opacity", "base", "bounce");
 // @ts-expect-error: the ring's color is in tokens.json, not an argument
 makeFocusRing("primary");
+// @ts-expect-error: makeGutter (a toData util) takes a number of grid steps
+makeGutter("2");
 // @ts-expect-error: makeTruncate takes a line count
 makeTruncate("2");
 // @ts-expect-error: no "caption" text style

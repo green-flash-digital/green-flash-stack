@@ -2,7 +2,7 @@ import {
   type Config,
   type CSSVars,
   type TokenMap,
-  type UtilHelpers,
+  type CreateMake,
   type UtilDefinition
 } from "../define.js";
 import { checkGrid } from "./grid.js";
@@ -17,8 +17,8 @@ export type MakeSpace<T extends TokenMap = TokenMap> = (
 ) => string;
 
 /** `makeSpace(8)` → rem; `makeSpace(8, { unit: "px" })` → px */
-export const createMakeSpace =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeSpace =>
+export const createMakeSpace: CreateMake<MakeSpace> =
+  (_vars, { cssVar }) =>
   (px, options) =>
     cssVar(`${px}-${options?.unit ?? "rem"}`);
 

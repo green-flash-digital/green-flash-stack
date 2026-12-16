@@ -1,12 +1,12 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type TokenMap, type CreateMake, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
 export type MakeLayer<T extends TokenMap = TokenMap> = (name: T["layer"]) => string;
 
 /** `makeLayer("modal")` → `var(--p-layer-modal)`, a z-index. */
-export const createMakeLayer =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeLayer =>
+export const createMakeLayer: CreateMake<MakeLayer> =
+  (_vars, { cssVar }) =>
   (name) =>
     cssVar(name);
 

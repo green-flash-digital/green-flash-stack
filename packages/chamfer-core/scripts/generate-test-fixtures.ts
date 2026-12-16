@@ -85,14 +85,14 @@ for (const expected of [
 ]) {
   if (!rootCss.includes(expected)) fail(`root.css is missing ${expected}`);
 }
-const { makeContainer, makeContainerQuery, makeFocusRing, makeTransition } = await import(
-  path.resolve(generated, "index.ts")
-);
+const { makeContainer, makeContainerQuery, makeFocusRing, makeGutter, makeTransition } =
+  await import(path.resolve(generated, "index.ts"));
 if (makeContainer("card") !== "container: card / inline-size;")
   fail(`makeContainer wrote ${makeContainer("card")}`);
 const query = makeContainerQuery({ name: "sidebar", from: "sm", to: "lg" });
 if (query !== "@container sidebar (min-width: 320px) and (max-width: 639px)")
   fail(`makeContainerQuery wrote ${query}`);
+if (makeGutter(2) !== "8px") fail(`makeGutter (toData) wrote ${makeGutter(2)}`);
 const fade = makeTransition(["opacity", "transform"], "fast", "exit");
 if (
   fade !==
@@ -161,6 +161,7 @@ async function bundleApp(utils: string[]) {
   const [output] = Object.values(result.metafile.outputs);
   return {
     bytes: result.outputFiles[0].contents.length,
+    text: result.outputFiles[0].text,
     inputs: Object.entries(output.inputs)
       .filter(([, { bytesInOutput }]) => bytesInOutput > 0)
       .map(([input]) => input)
@@ -190,6 +191,12 @@ for (const heavy of [
 ]) {
   const found = [single, many].some((b) => b.inputs.some((input) => input.includes(heavy)));
   if (found) fail(`An app bundle includes build-time code: ${heavy}`);
+}
+// tokens.json never reaches an app: a util gets its own vars and its
+// `toData`, written in. "semantic" and "breakpoint" are tokens.json keys none
+// of these utils needs.
+for (const key of ["semantic", "breakpoint"]) {
+  if (single.text.includes(key)) fail(`An app using only makeSpace bundles tokens.json ("${key}")`);
 }
 
 // Easings are checked

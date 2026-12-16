@@ -79,7 +79,7 @@ export function findUtilFiles(chamferDir: string): string[] {
 }
 
 /**
- * Util files import `../_generated/make*.js` (and `config.js`, `tokens.js`).
+ * Util files import `../_generated/make*.js` (and `tokens.js`).
  * Serve those from memory, so the utils can run before anything is written
  * and the very first build works before `_generated/` exists.
  */
@@ -97,9 +97,6 @@ function inMemoryGenerated(utilFiles: string[]): Plugin {
       }));
       build.onLoad({ filter: /.*/, namespace: "chamfer" }, ({ path: name }) => {
         const resolveDir = path.dirname(utilFiles[0] ?? ".");
-        if (name === "config") {
-          return { contents: `export const config = ${GLOBALS}.config;`, loader: "js" };
-        }
         if (name === "tokens") return { contents: "export {};", loader: "js" };
         if (name === "index") {
           const all = [...builtIn, ...custom.keys()];

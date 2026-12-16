@@ -3,7 +3,7 @@ import {
   cssVarName,
   type CSSVars,
   type TokenMap,
-  type UtilHelpers,
+  type CreateMake,
   type UtilDefinition
 } from "../define.js";
 
@@ -17,8 +17,8 @@ export type MakeText<T extends TokenMap = TokenMap> = (style: StyleOf<T["text"]>
  * `makeText("heading")` → the `font` shorthand plus `letter-spacing`, which
  * the shorthand can't hold, as declarations for a CSS block.
  */
-export const createMakeText =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeText =>
+export const createMakeText: CreateMake<MakeText> =
+  (_vars, { cssVar }) =>
   (style) =>
     [`font: ${cssVar(style)}`, `letter-spacing: ${cssVar(`${style}-letter-spacing`)}`].join(
       ";\n  "

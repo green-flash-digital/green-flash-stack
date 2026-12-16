@@ -46,7 +46,6 @@ npx chamfer init
     ├── index.ts           every util: import from here
     ├── make<Name>.ts      one per util
     ├── tokens.ts          every util's token names, as types (Token<"color">)
-    ├── config.ts          tokens.json, validated
     ├── root.css           every token as a CSS custom property (every theme)
     ├── themes/<name>.css  one theme on its own, when tokens.json has themes
     └── tokens.schema.json validation and autocomplete for tokens.json
@@ -219,7 +218,9 @@ makeBorder("xl"); // ✖ type error
 ```
 
 - **`toVars(config)`** gets the whole `tokens.json` (typed, with defaults filled in) and returns this util's CSS variables: token name → CSS value. It runs at build time only, so it can do real work.
-- **`toUtil(vars, { config, cssVar, prefix })`** returns the util. `makeBorder` is exactly that function, so its type is the signature you wrote. **A util always returns a string**; anything else is a type error.
+- **`toUtil(vars, { cssVar, prefix, data })`** returns the util. `makeBorder` is exactly that function, so its type is the signature you wrote. **A util always returns a string**; anything else is a type error.
+- **`toData(config)`** (optional) returns plain JSON that `toUtil` gets as `data`, typed by what `toData` returned: `toData: ({ base }) => ({ grid: base.grid })`, then `(_vars, { data }) => (steps: number) => \`${steps * data.grid}px\``. It's for what a CSS variable can't do, like the pixel widths a container query needs. `toUtil` never sees `tokens.json`: an app gets this util's vars and data, nothing else, so return only what `toUtil` reads.
+- **`CreateMake<Make, Vars, Data>`** types a factory written outside `defineUtil`: `const createMakeGutter: CreateMake<MakeGutter, CSSVars, { grid: number }> = (_vars, { data }) => …`.
 - **`Token<"border">`** is the util's token names, written out by the build from your real values. Rename a value in `tokens.json` and every call site that used it is a type error after the next build.
 - **`check`** (optional) reports problems with the values at build time: `check: ({ config, vars, all, mode }) => [{ level: "error", message: "…", path: "custom.border" }]`. It runs once per theme and color mode (`mode` is `"light"` or `"dark"`), with that theme's values; paths are relative to the theme, so `custom.border` is reported as `themes.glass.custom.border` when glass is the problem.
 - **Composed utils** import other utils: `import { makeColor } from "../_generated/makeColor.js"`.
@@ -229,15 +230,14 @@ The build writes `_generated/makeBorder.ts`, which calls your `toUtil` with the 
 
 ```ts
 import definition from "../utils/border.js";
-import { config } from "./config.js";
 
 export const makeBorder = definition.toUtil(
   { thin: "1px", thick: "2px" },
-  { config, prefix: config.prefix, cssVar: (token) => `var(--ds-border-${token})` }
+  { prefix: "ds", cssVar: (token) => `var(--ds-border-${token})` }
 );
 ```
 
-The built-ins are written exactly the same way (`src/runtime/built-ins/`): each is a `defineUtil` that reads its own section of `tokens.json`. Each also exports a type (`MakeColor<Tokens>`) that the generated file uses to type it by your token names.
+The built-ins are written the same way (`src/runtime/built-ins/`): each is a definition that reads its own section of `tokens.json`. Each also exports a type (`MakeColor<Tokens>`) that the generated file uses to type it by your token names.
 
 ### More than one design system
 
@@ -280,7 +280,7 @@ Apps and util files import one thing: `@chamfer-css/core`.
 
 | Export                     | What's in it                                                                                                                                                                                                    |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@chamfer-css/core`        | `defineUtil` and its types, the `Make*` types, and the `createMake*` functions the generated files call. No Node, zod or chroma, and tree-shakable: an app that uses only `makeSpace` bundles about 2 KB of chamfer. |
+| `@chamfer-css/core`        | `defineUtil` and its types, the `Make*` types, and the `createMake*` functions the generated files call. No Node, zod or chroma, and tree-shakable: an app that uses only `makeSpace` bundles about 0.5 KB, its values included. |
 | `@chamfer-css/core/schema` | The JSON Schema for `tokens.json`                                                                                                                                                                               |
 
 Two more are for chamfer's own tools, not apps: `@chamfer-css/core/node` (the build, for the `chamfer` CLI) and `@chamfer-css/core/studio` (the browser-side build and contrast checks, for Chamfer Studio).

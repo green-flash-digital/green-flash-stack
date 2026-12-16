@@ -3,7 +3,7 @@ import {
   type CSSVars,
   type UtilProblem,
   type TokenMap,
-  type UtilHelpers,
+  type CreateMake,
   type UtilDefinition
 } from "../define.js";
 import { withOpacity, type OpacityOptions } from "./shared.js";
@@ -16,8 +16,8 @@ export type MakeSemanticColor<T extends TokenMap = TokenMap> = (
 ) => string;
 
 /** `makeSemanticColor("text")`: a role whose color switches with light/dark mode. */
-export const createMakeSemanticColor =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeSemanticColor =>
+export const createMakeSemanticColor: CreateMake<MakeSemanticColor> =
+  (_vars, { cssVar }) =>
   (role, options) =>
     withOpacity(cssVar(role), options?.opacity);
 

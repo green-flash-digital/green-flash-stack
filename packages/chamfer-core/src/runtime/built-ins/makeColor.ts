@@ -1,4 +1,4 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type TokenMap, type CreateMake, type UtilDefinition } from "../define.js";
 import { withOpacity, type OpacityOptions } from "./shared.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -9,8 +9,8 @@ export type MakeColor<T extends TokenMap = TokenMap> = (
 ) => string;
 
 /** `makeColor("primary-300", { opacity: 0.5 })` */
-export const createMakeColor =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeColor =>
+export const createMakeColor: CreateMake<MakeColor> =
+  (_vars, { cssVar }) =>
   (token, options) =>
     withOpacity(cssVar(token), options?.opacity);
 

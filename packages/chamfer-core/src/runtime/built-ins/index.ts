@@ -49,6 +49,19 @@ export const builtIns = {
   makeVisuallyHidden: visuallyHidden
 } as const;
 
+/**
+ * Built-ins whose `Make<Name>` type takes no token names (`makeRem(24)`), so
+ * their generated file doesn't write `<Tokens>`. A type listed here that
+ * becomes generic, or one missing that isn't, fails the fixtures' type check.
+ */
+export const UNTYPED_BUILT_INS: ReadonlySet<keyof typeof builtIns> = new Set([
+  "makeRem",
+  "makeFocusRing",
+  "makePx",
+  "makeReset",
+  "makeVisuallyHidden"
+]);
+
 /** [util name, definition], in build order. */
 export const BUILT_INS = Object.entries(builtIns) as [keyof typeof builtIns, AnyUtilDefinition][];
 
@@ -59,7 +72,7 @@ export const RESERVED_UTIL_NAMES: readonly string[] = BUILT_INS.flatMap(([util, 
 ]);
 
 export type { MakeColor } from "./makeColor.js";
-export type { MakeContainer, MakeContainerQuery } from "./makeContainer.js";
+export type { ContainerQueryData, MakeContainer, MakeContainerQuery } from "./makeContainer.js";
 export type { FocusRingOptions, MakeFocusRing } from "./makeFocusRing.js";
 export type { MakeFontFamily } from "./makeFontFamily.js";
 export type { MakeFontWeight } from "./makeFontWeight.js";

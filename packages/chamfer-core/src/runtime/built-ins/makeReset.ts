@@ -1,12 +1,12 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type CreateMake, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
 export type ResetElement = "ul" | "button" | "body" | "anchor" | "input";
-export type MakeReset<_T extends TokenMap = TokenMap> = (element: ResetElement) => string;
+export type MakeReset = (element: ResetElement) => string;
 
 /** `makeReset("button")`: CSS that strips an element's browser defaults. */
-export const createMakeReset = (_vars: CSSVars, _helpers: UtilHelpers): MakeReset => resetCss;
+export const createMakeReset: CreateMake<MakeReset> = () => resetCss;
 
 function resetCss(element: ResetElement): string {
   switch (element) {

@@ -3,8 +3,7 @@ import {
   cssVarName,
   type CSSVars,
   type UtilProblem,
-  type TokenMap,
-  type UtilHelpers,
+  type CreateMake,
   type UtilDefinition
 } from "../define.js";
 
@@ -16,17 +15,17 @@ export type FocusRingOptions = {
 };
 
 /** Not typed by token names: the ring is one per theme. */
-export type MakeFocusRing<_T extends TokenMap = TokenMap> = (options?: FocusRingOptions) => string;
+export type MakeFocusRing = (options?: FocusRingOptions) => string;
 
 /**
  * `&:focus-visible { ${makeFocusRing()} }` → `outline: … solid …;
  * outline-offset: …;`. An outline, not a box-shadow: outlines follow
  * border-radius, take no space, and survive forced-colors mode.
  */
-export const createMakeFocusRing =
-  (_vars: CSSVars, { config, prefix }: UtilHelpers): MakeFocusRing =>
+export const createMakeFocusRing: CreateMake<MakeFocusRing> =
+  (vars, { prefix }) =>
   (options) => {
-    if (!config.focusRing) throw new Error("makeFocusRing needs focusRing in tokens.json");
+    if (vars.color === undefined) throw new Error("makeFocusRing needs focusRing in tokens.json");
     const v = (token: string) => `var(${cssVarName(prefix, "focusRing", token)})`;
     const offset = options?.inset ? `calc(-1 * (${v("width")} + ${v("offset")}))` : v("offset");
     return `outline: ${v("width")} solid ${v("color")}; outline-offset: ${offset};`;

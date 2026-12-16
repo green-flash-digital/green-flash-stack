@@ -1,4 +1,4 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type TokenMap, type CreateMake, type UtilDefinition } from "../define.js";
 import { checkGrid } from "./grid.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -11,8 +11,8 @@ export type MakeSize<T extends TokenMap = TokenMap> = (
 ) => string;
 
 /** `makeSize("button")` → rem; `makeSize("button", { unit: "px" })` → px */
-export const createMakeSize =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeSize =>
+export const createMakeSize: CreateMake<MakeSize> =
+  (_vars, { cssVar }) =>
   (name, options) =>
     cssVar(`${name}-${options?.unit ?? "rem"}`);
 

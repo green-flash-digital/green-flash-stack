@@ -1,14 +1,14 @@
-import { type CSSVars, type TokenMap, type UtilHelpers, type UtilDefinition } from "../define.js";
+import { type CSSVars, type CreateMake, type UtilDefinition } from "../define.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
-export type MakeRem<_T extends TokenMap = TokenMap> = (px: number) => string;
+export type MakeRem = (px: number) => string;
 
 /** `makeRem(24)` → `1.5rem` */
-export const createMakeRem =
-  (_vars: CSSVars, { config }: UtilHelpers): MakeRem =>
-  (px) =>
-    `${px / config.base.fontSize}rem`;
+export const createMakeRem: CreateMake<MakeRem> = (vars) => {
+  const fontSize = parseFloat(String(vars["font-size"]));
+  return (px) => `${px / fontSize}rem`;
+};
 
 // ---- at build time: the definition (a plain object, so apps drop it) ---------
 

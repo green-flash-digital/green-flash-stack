@@ -2,7 +2,7 @@ import {
   type CSSVars,
   cssVarName,
   type TokenMap,
-  type UtilHelpers,
+  type CreateMake,
   type UtilDefinition
 } from "../define.js";
 
@@ -17,29 +17,26 @@ export type MakeTransition<T extends TokenMap = TokenMap> = (
 ) => string;
 
 /** `makeDuration("base")` → `var(--p-duration-base)`; 0.01ms under reduced motion. */
-export const createMakeDuration =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeDuration =>
+export const createMakeDuration: CreateMake<MakeDuration> =
+  (_vars, { cssVar }) =>
   (name) =>
     cssVar(name);
 
 /** `makeEasing("enter")` → `var(--p-easing-enter)`, a timing function. */
-export const createMakeEasing =
-  (_vars: CSSVars, { cssVar }: UtilHelpers): MakeEasing =>
+export const createMakeEasing: CreateMake<MakeEasing> =
+  (_vars, { cssVar }) =>
   (name) =>
     cssVar(name);
 
 /**
  * `makeTransition(["opacity", "transform"], "base", "standard")` →
  * `opacity var(--p-duration-base) var(--p-easing-standard), transform …`,
- * the value for `transition:`.
+ * the value for `transition:`. Duration and easing names are checked by
+ * their types (`Token<"duration">`), not at runtime.
  */
-export const createMakeTransition =
-  (_vars: CSSVars, { config, prefix }: UtilHelpers): MakeTransition =>
+export const createMakeTransition: CreateMake<MakeTransition> =
+  (_vars, { prefix }) =>
   (properties, durationName, easingName) => {
-    if (config.motion.duration[durationName] === undefined)
-      throw new Error(`No duration named "${durationName}"`);
-    if (config.motion.easing[easingName] === undefined)
-      throw new Error(`No easing named "${easingName}"`);
     const list = typeof properties === "string" ? [properties] : properties;
     if (list.length === 0) throw new Error("makeTransition needs at least one property");
     const timing = `var(${cssVarName(prefix, "duration", durationName)}) var(${cssVarName(prefix, "easing", easingName)})`;

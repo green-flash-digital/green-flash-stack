@@ -11,10 +11,12 @@ export type {
   TokenMap,
   Util,
   UtilDefinition,
+  CreateMake,
+  UtilData,
   UtilHelpers,
   UtilProblem
 } from "./define.js";
-export { BUILT_INS, builtIns, RESERVED_UTIL_NAMES } from "./built-ins/index.js";
+export { BUILT_INS, builtIns, RESERVED_UTIL_NAMES, UNTYPED_BUILT_INS } from "./built-ins/index.js";
 export { REDUCED_DURATION } from "./built-ins/makeMotion.js";
 export {
   FOCUS_RING_MIN_CONTRAST,
