@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { NavLink } from "react-router";
 
-import { makeColor, makeFontWeight, makeRem, makeReset } from "@documints/tokens";
+import { makeColor, makeFontWeight, makeRem, makeReset, makeResponsive } from "@documints/tokens";
 import { css } from "@linaria/core";
 import { match } from "ts-pattern";
 
@@ -9,10 +9,16 @@ import type { DocumintResolvedHeaderLink } from "../../config/config.utils.js";
 import { IconComponent } from "./icons/IconComponent.js";
 import { LayoutHeaderLinksTypeDropdown } from "./LayoutHeaderLinksTypeDropdown.js";
 
+// Below "tablet" these don't fit beside the logo and search -
+// LayoutHeaderMenu lists them instead.
 const divStyles = css`
-  display: flex;
+  display: none;
   justify-content: flex-end;
   align-items: center;
+
+  ${makeResponsive({ from: "tablet" })} {
+    display: flex;
+  }
 `;
 
 const ulStyles = css`
