@@ -1,5 +1,7 @@
 import { defineDocumintsConfig } from "documints";
 
+import { defineDocumintsOrdering } from "./.generated/order.js";
+
 export default defineDocumintsConfig({
   docs: "../docs/**/*.doc.{md,mdx,tsx}",
   siteUrl: "https://keyline.greenflash.digital",
@@ -9,6 +11,10 @@ export default defineDocumintsConfig({
     title: "keyline",
     links: [
       [
+        { type: "section", title: "Guides" },
+        { type: "section", title: "Reference" }
+      ],
+      [
         {
           type: "social",
           provider: "github",
@@ -17,5 +23,42 @@ export default defineDocumintsConfig({
         }
       ]
     ]
-  }
+  },
+  order: defineDocumintsOrdering({
+    guides: [
+      { introduction: ["why-keyline", "getting-started", "project-structure"] },
+      {
+        utils: [
+          "overview",
+          "make-color",
+          "make-semantic-color",
+          "make-light-dark",
+          "make-space",
+          "make-size",
+          "make-rem",
+          "make-px",
+          "make-font-family",
+          "make-font-weight",
+          "make-text",
+          "make-responsive",
+          "make-container",
+          "make-container-query",
+          "make-radius",
+          "make-layer",
+          "make-duration",
+          "make-easing",
+          "make-transition",
+          "make-focus-ring",
+          "make-reset",
+          "make-visually-hidden"
+        ]
+      },
+      { theming: ["themes", "dark-mode"] },
+      { "custom-utils": ["writing-a-util", "advanced-utils"] },
+      { "styling-libraries": ["compatibility"] },
+      { sharing: ["publishing-a-tokens-package", "multiple-design-systems"] },
+      { studio: ["studio", "editing-and-saving", "checks"] }
+    ],
+    reference: ["cli", "tokens-file", "built-in-utils", "the-build", "package-exports"]
+  })
 });
