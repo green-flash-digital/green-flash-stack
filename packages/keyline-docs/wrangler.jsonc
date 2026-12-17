@@ -14,6 +14,10 @@
   "routes": [{ "pattern": "keyline.greenflash.digital", "custom_domain": true }],
   "assets": {
     "directory": "./.documints/static",
+    // Pages are built as `<route>/index.html`, but every link points at
+    // `<route>` with no trailing slash. The default ("auto-trailing-slash")
+    // answers those with a 307 to `<route>/`; this serves them directly.
+    "html_handling": "drop-trailing-slash",
     // Serves the prerendered /404.html for unmatched routes.
     "not_found_handling": "404-page"
   }
