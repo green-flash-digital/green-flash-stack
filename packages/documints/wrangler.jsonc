@@ -28,6 +28,10 @@
    */
   "assets": {
     "directory": "./.documints/static",
+    // Pages are built as `<route>/index.html`, but every link points at
+    // `<route>` with no trailing slash. The default ("auto-trailing-slash")
+    // answers those with a 307 to `<route>/`; this serves them directly.
+    "html_handling": "drop-trailing-slash",
     // Serves /404.html (real, prerendered, on-brand) for any unmatched
     // route, instead of Cloudflare's own generic default.
     "not_found_handling": "404-page"
