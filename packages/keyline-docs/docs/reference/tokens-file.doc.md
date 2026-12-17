@@ -4,10 +4,9 @@ title: Reference/Tokens File
 
 # tokens.json
 
-`.keyline/tokens.json` holds every value. The build validates it and stops with a message,
-before writing anything, when something's wrong. Your editor validates it too, through `$schema`.
-
-Every section but `prefix` is optional.
+`.keyline/tokens.json` holds every value in your design system. When something's wrong, the
+build validates it and stops with a message before writing anything. Your editor validates it
+too, through `$schema`. Every section except `prefix` is optional.
 
 | Key          | Default                                                                        | Read by                                        | In a theme      | Guide                                                       |
 | ------------ | ------------------------------------------------------------------------------ | ---------------------------------------------- | --------------- | ----------------------------------------------------------- |
@@ -32,12 +31,13 @@ Every section but `prefix` is optional.
 
 ## Naming rules
 
-- **Token names** are kebab-case (`primary-50`, `ultra-wide`, `icon-button`), because they
-  become CSS variable names. That covers palette colors, roles, sizes, breakpoints, radii,
-  layers, durations, easings, fonts, text styles, and the names your utils return.
-- **Theme names** are kebab-case too, and can't be `default`: that's the top-level values.
-- **Util names** under `custom` are camelCase (`dropShadow`), because they become
-  `makeDropShadow`. Custom values are strings or numbers.
+- **Token names** - kebab-case (`primary-50`, `ultra-wide`, `icon-button`), since they become
+  CSS variable names. That covers palette colors, roles, sizes, breakpoints, radii, layers,
+  durations, easings, fonts, text styles and the names your utils return.
+- **Theme names** - kebab-case too, and they can't be `default` since that's the top-level
+  values.
+- **Util names** - camelCase under `custom` (`dropShadow`), since they become
+  `makeDropShadow`. Custom values can be strings or numbers.
 
 ## `base`
 
@@ -48,4 +48,5 @@ Every section but `prefix` is optional.
 | `gridCheck`     | `"error"` | What an off-grid value does: `"error"`, `"warn"` or `"off"`                 |
 | `contrastCheck` | `"warn"`  | What low contrast (text or focus ring) does: `"error"`, `"warn"` or `"off"` |
 
-The [Utils overview](/guides/utils/overview) walks through a complete file, and links every util.
+The [Utils overview](/guides/utils/overview) walks through a complete file and links to every
+util.

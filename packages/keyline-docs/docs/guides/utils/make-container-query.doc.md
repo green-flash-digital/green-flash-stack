@@ -42,8 +42,8 @@ The container itself is set with [makeContainer](/guides/utils/makecontainer).
 | `from`   | a key of `container.widths` | This width and wider (inclusive)              |
 | `to`     | a key of `container.widths` | Narrower than this width (exclusive)          |
 
-Queries always name their container, so one never lands on whichever container happens to be
-nearest.
+Queries always name their container, so a query never accidentally lands on whichever container
+happens to be nearest.
 
 ## Output
 
@@ -78,5 +78,5 @@ Studio shows which layouts a container gets at 400% zoom, where it can be no wid
 
 ## Related
 
-- [makeContainer](/guides/utils/makecontainer): name the container.
-- [makeResponsive](/guides/utils/makeresponsive): respond to the viewport instead.
+- [makeContainer](/guides/utils/makecontainer) - name the container
+- [makeResponsive](/guides/utils/makeresponsive) - respond to the viewport instead

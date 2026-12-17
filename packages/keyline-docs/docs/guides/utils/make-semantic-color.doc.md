@@ -37,8 +37,9 @@ const card = css`
 `;
 ```
 
-Use roles for the colors your UI reaches for again and again. Components then say what a color
-is for, and switching mode or theme never touches them.
+Hard-coding `neutral-900` for text works right up until dark mode, a new theme or a re-brand
+comes along. Use roles for the colors your UI reaches for over and over again. Components then
+say what a color is for, and switching mode or theme never touches them.
 
 ## Arguments
 
@@ -81,13 +82,13 @@ Each role's variable holds a `light-dark()` of its two palette colors, so it fol
 | `dark`  | required | The palette color in dark mode                                                    |
 | `on`    | none     | The role this one is drawn on (`text` on `surface`). Turns on the contrast check. |
 
-`semantic` defaults to `{}`. Roles that something else is drawn `on` are your **surfaces**; the
-focus ring is checked against each of them.
+`semantic` defaults to `{}`. Roles that something else is drawn `on` are your **surfaces**, and
+the focus ring is checked against each of them.
 
 ## Themes and dark mode
 
-A theme can point a role at other colors. Dark mode is built in: every role already has a dark
-color, and the palette's own `dark` values apply too. Set `color-scheme: light dark` on a
+A theme can point a role at other colors. Dark mode is built right in, since every role already
+has a dark color and the palette's own `dark` values apply too. Set `color-scheme: light dark` on a
 containing element to switch. See [Dark Mode](/guides/theming/dark-mode).
 
 ## Checks
@@ -109,11 +110,11 @@ build:
 semantic.interactive: light mode: interactive (primary-600) on surface (background) is 4.4:1; text needs 4.5:1 (WCAG AA). Fix the color, or set base.contrastCheck to "warn".
 ```
 
-Studio goes further and checks every role against every surface, so pairs nobody declared still
-show up.
+Studio takes it a step further and checks every role against every surface, so even pairs nobody
+declared still show up.
 
 ## Related
 
-- [makeColor](/guides/utils/makecolor): the palette roles point at.
-- [makeLightDark](/guides/utils/makelightdark): a one-off pair that isn't worth a role.
-- [makeFocusRing](/guides/utils/makefocusring): checked against your surfaces.
+- [makeColor](/guides/utils/makecolor) - the palette roles point at
+- [makeLightDark](/guides/utils/makelightdark) - a one-off pair that isn't worth a role
+- [makeFocusRing](/guides/utils/makefocusring) - checked against your surfaces

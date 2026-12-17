@@ -41,7 +41,8 @@ const cardBody = css`
 | -------- | ------------------------ | ----------------------------- |
 | `name`   | one of `container.names` | The container this element is |
 
-A name that isn't in `container.names` is a type error, and throws if it gets through.
+A name that isn't in `container.names` is a type error, and it throws if one somehow gets
+through.
 
 ## Output
 
@@ -49,7 +50,7 @@ A name that isn't in `container.names` is a type error, and throws if it gets th
 container: card / inline-size;
 ```
 
-A whole declaration, so use it where declarations go.
+A whole declaration, so use it wherever declarations go.
 
 ## Values
 
@@ -63,7 +64,7 @@ A whole declaration, so use it where declarations go.
 
 ## Themes and dark mode
 
-Neither: containers are the same in every theme.
+Neither. Containers are the same in every theme.
 
 ## Checks
 
@@ -73,4 +74,4 @@ Neither: containers are the same in every theme.
 
 ## Related
 
-- [makeContainerQuery](/guides/utils/makecontainerquery): the query children use.
+- [makeContainerQuery](/guides/utils/makecontainerquery) - the query children use

@@ -33,7 +33,7 @@ const button = css`
 `;
 ```
 
-Use `:focus-visible`, not `:focus`, so the ring shows for keyboard users without appearing on
+Use `:focus-visible` (not `:focus`) so the ring shows up for keyboard users without appearing on
 every mouse click.
 
 ## Arguments
@@ -56,8 +56,8 @@ outline: var(--acme-focus-ring-width) solid var(--acme-focus-ring-color);
 outline-offset: calc(-1 * (var(--acme-focus-ring-width) + var(--acme-focus-ring-offset)));
 ```
 
-An outline, not a box-shadow, so it follows `border-radius`, takes no space, and still shows in
-forced-colors mode (Windows High Contrast), where box-shadow rings vanish.
+It's an outline instead of a box-shadow, so it follows `border-radius`, takes up no space and
+still shows in forced-colors mode (Windows High Contrast) where box-shadow rings disappear.
 
 ## Values
 
@@ -75,7 +75,7 @@ forced-colors mode (Windows High Contrast), where box-shadow rings vanish.
 
 ## Themes and dark mode
 
-A theme can change the ring. With a role as its color, it switches with dark mode.
+A theme can change the ring. If its color is a role, it switches with dark mode too.
 
 ## Checks
 
@@ -88,10 +88,10 @@ A theme can change the ring. With a role as its color, it switches with dark mod
 `base.contrastCheck` is `"warn"` by default. Set it to `"error"` to make a faint ring fail the
 build.
 
-Surfaces are the roles something else is drawn `on`: see
+Surfaces are the roles something else is drawn `on`. See
 [makeSemanticColor](/guides/utils/makesemanticcolor#values).
 
 ## Related
 
-- [makeSemanticColor](/guides/utils/makesemanticcolor): the role the ring uses.
-- [makeLayer](/guides/utils/makelayer): a sticky layer can cover a focused element.
+- [makeSemanticColor](/guides/utils/makesemanticcolor) - the role the ring uses
+- [makeLayer](/guides/utils/makelayer) - a sticky layer can cover a focused element

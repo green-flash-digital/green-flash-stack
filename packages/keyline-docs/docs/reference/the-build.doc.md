@@ -4,14 +4,14 @@ title: Reference/The Build
 
 # The Build
 
-`keyline build` (and every rebuild in `keyline dev`, or a save in Studio) runs these steps, and
-writes nothing unless all of them succeed:
+`keyline build` (along with every rebuild in `keyline dev` and every save in Studio) runs these
+steps, and it doesn't write anything unless all of them succeed:
 
-1. **Load:** read and validate `tokens.json`; bundle `utils/*.ts`.
-2. **Compile:** run every util's `toVars` against `tokens.json`, once per theme and color mode;
-   check that every theme makes the same tokens; run the checks below; produce the files.
-3. **Report:** print warnings and errors. Stop on an error.
-4. **Write:** format the files, then replace `_generated/` in one go.
+1. **Load** - read and validate `tokens.json`, then bundle `utils/*.ts`.
+2. **Compile** - run every util's `toVars` against `tokens.json` once per theme and color mode,
+   check that every theme makes the same tokens, run the checks below and produce the files.
+3. **Report** - print warnings and errors. Stop on an error.
+4. **Write** - format the files, then replace `_generated/` in one go.
 5. **Dist** (only with `--dist <dir>`): compile `_generated/` and `utils/` to JavaScript and type
    declarations in `<dir>`, and copy the CSS. A type error fails the build and keeps the previous
    `<dir>`.
@@ -34,9 +34,9 @@ See [Project Structure](/guides/introduction/project-structure) for what to comm
 
 ## Every check
 
-Each problem names where it is in `tokens.json`, such as `semantic.text` or
-`themes.glass.semantic.text`. Checks run once per theme and per color mode; a problem the default
-already has isn't repeated for each theme.
+Every problem names exactly where it is in `tokens.json`, like `semantic.text` or
+`themes.glass.semantic.text`. Checks run once per theme and per color mode, and a problem the
+default already has isn't repeated for each theme.
 
 ### The file
 
@@ -59,7 +59,7 @@ already has isn't repeated for each theme.
 | `focus-ring-contrast`      | `base.contrastCheck` | The ring is under 3:1 against a surface role (WCAG 1.4.11)           |
 | `focus-ring-thin`          | warning              | The ring is thinner than 2px (WCAG 2.4.13)                           |
 
-`off-grid` is an error by default; set `base.gridCheck` to `"warn"` or `"off"`.
+`off-grid` is an error by default. Set `base.gridCheck` to `"warn"` or `"off"` to change that.
 
 The two contrast checks warn by default. Set `base.contrastCheck` to `"error"` to make low
 contrast fail the build, or to `"off"` to skip them.
@@ -91,5 +91,5 @@ contrast fail the build, or to `"off"` to skip them.
 | ---------------- | ----- | -------------------------------------------------------------- |
 | `dist-typecheck` | error | With `--dist`: the generated code or a util doesn't type-check |
 
-[Keyline Studio](/guides/studio/checks) shows the same problems as you edit, and adds advice
+[Keyline Studio](/guides/studio/checks) shows the same problems as you edit and adds advice
 of its own that never fails the build.

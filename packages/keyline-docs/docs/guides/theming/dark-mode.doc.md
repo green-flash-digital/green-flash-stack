@@ -4,7 +4,9 @@ title: Guides/Theming/Dark Mode
 
 # Dark Mode
 
-Dark mode changes **colors only**. Put the colors that differ under `dark`:
+Dark mode is usually where a design system shows its cracks: a hard-coded white here, a
+missing override there, and text that disappears the moment someone switches modes. In keyline,
+dark mode changes **colors only**, and you put the colors that differ under `dark`:
 
 ```json
 {
@@ -31,12 +33,12 @@ Each color that differs is written as CSS `light-dark()`:
 --acme-color-background: light-dark(oklch(1 0 0), oklch(0.1515 0.0085 285.36));
 ```
 
-`makeColor("background")` doesn't change. The variable picks its light or dark value from the
-element's `color-scheme`.
+`makeColor("background")` doesn't change at all. The variable picks its light or dark value
+from the element's `color-scheme`.
 
 ## Turning it on
 
-`light-dark()` follows `color-scheme`, so set it on your root element (or any element):
+`light-dark()` follows `color-scheme`, so set it on your root element (or any element really):
 
 ```css
 :root {
@@ -58,15 +60,15 @@ element's `color-scheme`.
 
 ## Semantic roles
 
-[Semantic colors](/guides/utils/makesemanticcolor) already pick a color per mode, so they
-switch with `color-scheme` too. Between `dark` palette overrides and roles, most components
-never mention dark mode at all.
+[Semantic colors](/guides/utils/makesemanticcolor) already pick a color for each mode, so they
+switch with `color-scheme` too. Between the `dark` palette overrides and roles, most components
+never have to mention dark mode at all.
 
 ## Why colors only
 
-Dark mode is built on `light-dark()`, which only takes colors. Spacing, type and radii stay the
-same in both modes. If a whole look should change, such as rounder corners or another typeface,
-that's a [theme](/guides/theming/themes), and a theme can have its own dark colors.
+Dark mode is built on `light-dark()`, which only takes colors. Spacing, type and radii stay
+the same in both modes. If the whole look needs to change (rounder corners, another typeface,
+etc...) that's a [theme](/guides/theming/themes), and a theme can have its own dark colors.
 
 ## Themes and dark mode together
 
@@ -83,25 +85,25 @@ A theme can set its own `dark` colors:
 }
 ```
 
-Colors are worked out in layers, each one changing only what it sets:
+Colors are worked out in layers, and each layer only changes what it sets:
 
 1. the top-level values
 2. the top-level `dark`
 3. the theme
 4. the theme's `dark`
 
-So in dark mode, `glass` uses the top-level dark colors, except `surface`, which it sets
-itself. A color a theme changes without a `dark` value is used in both modes: glass's primary
-hue applies in light and dark.
+So in dark mode, `glass` uses the top-level dark colors except for `surface`, which it sets
+itself. If a theme changes a color without giving it a `dark` value, that color is used in both
+modes. For example, glass's primary hue applies in light and dark.
 
 ## Checks in both modes
 
-Contrast checks, for semantic roles and the focus ring, run in light and dark mode, in every
-theme. A warning says which mode failed:
+Contrast checks for semantic roles and the focus ring run in both light and dark mode, in
+every theme. A warning tells you which mode failed:
 
 ```
 semantic.text: dark mode: text (neutral-300) on surface (neutral-900) is 3.9:1; text needs 4.5:1 (WCAG AA).
 ```
 
 [Keyline Studio](/guides/studio/editing-saving#light-and-dark-mode) previews both modes, side
-by side where it helps.
+by side wherever it helps.

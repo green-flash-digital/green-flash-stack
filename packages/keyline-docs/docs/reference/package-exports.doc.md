@@ -11,20 +11,20 @@ keyline is two packages:
 | `keylinejs`       | `devDependency` | The `keyline` CLI and Keyline Studio                            |
 | `@keylinejs/core` | `dependency`    | What the generated utils, and your own utils, import at runtime |
 
-`keyline init` adds `@keylinejs/core` for you, at the CLI's version.
+`keyline init` adds `@keylinejs/core` for you at the same version as the CLI.
 
 ## `@keylinejs/core`
 
-Apps and util files import one thing: `@keylinejs/core`.
+Apps and util files only ever import one thing: `@keylinejs/core`.
 
 | Export                   | What's in it                                                                                                                                                                                                                     |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@keylinejs/core`        | `defineUtil` and its types, the `Make*` types, and the `createMake*` functions the generated files call. No Node, zod or chroma, and tree-shakable: an app that uses only `makeSpace` bundles about 0.5 KB, its values included. |
 | `@keylinejs/core/schema` | The JSON Schema for `tokens.json`                                                                                                                                                                                                |
 
-Two more are for keyline's own tools, not apps: `@keylinejs/core/node` (the build, for the
-`keyline` CLI) and `@keylinejs/core/studio` (the browser-side build and contrast checks, for
-Keyline Studio).
+There are two more entry points, but they're for keyline's own tooling: `@keylinejs/core/node`
+(the build, for the `keyline` CLI) and `@keylinejs/core/studio` (the browser-side build and
+contrast checks, for Keyline Studio).
 
 ### Types for your utils
 
@@ -40,7 +40,7 @@ See [Writing a Util](/guides/custom-utils/writing-a-util) and
 
 ## Your generated code
 
-What you import in an app isn't from either package: it's your own design system.
+What you import in an app doesn't come from either package. It's your own design system.
 
 | Import                                    | What it is                             |
 | ----------------------------------------- | -------------------------------------- |

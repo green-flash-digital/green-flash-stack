@@ -4,7 +4,9 @@ title: Guides/Introduction/Project Structure
 
 # Project Structure
 
-Everything keyline needs lives in one folder, `.keyline/`, next to your `package.json`:
+Everything keyline needs lives in a single folder, `.keyline/`, right next to your
+`package.json`. Nothing is scattered across your project and nothing is hidden away in
+`node_modules`:
 
 ```
 .keyline/
@@ -22,12 +24,13 @@ Everything keyline needs lives in one folder, `.keyline/`, next to your `package
 
 ## What to commit
 
-**Commit `tokens.json`, `utils/` and `.gitignore`.** They're the source: everything else is
-built from them.
+- **Commit** - `tokens.json`, `utils/` and `.gitignore`. These are the source and everything
+  else is built from them.
+- **Don't commit** - `_generated/`. The build writes a `.gitignore` that ignores it and
+  rewrites it on every build.
 
-**Don't commit `_generated/`.** The build writes a `.gitignore` that ignores it, and rewrites
-it on every build. Run `keyline build` before your app's own build (in CI, in a `prebuild`
-script or as a Turborepo dependency) so it's there:
+Since `_generated/` isn't committed, run `keyline build` before your app's own build (in CI, a
+`prebuild` script, a Turborepo dependency, etc...) so it's always there:
 
 ```json
 {
@@ -40,8 +43,9 @@ script or as a Turborepo dependency) so it's there:
 
 ## `tokens.json`
 
-Every value in your design system. Each top-level section feeds a built-in util (`color`
-feeds `makeColor`, `space` feeds `makeSpace`), and `custom` holds your own utils' values.
+Every value in your design system lives here. Each top-level section feeds a built-in util
+(`color` feeds `makeColor`, `space` feeds `makeSpace`, etc...) and `custom` holds the values
+for your own utils.
 
 The `$schema` line points at `_generated/tokens.schema.json`, which the build writes for the
 keyline version you have installed. Your editor uses it to validate and autocomplete the file,
@@ -54,8 +58,9 @@ It doesn't exist until you add one with `keyline add util <name>`.
 
 ## `_generated/`
 
-Plain, readable TypeScript and CSS. Open any file to see exactly what a util does: each
-`make<Name>.ts` is a few lines that call the util with your values written in.
+Plain, readable TypeScript and CSS. There's no magic here... open any file to see exactly
+what a util does. Each `make<Name>.ts` is just a few lines that call the util with your values
+written in.
 
 ```ts
 // _generated/makeColor.ts
@@ -85,14 +90,14 @@ export const makeColor: MakeColor<Tokens> = createMakeColor(
 }
 ```
 
-The build replaces `_generated/` in one go, and only when everything succeeds. A build that
-fails leaves the previous one in place, so your app keeps working while you fix it.
+The build replaces `_generated/` all in one go, and only when everything succeeds. If a build
+fails, the previous one stays in place so your app keeps working while you fix it.
 
 ## Finding `.keyline/`
 
-Every `keyline` command looks for `.keyline/tokens.json` in the current folder, then each
-parent folder in turn, so you can run them from anywhere inside your project.
+Every `keyline` command looks for `.keyline/tokens.json` in the current folder and then in
+each parent folder, so you can run them from anywhere inside your project.
 
-In a monorepo, each package that has its own design system gets its own `.keyline/`. To share
-one design system between apps, publish it as a tokens package: see [Publishing a Tokens
-Package](/guides/sharing/publishing-a-tokens-package).
+In a monorepo, each package that has its own design system gets its own `.keyline/`. If you
+need to share one design system across several apps, publish it as a tokens package. See
+[Publishing a Tokens Package](/guides/sharing/publishing-a-tokens-package).

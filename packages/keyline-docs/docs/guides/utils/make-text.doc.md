@@ -32,8 +32,8 @@ const heading = css`
 `;
 ```
 
-Libraries that take style objects (such as Vanilla Extract) need one value per property, so
-build the font from [makeFontFamily](/guides/utils/makefontfamily),
+Libraries that take style objects (like Vanilla Extract) need one value per property, so build
+the font from [makeFontFamily](/guides/utils/makefontfamily),
 [makeFontWeight](/guides/utils/makefontweight) and [makeRem](/guides/utils/makerem) instead. See
 [Styling Libraries](/guides/styling-libraries/compatibility).
 
@@ -50,7 +50,7 @@ font: var(--acme-text-heading);
 letter-spacing: var(--acme-text-heading-letter-spacing);
 ```
 
-The `font` shorthand, plus `letter-spacing`, which the shorthand can't hold:
+The `font` shorthand plus `letter-spacing`, since the shorthand can't hold it:
 
 ```css
 --acme-text-heading: var(--acme-font-weight-bold) 2rem/1.2 var(--acme-font-family-sans);
@@ -84,7 +84,7 @@ The `font` shorthand, plus `letter-spacing`, which the shorthand can't hold:
 
 ## Themes and dark mode
 
-A theme can change any text style's values, but not add or remove styles. Text styles don't
+A theme can change any text style's values, but it can't add or remove styles. Text styles don't
 change in dark mode.
 
 ## Checks

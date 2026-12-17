@@ -4,7 +4,7 @@ title: Guides/Utils/makeSize
 
 # makeSize
 
-The height of an inline element: a button, an input, an icon button.
+The height of an inline element, like a button, an input or an icon button.
 
 ```ts
 makeSize("button"); // var(--acme-size-button-rem), which is 2.5rem
@@ -57,7 +57,8 @@ var(--acme-size-button-px)  /* 40px */
 
 ## Themes and dark mode
 
-A theme can change a size's value, but not add or remove sizes. Sizes don't change in dark mode.
+A theme can change a size's value, but it can't add or remove sizes. Sizes don't change in dark
+mode.
 
 ## Checks
 
@@ -65,10 +66,10 @@ A theme can change a size's value, but not add or remove sizes. Sizes don't chan
 | ---------- | ---------------- | -------------------------------------- |
 | `off-grid` | `base.gridCheck` | A size isn't a multiple of `base.grid` |
 
-Studio also checks each size as a tap target: 24px meets WCAG 2.5.8 (AA), 44px meets 2.5.5
+Studio also checks each size as a tap target. 24px meets WCAG 2.5.8 (AA) and 44px meets 2.5.5
 (AAA).
 
 ## Related
 
-- [makeSpace](/guides/utils/makespace): padding, gaps and margins.
-- [makeRadius](/guides/utils/makeradius): corners for the same elements.
+- [makeSpace](/guides/utils/makespace) - padding, gaps and margins
+- [makeRadius](/guides/utils/makeradius) - corners for the same elements

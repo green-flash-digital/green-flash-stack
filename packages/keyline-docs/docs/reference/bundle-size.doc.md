@@ -4,9 +4,9 @@ title: Reference/Bundle Size
 
 # Bundle Size
 
-keyline does its work at build time, so what reaches your users is small: a few plain functions
-and a stylesheet of CSS variables. Here's what it adds to an app, measured on this site's own
-design system.
+keyline does all of its heavy lifting at build time, so what actually reaches your users is
+small: a handful of plain functions and a stylesheet of CSS variables. Below is what it adds to
+an application, measured against this site's own design system.
 
 |                        |   Size | Gzipped | Third-party code |
 | ---------------------- | -----: | ------: | ---------------: |
@@ -20,17 +20,16 @@ The seven common utils are `makeColor`, `makeSemanticColor`, `makeSpace`, `makeR
 
 ## Why it's small
 
-- **Utils are plain functions.** Each returns a string, such as `var(--acme-space-16-rem)`.
-  There's no theme object to pass around, no provider to wrap your app in, and no style engine
-  of keyline's own running in the browser.
-- **You only ship the utils you import.** Each util is its own module, carrying only its own
-  values, so a bundler drops every util your app doesn't use.
-- **The heavy lifting stays in the build.** Reading `tokens.json`, generating colors,
-  checking contrast and validating the file all happen in `keyline build`. The runtime package,
-  `@keylinejs/core`, pulls none of that code into your bundle: no zod, no color library, no
-  Node built-ins.
-- **The CSS is just variables.** `root.css` defines each token once on `:root`. A theme lists
-  only the values it changes, so each theme adds only what's different.
+- **Plain functions** - every util returns a string, like `var(--acme-space-16-rem)`. There's
+  no theme object to pass around, no provider to wrap your app in and no style engine running
+  in the browser.
+- **Only what you import** - each util is its own module with only its own values, so your
+  bundler drops every util your application doesn't use.
+- **The heavy lifting stays in the build** - reading `tokens.json`, generating colors, checking
+  contrast and validating the file all happen in `keyline build`. None of that code ends up in
+  your bundle... no zod, no color library, no Node built-ins.
+- **Just CSS variables** - `root.css` defines each token once on `:root`, and a theme only lists
+  the values it changes.
 
 ## How it's measured
 

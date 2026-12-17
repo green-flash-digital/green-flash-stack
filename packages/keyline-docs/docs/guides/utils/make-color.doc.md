@@ -44,8 +44,8 @@ A name that isn't in your palette is a type error.
 
 ## Output
 
-Without `opacity`, the color's CSS variable. With it, a `color-mix()` of that variable, so a
-see-through color still follows themes and dark mode:
+Without `opacity` you get the color's CSS variable. With it, you get a `color-mix()` of that
+variable, so a see-through color still follows themes and dark mode:
 
 ```css
 var(--acme-color-primary-300)
@@ -76,10 +76,10 @@ color-mix(in oklch, var(--acme-color-primary-300), transparent 50%)
 
 - **`hue`** (0–360 degrees) takes its lightness and chroma from the vibe, so every hue color
   sits at the same intensity. Change the vibe and the whole palette moves together.
-- **`hex`** is for colors you already have, such as a brand color. Hex colors ignore the vibe.
+- **`hex`** is for colors you already have, like a brand color. Hex colors ignore the vibe.
 
 Either way, colors are written as `oklch()`, so lighter and darker variants keep their hue
-rather than drifting toward gray.
+instead of drifting toward gray.
 
 ### The vibe
 
@@ -100,7 +100,7 @@ rather than drifting toward gray.
 | hex by name (hex colors only): `{ "dark": "#0f172a" }` | exactly those, with exactly those values                   |
 | `0` (the default)                                      | none                                                       |
 
-The color itself is always a token too, with no suffix: `primary`.
+The color itself is always a token too, with no suffix (`primary`).
 
 ## Themes and dark mode
 
@@ -114,7 +114,8 @@ A theme can change any palette value, and `dark` can give any color its own dark
 ```
 
 A color that differs in dark mode is written as `light-dark()`. Themes can't add or remove
-colors or variants. See [Themes](/guides/theming/themes) and [Dark Mode](/guides/theming/dark-mode).
+colors or variants, only change their values. See [Themes](/guides/theming/themes) and [Dark
+Mode](/guides/theming/dark-mode).
 
 ## Checks
 
@@ -122,11 +123,11 @@ colors or variants. See [Themes](/guides/theming/themes) and [Dark Mode](/guides
 | ---------------- | ----- | ------------------------------------------------------------------- |
 | `tokens-invalid` | error | A color uses `hue` and there's no `vibe`; a variant is named `base` |
 
-Studio grades every color for contrast as you edit; the build checks contrast through
+Studio grades every color for contrast as you edit, and the build checks contrast through
 [makeSemanticColor](/guides/utils/makesemanticcolor) roles.
 
 ## Related
 
-- [makeSemanticColor](/guides/utils/makesemanticcolor): name colors by job (`text`, `surface`),
-  per mode.
-- [makeLightDark](/guides/utils/makelightdark): a one-off light and dark pair.
+- [makeSemanticColor](/guides/utils/makesemanticcolor) - name colors by job (`text`, `surface`),
+  per mode
+- [makeLightDark](/guides/utils/makelightdark) - a one-off light and dark pair

@@ -5,9 +5,9 @@ title: Guides/Utils/Overview
 # Utils Overview
 
 Every value in your design system lives in `.keyline/tokens.json`, and each section feeds one or
-more built-in utils. Each util has its own page, in the same format: what it returns, its
-arguments, its output, the values it reads, how it behaves in themes and dark mode, and what the
-build checks.
+more built-in utils. Every util has its own page and they all follow the same format: what it
+returns, its arguments, its output, the values it reads, how it behaves in themes and dark mode
+and what the build checks.
 
 | Topic               | `tokens.json`  | Utils                                                                                                                              | Studio          |
 | ------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------- |
@@ -26,13 +26,13 @@ build checks.
 | **Helpers**         | none           | [makeReset](/guides/utils/makereset), [makeVisuallyHidden](/guides/utils/makevisuallyhidden)                                       | none            |
 | **Your own**        | `custom`       | [Writing a Util](/guides/custom-utils/writing-a-util)                                                                              | none            |
 
-Themes and dark mode apply to every section: see [Themes](/guides/theming/themes) and
+Themes and dark mode apply to every section. See [Themes](/guides/theming/themes) and
 [Dark Mode](/guides/theming/dark-mode).
 
 ## A complete tokens.json
 
-Every section is optional, and anything you leave out gets its default. So this is a complete
-`tokens.json`:
+Every section is optional and anything you leave out gets its default, so this is actually a
+complete `tokens.json`:
 
 ```json
 {
@@ -43,14 +43,14 @@ Every section is optional, and anything you leave out gets its default. So this 
 
 ## `$schema`
 
-Points your editor at `_generated/tokens.schema.json`, which the build writes for the keyline
-version you have installed. Your editor then validates the file and autocompletes it,
-including choices that depend on your own values, such as the fonts a text style can use and
-the weights each font is loaded in. The build warns if it's missing.
+Points your editor at `_generated/tokens.schema.json`, which the build writes for whatever
+keyline version you have installed. Your editor then validates and autocompletes the file,
+including choices that depend on your own values like the fonts a text style can use and the
+weights each font is loaded in. The build warns you if it's missing.
 
 ## `prefix`
 
-Starts every CSS variable keyline writes, so they can't clash with anyone else's:
+Starts every CSS variable keyline writes, so they never clash with anyone else's:
 
 ```json
 { "prefix": "acme" }
@@ -61,7 +61,7 @@ Starts every CSS variable keyline writes, so they can't clash with anyone else's
 --acme-space-16-rem: 1rem;
 ```
 
-Required, and kebab-case. It's the same in every theme.
+It's required, it has to be kebab-case and it's the same in every theme.
 
 ## `base`
 
@@ -73,22 +73,22 @@ Required, and kebab-case. It's the same in every theme.
 
 ## Names
 
-- **Token names are kebab-case** (`primary-50`, `ultra-wide`), because they become part of
-  CSS variable names.
-- **Util names under `custom` are camelCase** (`dropShadow`), because they become function
-  names (`makeDropShadow`).
+- **Token names** - kebab-case (`primary-50`, `ultra-wide`), since they become part of CSS
+  variable names.
+- **Util names under `custom`** - camelCase (`dropShadow`), since they become function names
+  (`makeDropShadow`).
 
-The build rejects anything else, with a message saying which name and why.
+The build rejects anything else, along with a message telling you which name and why.
 
 ## When the build stops
 
 `keyline build` checks `tokens.json` before writing anything:
 
-- **Errors** stop the build: a value that doesn't match the schema, a text style using a font
-  that doesn't exist, a value off the grid (unless `gridCheck` says otherwise), a theme that
-  adds or drops a token.
-- **Warnings** don't: contrast that fails WCAG in one mode (unless `contrastCheck` is
-  `"error"`), a thin focus ring, a missing `$schema`.
+- **Errors** - stop the build. A value that doesn't match the schema, a text style using a
+  font that doesn't exist, a value off the grid (unless `gridCheck` says otherwise) or a theme
+  that adds or drops a token.
+- **Warnings** - let the build continue. Contrast that fails WCAG in one mode (unless
+  `contrastCheck` is `"error"`), a thin focus ring or a missing `$schema`.
 
-Either way, each message says where the problem is (`semantic.text`,
+Either way, every message tells you exactly where the problem is (`semantic.text`,
 `themes.glass.radius.md`) and what to do about it.

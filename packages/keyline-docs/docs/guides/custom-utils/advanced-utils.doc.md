@@ -6,7 +6,8 @@ title: Guides/Custom Utils/Advanced Utils
 
 ## `check`: report problems with the values
 
-`check` runs at build time and returns problems. Errors stop the build; warnings are printed.
+`check` runs at build time and returns any problems it finds. Errors stop the build and
+warnings are printed.
 
 ```ts
 export default defineUtil({
@@ -41,17 +42,17 @@ custom.border.heavy: A 6px border is heavy; keep borders at 4px or less.
 | `all`    | Every util's vars, by name: `all.color`, `all.semantic` |
 | `mode`   | `"light"` or `"dark"`                                   |
 
-It runs once per theme and per color mode, with that theme's values. Paths are relative to the
-theme, so `custom.border` is reported as `themes.glass.custom.border` when glass is the problem.
-The same problem found twice is reported once.
+It runs once per theme and per color mode, with that theme's values. Paths are relative to
+the theme, so `custom.border` is reported as `themes.glass.custom.border` when glass is the
+problem. If the same problem is found twice, it's only reported once.
 
-Each problem is `{ level, message, path?, code? }`: `level` is `"error"` or `"warning"`, and
-`path` says where in `tokens.json`.
+Each problem is `{ level, message, path?, code? }`. `level` is `"error"` or `"warning"` and
+`path` says where in `tokens.json` the problem is.
 
 ## `toData`: values CSS variables can't carry
 
-Some utils need values at runtime that can't be CSS variables, such as a pixel width written
-into a container query. `toData` returns plain JSON that `toUtil` gets as `data`:
+Some utils need values at runtime that can't be CSS variables, like a pixel width written into
+a container query. `toData` returns plain JSON that `toUtil` gets as `data`:
 
 ```ts
 export default defineUtil({
@@ -69,10 +70,10 @@ export default defineUtil({
 makeGutter(3); // 12px
 ```
 
-`data` is typed by what `toData` returns. Whatever it returns is written into your app, so return
-only what `toUtil` reads.
+`data` is typed by whatever `toData` returns. Everything it returns gets written into your
+app, so only return what `toUtil` actually reads.
 
-`toUtil` never sees `tokens.json` itself: your app only gets each util's vars and data.
+`toUtil` never sees `tokens.json` itself. Your app only ever gets each util's vars and data.
 
 ## Composed utils: using other utils
 
@@ -108,13 +109,13 @@ export default defineUtil({
 makeElevation("high"); // var(--acme-elevation-high)
 ```
 
-Because the shadow is built from `makeColor`, a `var()` reference, it's repeated in each theme's
-CSS and follows the theme's colors. This works from a fresh clone too, before `_generated/`
-exists: the build provides the built-ins your utils import.
+Since the shadow is built from `makeColor` (a `var()` reference), it's repeated in each
+theme's CSS and follows that theme's colors. This even works from a fresh clone before
+`_generated/` exists, since the build provides the built-ins your utils import.
 
 ## Utils with no values
 
-A util doesn't need any values. Return no variables, and skip `custom`:
+A util doesn't actually need any values. Return no variables and skip `custom` entirely:
 
 ```ts
 export default defineUtil({
@@ -126,7 +127,7 @@ export default defineUtil({
 
 ## `CreateMake`: typing a factory on its own
 
-To write `toUtil` outside `defineUtil`, for example to share it or test it, type it with
+To write `toUtil` outside of `defineUtil` (to share it or test it, let's say), type it with
 `CreateMake<Make, Vars, Data>`:
 
 ```ts

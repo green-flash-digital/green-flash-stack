@@ -47,7 +47,7 @@ None.
 
 ## Themes and dark mode
 
-Neither: it's a plain value.
+Neither. It's a plain value.
 
 ## Checks
 
@@ -55,4 +55,4 @@ None.
 
 ## Related
 
-- [makeRem](/guides/utils/makerem): the same, in rem.
+- [makeRem](/guides/utils/makerem) - the same, in rem

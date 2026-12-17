@@ -43,8 +43,8 @@ For transitions, [makeTransition](/guides/utils/maketransition) puts the pieces 
 var(--acme-duration-base) /* 200ms */
 ```
 
-When someone has asked their system for reduced motion, `root.css` drops every duration to
-0.01ms, so anything built with it stops moving, fades included:
+When someone has turned on reduced motion, `root.css` drops every duration to 0.01ms, so
+anything built with it stops moving (fades included):
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -55,7 +55,7 @@ When someone has asked their system for reduced motion, `root.css` drops every d
 }
 ```
 
-It's 0.01ms rather than 0, so `transitionend` and `animationend` still fire.
+> It's 0.01ms instead of 0 so that `transitionend` and `animationend` still fire.
 
 ## Values
 
@@ -77,5 +77,5 @@ None.
 
 ## Related
 
-- [makeEasing](/guides/utils/makeeasing): how the motion speeds up and slows down.
-- [makeTransition](/guides/utils/maketransition): a whole `transition` value.
+- [makeEasing](/guides/utils/makeeasing) - how the motion speeds up and slows down
+- [makeTransition](/guides/utils/maketransition) - a whole `transition` value

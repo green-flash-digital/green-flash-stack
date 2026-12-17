@@ -33,8 +33,8 @@ const card = css`
 `;
 ```
 
-For negative space, multiply: `calc(-1 * ${makeSpace(8)})`. Writing `-${makeSpace(8)}` makes
-`-var(…)`, which isn't valid CSS.
+For negative space, multiply it: `calc(-1 * ${makeSpace(8)})`. Writing `-${makeSpace(8)}` gives
+you `-var(…)`, which isn't valid CSS.
 
 ## Arguments
 
@@ -50,7 +50,7 @@ var(--acme-space-16-rem) /* 1rem */
 var(--acme-space-16-px)  /* 16px */
 ```
 
-Every step is written in both units, so you can mix them.
+Every step is written in both units, so you can mix and match them.
 
 ## Values
 
@@ -71,8 +71,8 @@ The grid is `base.grid` (4px by default), and rem is px ÷ `base.fontSize` (16 b
 
 ## Themes and dark mode
 
-A theme can't change the space steps: changing them adds or removes tokens, and the build
-stops. Space doesn't change in dark mode.
+A theme can't change the space steps. Changing them adds or removes tokens and the build stops.
+Space doesn't change in dark mode.
 
 ## Checks
 
@@ -83,5 +83,5 @@ stops. Space doesn't change in dark mode.
 
 ## Related
 
-- [makeSize](/guides/utils/makesize): heights of buttons and inputs.
-- [makeRem](/guides/utils/makerem) and [makePx](/guides/utils/makepx): one-off lengths.
+- [makeSize](/guides/utils/makesize) - heights of buttons and inputs
+- [makeRem](/guides/utils/makerem) and [makePx](/guides/utils/makepx) - one-off lengths

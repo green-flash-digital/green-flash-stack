@@ -8,46 +8,30 @@ import { Loop } from "../../_why/Loop.tsx";
 
 # Why keyline
 
-In print, a **keyline** is the outline drawn on a piece of artwork to show the printer exactly
-where everything goes, so the finished page comes out the way it was designed. keyline does the
-same job between a design team and the code: <Highlight>it turns design decisions into types the compiler checks, so a design can keep changing without the app quietly drifting away from it.</Highlight>
+keyline turns your design tokens into types that the TypeScript compiler checks. <Highlight>When the design changes, the build tells you exactly what broke, so the application can never quietly drift away from the design.</Highlight>
 
-## How a design becomes an app today
+## The problem
 
-A design team starts from the brand guidelines and builds the experience in a design tool. Along
-the way they make a pattern library: the colors, type, spacing and other tokens that set how the
-app feels. That might be a dense, Bloomberg-terminal-style tool for expert users, or a roomy app
-that's easy to take in at a glance. The decisions differ; what happens next is the same.
+Maintaining a design system at scale is one of the most difficult things to get right in front-end development... and even harder to keep right.
 
-The tokens are handed off by hand: exported, copied out of a spec, read off a screenshot. Then
-it's up to the engineers to put them into code in a way that scales, and every team does it
-differently. Hard-coded hex values in CSS. A file of design tokens. A theme object passed down
-through a context provider. Often some of each.
+It usually starts with a design team. Working from the brand guidelines, they build out the experience in a design tool and create a pattern library: the colors, type, spacing and other tokens that regulate how the application feels. Sometimes that's a compressed, Bloomberg-terminal type of application for expert users. Sometimes it's a large application built to be smooth and easy to take in. Regardless of what's decided, the next step is almost always the same: the design gets handed off manually.
 
-## Then the design changes
+From there it's up to the engineers to implement those tokens in a way that scales. Historically that's been done in all kinds of ways: hex values hard-coded into CSS, a set of exported design tokens, a convoluted theme object passed around through a context provider, or more often than not, some mix of all of them. None of these approaches knows anything about the design it came from.
 
-A design system is never finished, and that's where the trouble starts. Whatever shape the tokens
-took in code, the engineers are the ones who have to make sure a design change doesn't break
-something, and it does, all the time.
+## Design changes cause regressions
 
-- **Tokens drift.** A color gets changed, then renamed, then replaced. Every place that used the
-  old name now needs finding, and a find-and-replace across the codebase is the only tool for it.
-- **People change.** A designer leaves, and the next one brings a different way of naming and
-  organizing things. The old system and the new one end up living side by side.
-- **Values creep.** Someone needs a spacing value that isn't on the scale, writes `13px`, and
-  nobody notices until the layout looks slightly off.
-- **Accessibility comes last.** Everyone agrees it matters, but contrast is usually checked, if
-  at all, after the colors are already in the app.
+The design never stays still, and that's where things fall apart. Whatever the implementation, the engineers are left to make sure that a design change doesn't cause a regression, and regressions happen all of the time.
 
-None of these shows up as an error. The app still builds, and the regressions are found by
-someone looking closely at the screen, or by a user.
+- **Token drift** - a color gets used, then changed, then renamed, and now it's a find-and-replace exercise across the entire codebase to fix it.
+- **Changing creative direction** - designers leave, and the next one has a different paradigm or dogma they like to follow. The old system and the new one end up living side by side.
+- **Aggressive timelines** - a static `13px` or a one-off hex value gets dropped in to "just get it done", and it never gets cleaned up.
+- **Accessibility as an afterthought** - it's always stated as a priority, but contrast usually gets checked after the colors have already shipped, if it gets checked at all.
 
-## The broken loop
+None of this shows up as an error. The application builds just fine, and the regressions get found by someone squinting at a screen... or by a customer.
 
-Put together, design and code are meant to be a loop. Design hands off to engineering, the
-design changes, and each change comes back around to be built and maintained. But between what
-the design team produces and the code that maintains it, there's only people copying values by
-hand. Nothing carries a change across that gap, and nothing reports back what a change broke.
+## The broken feedback loop
+
+Design and engineering are supposed to work as a feedback loop. Design hands off, the engineers build and maintain, the design evolves and the changes come back around. The problem is the gap in the middle. Between what the design team outputs and the code that has to maintain it, there's nothing but people copying values by hand. Nothing carries a change across that gap, and nothing reports back when a change breaks something.
 
 <Loop
   label="Today"
@@ -87,11 +71,9 @@ hand. Nothing carries a change across that gap, and nothing reports back what a 
   }}
 />
 
-## keyline closes the loop
+## How keyline closes the gap
 
-keyline sits in the gap. The design lives in one file, `.keyline/tokens.json`, and the code is
-built from it rather than copied from it. A design change is just another build, and the build
-tells engineering, and the design team, exactly what the change broke.
+keyline was built to close that gap and make it bulletproof. The design lives in one file, `.keyline/tokens.json`, and the code is generated from it instead of being copied from it. A design change is just another build, and if that change breaks something, the build fails and tells you exactly where.
 
 <Loop
   label="With keyline"
@@ -132,17 +114,16 @@ tells engineering, and the design team, exactly what the change broke.
   }}
   feedback={{
     label: "What broke, listed",
-    body: "The compiler names every file and line; failing contrast names the token to fix.",
+    body: "The compiler names every file and line, and failing contrast names the token to fix.",
   }}
 />
 
-## Drift is a build error
+## Drift fails the build
 
-keyline builds two things from `tokens.json`:
+From `tokens.json`, keyline generates two things:
 
-1. **CSS variables**, in `root.css`: every token, in every theme.
-2. **Typed utils**, such as `makeColor` and `makeSpace`, that return references to those
-   variables and only accept tokens that exist.
+1. **CSS variables** - every token, in every theme, written to `root.css`.
+2. **Typed utils** - functions like `makeColor` and `makeSpace` that return references to those variables and only accept tokens that actually exist.
 
 ```ts
 makeColor("primary"); // "var(--acme-color-primary)"
@@ -152,40 +133,25 @@ makeColor("brand-blue"); // ✖ type error: not a color in this design system
 makeSpace(13); // ✖ type error: not a step on the grid
 ```
 
-Change a token's value once and it changes everywhere, because everything points at the same CSS
-variable. Rename or remove a token, and the app won't compile until every place that used it is
-fixed, and the compiler lists each of them. The design can keep evolving; the build tells you
-exactly what each change touched.
+Change a token's value and it updates everywhere, since every usage points at the same CSS variable. Rename or remove a token and the application won't compile until every usage is fixed. The TypeScript compiler lists every file and line that needs to be updated, so designs can evolve as much as they need to without the regressions.
 
-## Accessibility, checked in the build
+## Accessibility is checked in the build
 
-The decisions that make an app accessible, such as text contrast, the focus ring and text sizes,
-live in your tokens. So keyline checks them there, once, rather than in every component that uses
-them.
+Accessibility is typically an afterthought in design these days, even when it's stated as a priority. The decisions that make an application accessible (contrast, the focus ring, text sizes) all live in your tokens, so that's where keyline checks them, instead of leaving it up to every component.
 
-- **Off-grid values fail the build** by default, and name the nearest value that fits.
-- **Text contrast is checked** for every semantic color against what it's drawn on, in light and
-  dark mode. The focus ring is checked against every surface too. These warn by default; set
-  `base.contrastCheck` to `"error"` and a failure stops the build.
-- **Some of it is built into the CSS.** Sizes are written in rem so text resizes, and every
-  duration drops to near zero when people ask for reduced motion.
+- **Grid** - space and size values that fall off your grid fail the build by default, and the error tells you the nearest value that fits.
+- **Contrast** - every semantic color is checked against the surface it's drawn on, in both light and dark mode, along with the focus ring. These are warnings by default, but set `base.contrastCheck` to `"error"` and any failure stops the build.
+- **Built into the CSS** - sizes are written in `rem` so text scales with the browser, and durations drop to near zero when someone has reduced motion turned on.
 
-That makes accessibility part of each design change rather than an audit after it. A new color
-that fails contrast is caught when it's added, not after it ships.
+A new color that fails contrast gets caught the moment it's added to `tokens.json`, long before it ships.
 
-## Built for working with agents
+## Built with AI in mind
 
-A compiler error was always a way to tell a developer what broke. It turns out to be just as
-useful for an AI agent, and much more useful than the alternative.
+A compiler is developer tooling first. It lets the engineer know what broke. But it also happens to be one of the best tools you can give an agent.
 
-Without keyline, finding what a design change broke means comparing every screen before and
-after, and inferring from the pictures which change caused which difference. That's slow for a
-person and unreliable for an agent: a screenshot doesn't say which token was meant, or whether a
-difference is a bug or the point of the change.
+Without keyline, an agent trying to figure out what a design change broke has to visually diff every screen, in every theme, and infer from the pixels which token changed and whether the difference was even intentional. That's slow, expensive and unreliable.
 
-With keyline, the compiler has already done that work. It names the file, the line, the token
-that no longer exists and the ones that do. An agent can read that list, fix each call, and run
-the build again. When the build passes, it's done.
+With keyline, the agent doesn't have to infer anything. It runs the build, reads where the compiler failed (the file, the line, the token that no longer exists and the ones that do) and fixes each one. When the build passes, the work is done.
 
 <Flow
   lanes={[
@@ -204,7 +170,7 @@ the build again. When the build passes, it's done.
           tone: "risk",
         },
         {
-          title: "Hope you got them all",
+          title: "Hope nothing was missed",
           body: "There's no list to check off, so there's no clear point where you're done.",
           tone: "risk",
         },
@@ -232,7 +198,7 @@ the build again. When the build passes, it's done.
         },
         {
           title: "Build passes",
-          body: "Every call matches the design again. That's the finish line.",
+          body: "Every call matches the design again, and the work is done.",
           tone: "safe",
         },
       ],
@@ -240,30 +206,25 @@ the build again. When the build passes, it's done.
   ]}
 />
 
-The same guardrails hold when an agent writes new code:
+The same guardrails apply when an agent is writing new code:
 
-- **It can't invent a token.** A made-up color like `makeColor("blue-450")` is a type error, not
-  a style that silently doesn't apply. Autocomplete and the types show the agent exactly what
-  exists.
-- **It can't skip the checks.** Contrast and grid checks run on every build, whoever made the
-  change.
-- **Everything it needs is in the repo.** `tokens.json` has a JSON schema, and the generated
-  utils are plain TypeScript in `.keyline/_generated/`, so an agent can read the whole design
-  system the same way it reads the rest of your code.
+- **No made-up tokens** - an agent can't invent `makeColor("blue-450")`. It's a type error, and autocomplete only offers the tokens that actually exist.
+- **No skipping the checks** - grid and contrast checks run on every build, regardless of who (or what) made the change.
+- **Everything is in the repo** - `tokens.json` has a JSON schema and the generated utils are plain TypeScript in `.keyline/_generated/`, so an agent can read the entire design system the same way it reads the rest of your code.
 
 ## Principles
 
-- **The types do the work.** A util only accepts token names that exist, and the types come
+- **The types do the work** - a util only accepts token names that exist, and the types come
   straight from your `tokens.json`. Nobody writes a generic to describe their own tokens.
-- **Values are data; utils are code.** Every value lives in `tokens.json`, which you edit by
+- **Values are data, utils are code** - every value lives in `tokens.json`, which you edit by
   hand or in [Keyline Studio](/guides/studio/keyline-studio). Each util, built-in or your
   own, is one function that says how its values become CSS.
-- **Light at runtime.** A util is a plain function that returns a string. There's no theme
+- **Light at runtime** - a util is a plain function that returns a string. There's no theme
   object, provider or setup, and nothing is computed when your app loads: an app that uses
   only `makeSpace` bundles about 0.5 KB, its values included.
-- **Generated output is yours to read.** The build writes plain TypeScript and CSS into your
+- **Generated output is yours to read** - the build writes plain TypeScript and CSS into your
   project's `.keyline/_generated/`. Nothing is hidden in `node_modules`.
-- **Themes change values, never tokens.** Every theme must give a value to every token, so a
+- **Themes change values, never tokens** - every theme must give a value to every token, so a
   util call that type-checks works in every theme.
 
 ## Two kinds of util

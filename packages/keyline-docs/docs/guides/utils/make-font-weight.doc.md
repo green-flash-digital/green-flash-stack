@@ -43,7 +43,7 @@ var(--acme-font-weight-bold) /* 700 */
 
 ## Values
 
-Weights come from each font's `weights` list. They use names, not numbers:
+Weights come from each font's `weights` list, and they use names instead of numbers:
 
 | Name          | Weight | Name         | Weight |
 | ------------- | ------ | ------------ | ------ |
@@ -55,14 +55,14 @@ Weights come from each font's `weights` list. They use names, not numbers:
 
 ## Themes and dark mode
 
-Neither: each name is always the same number.
+Neither. Each name is always the same number.
 
 ## Checks
 
-None of its own. A text style must use a weight its font is loaded in: see
+None of its own. A text style has to use a weight its font is loaded in. See
 [makeText](/guides/utils/maketext#checks).
 
 ## Related
 
-- [makeFontFamily](/guides/utils/makefontfamily): the font.
-- [makeText](/guides/utils/maketext): a whole text style.
+- [makeFontFamily](/guides/utils/makefontfamily) - the font
+- [makeText](/guides/utils/maketext) - a whole text style

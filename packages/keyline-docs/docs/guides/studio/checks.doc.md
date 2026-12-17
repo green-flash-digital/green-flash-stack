@@ -4,30 +4,31 @@ title: Guides/Studio/Checks
 
 # Checks
 
-Studio runs the same checks as `keyline build`, as you type, and adds accessibility checks
-you can only see on screen: contrast at real text sizes, tap target sizes, text that grows
-with the browser's settings. Every check runs for the selected theme, in light and dark mode.
+Studio runs the same checks as `keyline build` as you type, and adds accessibility checks that
+you can only really see on screen: contrast at real text sizes, tap target sizes, text that
+grows with the browser's settings, etc... Every check runs for the selected theme, in both
+light and dark mode.
 
 ## Where problems show
 
 Studio reports two kinds of result:
 
-- **Build problems:** what `keyline build` itself reports, such as an off-grid size, a role
-  that fails contrast, or a theme that adds a token. These show next to the field that
-  causes them, and in the **problem count in the top bar**: open it to see the list, and
-  pick one to go straight to its field. Errors stop you saving; warnings don't.
-- **Advice:** accessibility guidance only Studio shows, such as text that's small for body
-  copy, or a button under the 44px enhanced target size. It shows in the previews and on
-  the Overview, but isn't counted in the top bar and never stops a save. A system can say
-  **No problems** in the top bar and still have advice worth reading.
+- **Build problems** - what `keyline build` itself reports, like an off-grid size, a role that
+  fails contrast or a theme that adds a token. These show up next to the field that causes them
+  and in the **problem count in the top bar**. Open it to see the list and pick one to go
+  straight to its field. Errors stop you from saving, warnings don't.
+- **Advice** - accessibility guidance that only Studio shows, like text that's a little small
+  for body copy or a button under the 44px enhanced target size. It shows up in the previews
+  and on the Overview, but it isn't counted in the top bar and never stops a save. A system can
+  say **No problems** in the top bar and still have advice worth reading.
 
-**The Overview** brings both together for the whole system: every check, grouped by
-section, worst first, with what passed as well as what didn't.
+**The Overview** brings both together for the whole system: every check, grouped by section and
+sorted worst first, with what passed as well as what didn't.
 
 ![The Overview: every check for the default theme, grouped by section](/studio/overview.png)
 
 Fields with more to say have an info icon next to their label. Hover or focus it for an
-explanation, such as what the prefix is for or how variants are named.
+explanation, like what the prefix is for or how variants are named.
 
 ## What's checked
 
@@ -42,11 +43,11 @@ explanation, such as what the prefix is for or how variants are named.
 | **Breakpoints** | Which layout people get at 400% zoom (WCAG 1.4.10)                                                                                             |
 | **Focus**       | The ring at least 3:1 against every surface (WCAG 1.4.11) and at least 2px wide (2.4.13)                                                       |
 
-The build's own checks, and any your utils define with `check`, run too. See
+The build's own checks run here too, along with any that your utils define with `check`. See
 [The Build](/reference/the-build) reference for the full list.
 
 ## Checking a theme
 
-Pick a theme in the top bar, and the Overview and every preview check that theme's values.
-A problem the default already has isn't repeated for each theme, so a theme's list shows
-only what the theme itself changed.
+Pick a theme in the top bar and the Overview and every preview check that theme's values. A
+problem the default already has isn't repeated for each theme, so a theme's list only shows
+what the theme itself changed.

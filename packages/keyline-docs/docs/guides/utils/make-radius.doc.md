@@ -57,8 +57,8 @@ var(--acme-radius-md) /* 8px */
 
 ## Themes and dark mode
 
-A theme can change any radius: a theme with rounder corners only lists them. Radii don't change
-in dark mode.
+A theme can change any radius, so a theme with rounder corners only lists the ones it changes.
+Radii don't change in dark mode.
 
 ## Checks
 
@@ -66,5 +66,5 @@ None.
 
 ## Related
 
-- [makeSize](/guides/utils/makesize): the elements you round.
-- [makeFocusRing](/guides/utils/makefocusring): the ring follows `border-radius`.
+- [makeSize](/guides/utils/makesize) - the elements you round
+- [makeFocusRing](/guides/utils/makefocusring) - the ring follows `border-radius`

@@ -45,11 +45,11 @@ opacity var(--acme-duration-fast) var(--acme-easing-enter)
 ```
 
 One entry per property, joined with commas. Under reduced motion the durations drop to 0.01ms,
-so the transition stops: see [makeDuration](/guides/utils/makeduration#output).
+so the transition stops. See [makeDuration](/guides/utils/makeduration#output).
 
 ## Values
 
-`motion.duration` and `motion.easing`: see [makeDuration](/guides/utils/makeduration#values) and
+`motion.duration` and `motion.easing`. See [makeDuration](/guides/utils/makeduration#values) and
 [makeEasing](/guides/utils/makeeasing#values).
 
 ## Themes and dark mode
@@ -58,9 +58,9 @@ A theme can change the durations and easings. They don't change in dark mode.
 
 ## Checks
 
-None of its own: see [makeEasing](/guides/utils/makeeasing#checks).
+None of its own. See [makeEasing](/guides/utils/makeeasing#checks).
 
 ## Related
 
-- [makeDuration](/guides/utils/makeduration) and [makeEasing](/guides/utils/makeeasing): the
-  pieces, for keyframe animations.
+- [makeDuration](/guides/utils/makeduration) and [makeEasing](/guides/utils/makeeasing) - the
+  pieces, for keyframe animations

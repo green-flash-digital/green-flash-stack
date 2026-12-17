@@ -30,7 +30,7 @@ const avatar = css`
 `;
 ```
 
-Prefer tokens where you can: `makeRem` accepts any number and checks nothing.
+Stick to tokens wherever you can. `makeRem` accepts any number and doesn't check anything.
 
 ## Arguments
 
@@ -44,7 +44,7 @@ Prefer tokens where you can: `makeRem` accepts any number and checks nothing.
 1.5rem
 ```
 
-px ÷ `base.fontSize`. A plain value, not a variable.
+px ÷ `base.fontSize`, as a plain value (no CSS variable).
 
 ## Values
 
@@ -54,7 +54,7 @@ px ÷ `base.fontSize`. A plain value, not a variable.
 
 ## Themes and dark mode
 
-Neither: the value is worked out when the util is built, from the top-level `base.fontSize`.
+Neither. The value is worked out when the util is built, using the top-level `base.fontSize`.
 
 ## Checks
 
@@ -62,6 +62,6 @@ None.
 
 ## Related
 
-- [makePx](/guides/utils/makepx): the same, in px.
-- [makeSpace](/guides/utils/makespace) and [makeSize](/guides/utils/makesize): lengths that are
-  tokens.
+- [makePx](/guides/utils/makepx) - the same, in px
+- [makeSpace](/guides/utils/makespace) and [makeSize](/guides/utils/makesize) - lengths that are
+  tokens

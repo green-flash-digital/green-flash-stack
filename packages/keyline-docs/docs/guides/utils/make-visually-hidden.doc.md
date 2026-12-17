@@ -34,7 +34,7 @@ const skipLink = css`
 `;
 ```
 
-For labels a design leaves out, or text that explains an icon.
+Use it for labels a design leaves out or text that explains an icon.
 
 ## Arguments
 
@@ -54,8 +54,8 @@ white-space: nowrap;
 width: 1px;
 ```
 
-With `focusable: true`, the same, inside `&:not(:focus):not(:focus-within) { … }`, so use it in a
-library that supports nesting.
+With `focusable: true` you get the same thing, inside `&:not(:focus):not(:focus-within) { … }`,
+so use it in a library that supports nesting.
 
 ## Values
 
@@ -63,7 +63,7 @@ None.
 
 ## Themes and dark mode
 
-Neither: it's fixed CSS.
+Neither. It's fixed CSS.
 
 ## Checks
 
@@ -71,5 +71,5 @@ None.
 
 ## Related
 
-- [makeReset](/guides/utils/makereset): the other fixed-CSS helper.
-- [makeFocusRing](/guides/utils/makefocusring): what a focusable skip link shows.
+- [makeReset](/guides/utils/makereset) - the other fixed-CSS helper
+- [makeFocusRing](/guides/utils/makefocusring) - what a focusable skip link shows

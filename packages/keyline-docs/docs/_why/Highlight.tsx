@@ -1,5 +1,5 @@
 /**
- * A phrase in running text, set bold in the brand color: for the one line a
+ * A phrase in running text, set bold in the brand's purple: for the one line a
  * reader should take away from a page.
  */
 import type { ReactNode } from "react";
@@ -9,7 +9,7 @@ import { css } from "@linaria/core";
 
 const highlightStyles = css`
   font-weight: ${makeFontWeight("bold")};
-  color: ${makeColor("primary-700")};
+  color: ${makeColor("secondary-700")};
 `;
 
 export function Highlight({ children }: { children: ReactNode }) {

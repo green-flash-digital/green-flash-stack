@@ -29,9 +29,9 @@ import {
 
 <Hero
   eyebrow="Typed CSS design tokens"
-  title="Change a token once."
-  highlight="TypeScript finds every place it breaks."
-  lede="keyline turns your design tokens into CSS variables and typed utils for any styling library. Rename or remove a token, and every call that used it is a type error."
+  title="Let your design evolve."
+  highlight="Without the regressions."
+  lede="keyline turns your design tokens into CSS variables and typed utils for any styling library. When a token gets renamed, removed or falls off your grid, the build fails and tells you exactly where... long before anything ships."
   install="npx keylinejs init"
   file="button.ts"
   links={[
@@ -76,7 +76,7 @@ makeColor("tertiary");
 
 <Steps>
 
-<Step title="Describe your tokens" body="One file holds every value: colors, space, type, breakpoints, motion. Your editor validates it as you type.">
+<Step title="Describe your tokens" body="One file holds every value in your design system: colors, space, type, breakpoints, motion, etc... Your editor validates it as you type.">
 
 ```json
 {
@@ -92,7 +92,7 @@ makeColor("tertiary");
 
 </Step>
 
-<Step title="Build" body="keyline writes a CSS variable for every token and a typed util for every section. keyline dev rebuilds on every save.">
+<Step title="Build" body="keyline writes a CSS variable for every token and a typed util for every section, and keyline dev rebuilds on every save.">
 
 ```sh
 npx keyline build
@@ -105,7 +105,7 @@ npx keyline build
 
 </Step>
 
-<Step title="Use the utils" body="Import them into any styling library. Each one only accepts your tokens, so autocomplete shows exactly what exists.">
+<Step title="Use the utils" body="Import them into any styling library. Each one only accepts your tokens, so autocomplete only ever shows what actually exists.">
 
 ```ts
 import "./.keyline/_generated/root.css";
@@ -132,12 +132,12 @@ makeSpace(16);
 
 <Split
   kicker="Refactor without fear"
-  title="Rename a token. Get a list of every call to fix."
-  body={<>keyline writes your token names as TypeScript types. Rename <code>primary</code> to <code>brand</code> in tokens.json, rebuild, and the compiler points at every call that still uses the old name, before anything ships.</>}
+  title="No more find-and-replace exercises"
+  body={<>Token drift usually means hunting through the entire codebase for every place an old name was used. keyline writes your token names as TypeScript types, so when you rename <code>primary</code> to <code>brand</code> and rebuild, the compiler points at every call that still uses the old name... before anything ships.</>}
   points={[
-    "A typo is a type error, not a style that silently doesn't apply",
+    "A typo is a type error instead of a style that silently never applies",
     "Themes can't add or drop tokens, so a call that type-checks works in every theme",
-    "An invalid tokens.json stops the build, and nothing is written"
+    "An invalid tokens.json stops the build and nothing gets written"
   ]}
   more={{ to: "/guides/introduction/why-keyline", label: "Why keyline" }}
 >
@@ -173,7 +173,7 @@ src/button.ts(6,29): error TS2345: Argument of type '"primary-700"'
 <Section
   kicker="Any styling library"
   title="Works with the styling library you already use"
-  intro={<>Every util returns a plain string: a CSS variable, a value or a few declarations. Each sample below was built with that library's own tooling. See <a href="/guides/styling-libraries/compatibility">Styling libraries</a> for the full list.</>}
+  intro={<>Every util returns a plain string, whether that's a CSS variable, a value or a few declarations. Each sample below was built and tested with that library's own tooling. See <a href="/guides/styling-libraries/compatibility">Styling libraries</a> for the full list.</>}
 >
 
 <Tabs>
@@ -224,7 +224,7 @@ export const card = css`
 
 </Tab>
 
-<Tab label="Vanilla Extract" note={<>Style objects take one value per property, so set the font with <code>makeFontFamily</code>, <code>makeFontWeight</code> and <code>makeRem</code> rather than <code>makeText</code>.</>}>
+<Tab label="Vanilla Extract" note={<>Style objects take one value per property, so set the font with <code>makeFontFamily</code>, <code>makeFontWeight</code> and <code>makeRem</code> instead of <code>makeText</code>.</>}>
 
 ```ts
 // card.css.ts
@@ -298,6 +298,24 @@ export const Card = styled.div`
 
 </Tab>
 
+<Tab label="Plain CSS" note={<>No functions, so no type checking, but every value, theme and dark mode still works. Import <code>root.css</code> once and use the variables directly.</>}>
+
+```css
+/* card.css */
+@import "./.keyline/_generated/root.css";
+
+.card {
+  font: var(--acme-text-heading);
+  letter-spacing: var(--acme-text-heading-letter-spacing);
+  color: var(--acme-semantic-text);
+  background: color-mix(in oklch, var(--acme-color-primary), transparent 80%);
+  padding: var(--acme-space-16-rem);
+  border-radius: var(--acme-radius-md);
+}
+```
+
+</Tab>
+
 </Tabs>
 
 </Section>
@@ -308,13 +326,13 @@ export const Card = styled.div`
 
 <Split
   kicker="Small by design"
-  title="Your design system costs your users about 4 KB"
-  body="keyline does its work when you build, not when your app loads. What ships is a few plain functions and a stylesheet of CSS variables, so your tokens cost your users almost nothing to download."
+  title="An entire design system in about 4 KB"
+  body="keyline does all of the heavy lifting at build time, not when your app loads. What actually ships to the browser is a handful of plain functions and a stylesheet of CSS variables... and that's it."
   points={[
-    "Each util is its own module: you only ship the ones you import",
-    "Validation, color generation and contrast checks stay in the build",
-    "No provider, theme object or style engine runs in the browser",
-    "Not one byte of third-party code reaches your bundle"
+    "Each util is its own module, so you only ship the ones you import",
+    "Validation, color generation and contrast checks all stay in the build",
+    "No providers, theme objects or style engine running in the browser",
+    "Zero third-party code in your bundle"
   ]}
   more={{ to: "/reference/bundle-size", label: "How it's measured" }}
 >
@@ -339,10 +357,10 @@ export const Card = styled.div`
 <Split
   kicker="Keyline Studio"
   title="See every token, graded as you edit"
-  body={<>Run <code>keyline studio</code> and edit tokens.json visually. Every preview is drawn with the CSS your build produces, so what you see is what your app gets.</>}
+  body={<>Picking colors out of a JSON file is a guessing game. Run <code>keyline studio</code> and edit tokens.json visually instead. Every preview is drawn with the CSS your build produces, so what you see is exactly what your app gets.</>}
   points={[
     "Every color graded for contrast, at the text size and weight you pick",
-    "Type specimens, tap targets, and your breakpoints at 400% zoom",
+    "Type specimens, tap targets and your breakpoints at 400% zoom",
     "Themes and dark mode side by side, saved straight to tokens.json"
   ]}
   more={{ to: "/guides/studio/keyline-studio", label: "Explore Keyline Studio" }}
@@ -361,8 +379,8 @@ export const Card = styled.div`
 
 <Split
   kicker="Accessible by default"
-  title="Accessibility is checked where it's decided"
-  body="Contrast, focus, text size and motion all come from your tokens. So keyline checks them there, once, instead of in every component that uses them."
+  title="Accessibility, without the afterthought"
+  body="Accessibility is usually checked after the colors have already shipped, if it gets checked at all. Contrast, focus, text size and motion all come from your tokens, so keyline checks them right there, once, instead of leaving it up to every component."
   points={[
     "Seven WCAG 2.2 success criteria: five at AA, two at AAA",
     "Contrast is checked in light and dark mode",
@@ -397,7 +415,7 @@ $ npx keyline build
     {
       tool: "keyline build",
       title: "Caught before you ship",
-      body: "The build checks the colors and focus ring you defined and names the token to fix. It warns, or fails if you ask it to.",
+      body: "The build checks the colors and focus ring you defined and names the exact token to fix. It warns by default, or fails if you ask it to.",
       checks: [
         {
           sc: "1.4.3",
@@ -422,7 +440,7 @@ $ npx keyline build
     {
       tool: "root.css",
       title: "Built into the CSS",
-      body: "Some things don't need a check. The CSS keyline writes already does them, with no code from you.",
+      body: "Some things don't need a check at all. The CSS keyline writes already handles them, without any code from you.",
       checks: [
         {
           sc: "1.4.4",
@@ -441,19 +459,19 @@ $ npx keyline build
     {
       tool: "keyline studio",
       title: "Shown as you edit",
-      body: "Studio grades what the build can't decide alone, so you can see it before you pick a value.",
+      body: "Studio grades the things the build can't decide on its own, so you can see them before you pick a value.",
       checks: [
         {
           sc: "1.4.11",
           level: "AA",
           title: "Colors for icons",
-          body: "Every color and variant is graded for text, and for borders and icons at 3:1."
+          body: "Every color and variant is graded for text, along with borders and icons at 3:1."
         },
         {
           sc: "2.5.8",
           level: "AA",
           title: "Tap targets",
-          body: "Each size is checked as a target people tap: 24px minimum, 44px to aim for."
+          body: "Each size is checked as something people tap, with 24px as the minimum and 44px to aim for."
         },
         {
           sc: "1.4.10",
@@ -473,7 +491,7 @@ $ npx keyline build
 <Section
   kicker="Everything else"
   title="A small API with room to grow"
-  intro="No framework to adopt and nothing to wire up. Just your tokens, written out as CSS and typed functions."
+  intro="There's no framework to adopt and nothing to wire up... just your tokens, written out as CSS and typed functions."
 >
 
 <Bento>
@@ -481,7 +499,7 @@ $ npx keyline build
 <Tile
   size="wide"
   title="Nothing at runtime"
-  body="A util returns a string with your token already in it. There's no theme object to pass around, no provider to wrap your app in, and no setup."
+  body="A util returns a string with your token already in it. There's no theme object to pass around, no provider to wrap your app in and no setup."
 >
 
 <Gone label="Not needed" items={["<ThemeProvider>", "useTheme()", "theme.ts", "createTheme()"]} />
@@ -496,7 +514,7 @@ makeRadius("md"); // "var(--acme-radius-md)"
 <Tile
   size="tall"
   title="Themes and dark mode"
-  body={<>A theme lists only what it changes. Switch it with <code>data-theme</code>, and dark mode follows <code>color-scheme</code>. Every util works in all of them.</>}
+  body={<>A theme only lists what it changes. Switch it with <code>data-theme</code> and dark mode follows <code>color-scheme</code>. Every util works in all of them.</>}
 >
 
 <ThemePreview theme="glass" />
@@ -505,7 +523,7 @@ makeRadius("md"); // "var(--acme-radius-md)"
 
 <Tile
   title="Plain CSS underneath"
-  body={<>Every util is a <code>var()</code> pointing at <code>root.css</code>, so devtools show real names.</>}
+  body={<>Every util is a <code>var()</code> pointing at <code>root.css</code>, so devtools show real, readable names.</>}
 >
 
 ```css
@@ -520,7 +538,7 @@ makeRadius("md"); // "var(--acme-radius-md)"
 
 <Tile
   title="Your own utils"
-  body={<>One concept: <code>defineUtil</code>. Values go in tokens.json, and your util is typed like the built-ins.</>}
+  body={<>One concept to learn, <code>defineUtil</code>. Values go in tokens.json and your util is typed exactly like the built-ins.</>}
 >
 
 ```ts
@@ -551,7 +569,7 @@ dist/_generated/
 <Tile
   size="half"
   title="More than one design system"
-  body="Each design system has its own prefix and its own types, so two can share an app without mixing."
+  body="Each design system has its own prefix and its own types, so two of them can share an app without ever mixing."
 >
 
 ```ts
@@ -574,7 +592,7 @@ makeBetaColor("primary"); // var(--beta-color-primary)
 
 <CallToAction
   title="Start in under a minute"
-  body="Create tokens.json, build it, and import your first typed util."
+  body="Create tokens.json, build it and import your first typed util."
   install="npx keylinejs init"
   link={{ to: "/guides/introduction/getting-started", label: "Read Getting Started" }}
 />

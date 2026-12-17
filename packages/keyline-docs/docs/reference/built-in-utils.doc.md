@@ -4,10 +4,10 @@ title: Reference/Built-in Utils
 
 # Built-in Utils
 
-Every util `keyline build` writes, with real output for the `acme` prefix. Each util's argument is
-typed by your own `tokens.json`, so a name that isn't in it is a type error.
+Every util `keyline build` writes, with real output for the `acme` prefix. Each util's argument
+is typed by your own `tokens.json`, so any name that isn't in it is a type error.
 
-Import them from `.keyline/_generated/index.js`, or from your tokens package. Each util's name
+Import them from `.keyline/_generated/index.js` or from your tokens package. Each util's name
 links to its own page.
 
 ## Color
@@ -140,8 +140,8 @@ makeVisuallyHidden({ focusable: true }); // hidden on screen, still read by scre
 
 ## Also exported
 
-- **`themes`**: every theme name, `"default"` first, as a `const` array.
-- **`Theme`**: their union type, for `data-theme`.
+- **`themes`** - every theme name, `"default"` first, as a `const` array.
+- **`Theme`** - their union type, for `data-theme`.
 - **`Token<"name">`** (from `_generated/tokens.js`): any util's token names, such as
   `Token<"color">`.
 

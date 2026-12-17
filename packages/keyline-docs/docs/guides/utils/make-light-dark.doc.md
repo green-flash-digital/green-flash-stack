@@ -4,7 +4,7 @@ title: Guides/Utils/makeLightDark
 
 # makeLightDark
 
-A typed CSS `light-dark()`: one palette color in light mode, another in dark mode.
+A typed CSS `light-dark()`, with one palette color in light mode and another in dark mode.
 
 ```ts
 makeLightDark("neutral-50", "neutral-900");
@@ -31,8 +31,8 @@ const tooltip = css`
 `;
 ```
 
-For colors you use again and again, such as text and surfaces, prefer a
-[semantic role](/guides/utils/makesemanticcolor): it's named, and checked for contrast.
+For colors you use over and over again, like text and surfaces, reach for a [semantic
+role](/guides/utils/makesemanticcolor) instead. It's named and it's checked for contrast.
 
 ## Arguments
 
@@ -54,25 +54,25 @@ makeLightDark("neutral-50", ["neutral-900", { opacity: 0.8 }]);
 light-dark(var(--acme-color-neutral-50), var(--acme-color-neutral-900))
 ```
 
-`light-dark()` picks a side from the element's `color-scheme`, so set `color-scheme: light dark`
-on a containing element. It works in Chrome 123+, Firefox 120+ and Safari 17.5+.
+`light-dark()` picks a side based on the element's `color-scheme`, so set `color-scheme: light
+dark` on a containing element. It works in Chrome 123+, Firefox 120+ and Safari 17.5+.
 
 ## Values
 
-The palette, as for [makeColor](/guides/utils/makecolor#values). `makeLightDark` has no values of
-its own.
+The palette, same as [makeColor](/guides/utils/makecolor#values). `makeLightDark` doesn't have
+any values of its own.
 
 ## Themes and dark mode
 
-Both sides are palette variables, so they follow themes, and any `dark` value a color has. The
-switch between the two sides is the dark mode itself.
+Both sides are palette variables, so they follow themes and any `dark` value a color has.
+Switching between the two sides is the dark mode itself.
 
 ## Checks
 
-None. The pair isn't checked for contrast; a [semantic role](/guides/utils/makesemanticcolor)
-with `on` is.
+None. The pair isn't checked for contrast, but a [semantic
+role](/guides/utils/makesemanticcolor) with `on` is.
 
 ## Related
 
-- [makeSemanticColor](/guides/utils/makesemanticcolor): named, checked light and dark pairs.
-- [makeColor](/guides/utils/makecolor): one palette color.
+- [makeSemanticColor](/guides/utils/makesemanticcolor) - named, checked light and dark pairs
+- [makeColor](/guides/utils/makecolor) - one palette color

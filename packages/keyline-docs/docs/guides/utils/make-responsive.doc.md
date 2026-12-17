@@ -41,7 +41,7 @@ const grid = css`
 | `from`   | `Token<"breakpoint">` | This breakpoint's width and wider (inclusive)     |
 | `to`     | `Token<"breakpoint">` | Narrower than this breakpoint's width (exclusive) |
 
-`to` stops just before its width, so two ranges that meet never overlap.
+`to` stops just before its width, so two ranges that meet will never overlap.
 
 ## Output
 
@@ -49,7 +49,7 @@ const grid = css`
 @media (min-width: 768px) @media (max-width: calc(768px - 1px)) @media (min-width: 768px) and (max-width: calc(1280px - 1px));
 ```
 
-CSS can't use variables in media queries, so the widths are written in.
+CSS can't use variables in media queries, so the widths are written straight in.
 
 ## Values
 
@@ -72,14 +72,14 @@ CSS can't use variables in media queries, so the widths are written in.
 ## Themes and dark mode
 
 Neither. Media queries are written with the top-level widths, so don't set `breakpoint` in a
-theme: the queries won't change.
+theme since the queries won't change.
 
 ## Checks
 
-None in the build. Studio shows which layout people get when they zoom in: at 400% zoom a 1280px
-screen is 320px wide, and that layout must work without scrolling sideways (WCAG 1.4.10).
+None in the build. Studio shows which layout people get when they zoom in. At 400% zoom a 1280px
+screen is 320px wide, and that layout has to work without scrolling sideways (WCAG 1.4.10).
 
 ## Related
 
-- [makeContainerQuery](/guides/utils/makecontainerquery): respond to a container's width instead
-  of the viewport's.
+- [makeContainerQuery](/guides/utils/makecontainerquery) - respond to a container's width instead
+  of the viewport's

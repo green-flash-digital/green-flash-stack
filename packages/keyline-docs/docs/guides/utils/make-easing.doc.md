@@ -59,7 +59,7 @@ var(--acme-easing-enter) /* cubic-bezier(0, 0, 0, 1) */
 | --------------- | ------- | ------------------------------------------------------------------------------------- |
 | `motion.easing` | `{}`    | Easings by name: a keyword (`ease-out`), `cubic-bezier(…)`, `linear(…)` or `steps(…)` |
 
-Ease out (fast, then slow) for things arriving; ease in for things leaving.
+Use ease out (fast, then slow) for things arriving and ease in for things leaving.
 
 ## Themes and dark mode
 
@@ -73,5 +73,5 @@ A theme can change any easing. Easings don't change in dark mode.
 
 ## Related
 
-- [makeDuration](/guides/utils/makeduration): how long.
-- [makeTransition](/guides/utils/maketransition): a whole `transition` value.
+- [makeDuration](/guides/utils/makeduration) - how long
+- [makeTransition](/guides/utils/maketransition) - a whole `transition` value

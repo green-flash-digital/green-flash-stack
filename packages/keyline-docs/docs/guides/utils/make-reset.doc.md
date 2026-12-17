@@ -4,7 +4,7 @@ title: Guides/Utils/makeReset
 
 # makeReset
 
-Strips an element's browser defaults, so you can style it from scratch.
+Strips an element's browser defaults so you can style it from scratch.
 
 ```ts
 makeReset("button"); // margin: 0; padding: 0; border: none; background: none;
@@ -55,7 +55,7 @@ None.
 
 ## Themes and dark mode
 
-Neither: it's fixed CSS.
+Neither. It's fixed CSS.
 
 ## Checks
 
@@ -63,4 +63,4 @@ None.
 
 ## Related
 
-- [makeVisuallyHidden](/guides/utils/makevisuallyhidden): the other fixed-CSS helper.
+- [makeVisuallyHidden](/guides/utils/makevisuallyhidden) - the other fixed-CSS helper
