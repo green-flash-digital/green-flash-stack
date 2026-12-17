@@ -49,17 +49,20 @@ already has isn't repeated for each theme.
 
 ### Design checks
 
-| Check                      | Level            | When                                                                 |
-| -------------------------- | ---------------- | -------------------------------------------------------------------- |
-| `off-grid`                 | `base.gridCheck` | A size, or an exact space value, isn't a multiple of `base.grid`     |
-| `semantic-unknown-color`   | error            | A role names a color that isn't in the palette                       |
-| `semantic-unknown-role`    | error            | A role's `on` names a role that doesn't exist                        |
-| `semantic-contrast`        | warning          | A role and its `on` are under 4.5:1 (WCAG AA), in light or dark mode |
-| `focus-ring-unknown-color` | error            | `focusRing.color` isn't a semantic role or a palette color           |
-| `focus-ring-contrast`      | warning          | The ring is under 3:1 against a surface role (WCAG 1.4.11)           |
-| `focus-ring-thin`          | warning          | The ring is thinner than 2px (WCAG 2.4.13)                           |
+| Check                      | Level                | When                                                                 |
+| -------------------------- | -------------------- | -------------------------------------------------------------------- |
+| `off-grid`                 | `base.gridCheck`     | A size, or an exact space value, isn't a multiple of `base.grid`     |
+| `semantic-unknown-color`   | error                | A role names a color that isn't in the palette                       |
+| `semantic-unknown-role`    | error                | A role's `on` names a role that doesn't exist                        |
+| `semantic-contrast`        | `base.contrastCheck` | A role and its `on` are under 4.5:1 (WCAG AA), in light or dark mode |
+| `focus-ring-unknown-color` | error                | `focusRing.color` isn't a semantic role or a palette color           |
+| `focus-ring-contrast`      | `base.contrastCheck` | The ring is under 3:1 against a surface role (WCAG 1.4.11)           |
+| `focus-ring-thin`          | warning              | The ring is thinner than 2px (WCAG 2.4.13)                           |
 
 `off-grid` is an error by default; set `base.gridCheck` to `"warn"` or `"off"`.
+
+The two contrast checks warn by default. Set `base.contrastCheck` to `"error"` to make low
+contrast fail the build, or to `"off"` to skip them.
 
 ### Themes
 

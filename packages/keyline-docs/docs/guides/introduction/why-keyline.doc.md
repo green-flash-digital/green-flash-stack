@@ -55,8 +55,9 @@ variable. Rename or remove one, and TypeScript points at every place that used i
   project's `.keyline/_generated/`. Nothing is hidden in `node_modules`.
 - **Themes change values, never tokens.** Every theme must give a value to every token, so a
   util call that type-checks works in every theme.
-- **Accessibility is checked, not assumed.** The build warns when text fails contrast in
-  either mode, when a focus ring is too faint, or when a value falls off your grid.
+- **Accessibility is checked, not assumed.** The build flags text that fails contrast in
+  either mode and a focus ring that's too faint, and fails when a value falls off your grid.
+  Set `base.contrastCheck` to `"error"` and low contrast fails the build too.
 
 ## Two kinds of util
 

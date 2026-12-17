@@ -87,8 +87,8 @@ The build rejects anything else, with a message saying which name and why.
 - **Errors** stop the build: a value that doesn't match the schema, a text style using a font
   that doesn't exist, a value off the grid (unless `gridCheck` says otherwise), a theme that
   adds or drops a token.
-- **Warnings** don't: contrast that fails WCAG in one mode, a thin focus ring, a missing
-  `$schema`.
+- **Warnings** don't: contrast that fails WCAG in one mode (unless `contrastCheck` is
+  `"error"`), a thin focus ring, a missing `$schema`.
 
 Either way, each message says where the problem is (`semantic.text`,
 `themes.glass.radius.md`) and what to do about it.

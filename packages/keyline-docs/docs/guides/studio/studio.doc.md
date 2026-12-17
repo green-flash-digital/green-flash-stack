@@ -62,7 +62,7 @@ mode, worst first. Each one links to the section and item where you'd fix it. Se
 ![Foundations: the prefix, root font size and grid, with text sizes and grid checks in the preview](/studio/foundations.png)
 
 **Edit** the prefix, the root font size (what `1rem` is) and the grid, plus what the build does
-with values off the grid: fail, warn, or not check.
+with values off the grid and with contrast that's too low: fail, warn, or not check.
 
 **The preview** shows:
 

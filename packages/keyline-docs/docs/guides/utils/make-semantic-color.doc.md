@@ -92,14 +92,21 @@ containing element to switch. See [Dark Mode](/guides/theming/dark-mode).
 
 ## Checks
 
-| Check                    | Level   | When                                                          |
-| ------------------------ | ------- | ------------------------------------------------------------- |
-| `semantic-unknown-color` | error   | `light` or `dark` names a color that isn't in the palette     |
-| `semantic-unknown-role`  | error   | `on` names a role that doesn't exist                          |
-| `semantic-contrast`      | warning | A role and its `on` are under 4.5:1 (WCAG AA), in either mode |
+| Check                    | Level                | When                                                          |
+| ------------------------ | -------------------- | ------------------------------------------------------------- |
+| `semantic-unknown-color` | error                | `light` or `dark` names a color that isn't in the palette     |
+| `semantic-unknown-role`  | error                | `on` names a role that doesn't exist                          |
+| `semantic-contrast`      | `base.contrastCheck` | A role and its `on` are under 4.5:1 (WCAG AA), in either mode |
+
+`base.contrastCheck` is `"warn"` by default. Set it to `"error"` to make low contrast fail the
+build:
+
+```json
+"base": { "contrastCheck": "error" }
+```
 
 ```
-semantic.interactive: light mode: interactive (primary-600) on surface (background) is 4.4:1; text needs 4.5:1 (WCAG AA).
+semantic.interactive: light mode: interactive (primary-600) on surface (background) is 4.4:1; text needs 4.5:1 (WCAG AA). Fix the color, or set base.contrastCheck to "warn".
 ```
 
 Studio goes further and checks every role against every surface, so pairs nobody declared still

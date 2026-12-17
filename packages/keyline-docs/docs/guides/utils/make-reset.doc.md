@@ -38,12 +38,12 @@ const plainButton = css`
 
 ## Output
 
-| `element` | What it resets                                                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `body`    | `margin` and `padding`                                                                                                                |
-| `button`  | `margin`, `padding`, `border` and `background`                                                                                        |
-| `ul`      | `margin` and `padding`, and each `li`'s margin, padding and bullet                                                                    |
-| `anchor`  | The underline, and the link color (visited included), which it inherits instead                                                       |
+| `element` | What it resets                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `body`    | `margin` and `padding`                                                                                                                     |
+| `button`  | `margin`, `padding`, `border` and `background`                                                                                             |
+| `ul`      | `margin` and `padding`, and each `li`'s margin, padding and bullet                                                                         |
+| `anchor`  | The underline, and the link color (visited included), which it inherits instead                                                            |
 | `input`   | Margin, padding, border, background, `appearance` and the outline; inherits font and color; and the number spinners and range slider thumb |
 
 `ul`, `anchor` and `input` include nested rules (`li { … }`, `&:visited`), so use them in a

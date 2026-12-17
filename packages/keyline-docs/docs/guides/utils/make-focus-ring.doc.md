@@ -79,11 +79,14 @@ A theme can change the ring. With a role as its color, it switches with dark mod
 
 ## Checks
 
-| Check                      | Level   | When                                                             |
-| -------------------------- | ------- | ---------------------------------------------------------------- |
-| `focus-ring-unknown-color` | error   | `color` isn't a role or a palette color                          |
-| `focus-ring-contrast`      | warning | Under 3:1 against any surface role, in either mode (WCAG 1.4.11) |
-| `focus-ring-thin`          | warning | Thinner than 2px (WCAG 2.4.13)                                   |
+| Check                      | Level                | When                                                             |
+| -------------------------- | -------------------- | ---------------------------------------------------------------- |
+| `focus-ring-unknown-color` | error                | `color` isn't a role or a palette color                          |
+| `focus-ring-contrast`      | `base.contrastCheck` | Under 3:1 against any surface role, in either mode (WCAG 1.4.11) |
+| `focus-ring-thin`          | warning              | Thinner than 2px (WCAG 2.4.13)                                   |
+
+`base.contrastCheck` is `"warn"` by default. Set it to `"error"` to make a faint ring fail the
+build.
 
 Surfaces are the roles something else is drawn `on`: see
 [makeSemanticColor](/guides/utils/makesemanticcolor#values).
