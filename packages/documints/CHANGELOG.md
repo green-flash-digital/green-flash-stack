@@ -1,5 +1,15 @@
 # documints
 
+## 0.3.0
+
+### Minor Changes
+
+- e9fe670: Add `socialCards`: `documints build` draws a 1200×630 social card for every page (logo, section, title) and adds the `og:image`, `og:url` and `twitter:card` tags that point at it. Needs `siteUrl`. A page can use its own image instead with `image` in its frontmatter.
+
+### Patch Changes
+
+- e9fe670: Each page now renders its title as `og:title` and `twitter:title` too, so a shared link's preview card names the page. Put the site-wide image and the rest of the card's tags in `.documints/head.html`.
+
 ## 0.2.0
 
 ### Minor Changes
