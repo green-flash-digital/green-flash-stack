@@ -68,7 +68,7 @@ const layoutBodyMainStyles = css`
     display: block;
     max-width: 100%;
     height: auto;
-    border: ${makeRem(1)} solid ${makeColor("neutral-50")};
+    border: ${makeRem(1)} solid ${makeColor("neutral-200")};
     border-radius: ${makeRem(8)};
   }
 

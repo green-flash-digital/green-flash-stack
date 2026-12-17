@@ -33,6 +33,23 @@ npm install -D keylinejs
 
 ## Add your first tokens
 
+> **We recommend starting in Keyline Studio.** It edits the same `tokens.json`, but shows you
+> every color, type size and space step as you pick it, and grades each one for contrast and
+> accessibility before it reaches your app. It's the quickest way to a design system that
+> passes its checks.
+
+```sh
+npx keyline studio
+```
+
+Studio opens in your browser. Pick a vibe, add your colors, and save: Studio writes straight
+to `.keyline/tokens.json`, and `keyline dev` picks up the change. See
+[Keyline Studio](/guides/studio/keyline-studio) for a tour of every section.
+
+![Keyline Studio's palette editor: the vibe and palette on the left, every color graded for contrast on the right](/studio/color-palette.png)
+
+### Or edit tokens.json by hand
+
 Open `.keyline/tokens.json`. Your editor validates and autocompletes it as you type, through
 the `$schema` line at the top. Add a vibe and a couple of colors:
 
@@ -54,8 +71,8 @@ the `$schema` line at the top. Add a vibe and a couple of colors:
 `primary` gets its lightness and chroma from the vibe, so every `hue` color you add matches
 it. `variants: 10` adds `primary-50` to `primary-900`.
 
-Prefer to work visually? Run `npx keyline studio` and edit the same file in
-[Keyline Studio](/guides/studio/keyline-studio).
+You can switch between the two at any time: open Studio later and it shows what you wrote,
+graded.
 
 ## Build while you work
 
@@ -107,8 +124,9 @@ setup for TypeScript with ES modules: any bundler, and TypeScript's `"moduleReso
 
 ## Next
 
+- [Keyline Studio](/guides/studio/keyline-studio): edit your tokens visually, with every
+  check shown as you go.
 - [Project Structure](/guides/introduction/project-structure): what's in `.keyline/`, and
   what to commit.
 - [Styling Libraries](/guides/styling-libraries/compatibility): using keyline with your CSS-in-JS
   library.
-- [Keyline Studio](/guides/studio/keyline-studio): edit your tokens visually.

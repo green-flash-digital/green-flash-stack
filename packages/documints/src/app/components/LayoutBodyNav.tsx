@@ -40,9 +40,7 @@ const navContentStyles = css`
   }
 
   ${makeResponsive({ from: "laptop" })} {
-    position: sticky;
     padding: ${makeRem(32)};
-    top: ${makeLayout("header-height")};
     max-height: none;
     overflow-y: visible;
   }
@@ -91,8 +89,11 @@ const navStyles = css`
     background: none;
     border-bottom: none;
     border-right: ${makeRem(1)} solid ${makeColor("neutral-50", { opacity: 0.5 })};
-    max-height: ${`calc(100% - ${makeLayout("header-height")})`};
+    /* Cap the column at the window, not the page, so a long page list scrolls
+       on its own while the page scrolls beside it. */
+    max-height: ${`calc(100dvh - ${makeLayout("header-height")})`};
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 `;
 
