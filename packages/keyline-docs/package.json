@@ -9,7 +9,8 @@
     "dev": "documints dev",
     "build": "documints build",
     "deploy": "wrangler deploy",
-    "screenshots:studio": "node scripts/studio-screenshots/screenshot.ts"
+    "screenshots:studio": "node scripts/studio-screenshots/screenshot.ts",
+    "brand": "node scripts/brand/generate.ts"
   },
   "devDependencies": {
     "@documints/tokens": "workspace:*",

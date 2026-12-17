@@ -9,6 +9,7 @@ export default defineDocumintsConfig({
     "https://github.com/green-flash-digital/green-flash-stack/edit/main/packages/keyline-docs",
   header: {
     title: "keyline",
+    logo: { src: "/keyline-wordmark.svg", alt: "keyline" },
     links: [
       [
         { type: "section", title: "Guides" },
