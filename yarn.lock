@@ -2216,7 +2216,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@keylinejs/docs@workspace:packages/keyline-docs"
   dependencies:
+    "@documints/tokens": "workspace:*"
+    "@linaria/core": "npm:8.0.0"
     documints: "workspace:*"
+    playwright: "npm:1.61.1"
+    react: "npm:19.2.7"
+    react-router: "npm:8.2.0"
     wrangler: "npm:4.110.0"
   languageName: unknown
   linkType: soft
