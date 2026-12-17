@@ -11,9 +11,9 @@ import {
   Hero,
   Page,
   Section,
+  Sizes,
   Split,
   Stages,
-  Stats,
   Step,
   Steps,
   Tab,
@@ -67,15 +67,6 @@ makeColor("tertiary");
 ```
 
 </Hero>
-
-<Stats
-  items={[
-    { value: "21", label: "typed built-in utils" },
-    { value: "5", label: "styling libraries tested" },
-    { value: "~0.5 KB", label: "for an app that only uses makeSpace" },
-    { value: "0", label: "providers or theme objects at runtime" }
-  ]}
-/>
 
 </Band>
 
@@ -310,6 +301,36 @@ export const Card = styled.div`
 </Tabs>
 
 </Section>
+
+</Band>
+
+<Band tone="tint">
+
+<Split
+  kicker="Small by design"
+  title="Your design system costs your users about 4 KB"
+  body="keyline does its work when you build, not when your app loads. What ships is a few plain functions and a stylesheet of CSS variables, so your tokens cost your users almost nothing to download."
+  points={[
+    "Each util is its own module: you only ship the ones you import",
+    "Validation, color generation and contrast checks stay in the build",
+    "No provider, theme object or style engine runs in the browser",
+    "Not one byte of third-party code reaches your bundle"
+  ]}
+  more={{ to: "/reference/bundle-size", label: "How it's measured" }}
+>
+
+<Sizes
+  total={{ value: "4.2 KB", label: "a whole design system, gzipped: every util, every token, and its CSS" }}
+  items={[
+    { label: "Every util and token", kind: "JS", value: "3.1 KB", bytes: 3120 },
+    { label: "root.css, 91 tokens", kind: "CSS", value: "1.1 KB", bytes: 1145 },
+    { label: "An app that only uses makeSpace", kind: "JS", value: "256 B", bytes: 256 },
+    { label: "Third-party code", value: "0 B", bytes: 0 }
+  ]}
+  note="Measured on this site's design system: minified, tree-shaken and gzipped."
+/>
+
+</Split>
 
 </Band>
 

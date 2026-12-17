@@ -86,8 +86,27 @@ const bandStyles = css`
         fill 0 / 0 / 0 100vmax;
     }
 
+    /* A hairline under the hero, the width of the page column. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      pointer-events: none;
+      background: ${makeColor("neutral-100")};
+    }
+
     ${makeResponsive({ from: "tablet" })} {
-      padding-block: ${makeRem(80)} ${makeRem(96)};
+      padding-block: ${makeRem(80)} ${makeRem(56)};
+    }
+  }
+
+  /* The band right after the hero starts closer, under the hairline. */
+  &.hero + & {
+    padding-top: ${makeRem(48)};
+
+    ${makeResponsive({ from: "tablet" })} {
+      padding-top: ${makeRem(56)};
     }
   }
 
@@ -871,45 +890,145 @@ export function Window({ file, children }: { file: string; children: ReactNode }
   );
 }
 
-// ---- stats ----------------------------------------------------------------------
+// ---- sizes: what keyline adds to a bundle ------------------------------------------
 
-const statsStyles = css`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: ${makeSpace(16)};
+const sizesStyles = css`
+  padding: ${makeSpace(28)};
+  border-radius: ${makeRem(16)};
+  border: 1px solid ${makeColor("neutral-100")};
+  background: ${makeColor("background")};
+  box-shadow: 0 24px 48px -16px ${makeColor("neutral-900", { opacity: 0.18 })};
 
-  ${makeResponsive({ from: "laptop" })} {
-    grid-template-columns: repeat(4, 1fr);
+  .total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: ${makeSpace(4)} ${makeSpace(12)};
+    padding-bottom: ${makeSpace(20)};
+    border-bottom: 1px solid ${makeColor("neutral-100")};
+
+    strong {
+      font-size: ${makeRem(56)};
+      line-height: 1;
+      font-weight: ${makeFontWeight("bold")};
+      letter-spacing: -0.03em;
+      color: ${makeColor("primary-700")};
+    }
+
+    span {
+      font-size: ${makeRem(15)};
+      line-height: 1.4;
+      color: ${makeColor("neutral-700")};
+    }
   }
 
-  div {
-    padding: ${makeSpace(20)} ${makeSpace(24)};
-    border-left: 2px solid ${makeColor("primary", { opacity: 0.4 })};
+  /* Beat Split's checklist styles, which reach any list inside it. */
+  & ul.items {
+    display: grid;
+    gap: ${makeSpace(16)};
+    margin: ${makeSpace(20)} 0 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      padding-left: 0;
+
+      &::before {
+        content: none;
+      }
+    }
   }
 
-  strong {
-    display: block;
-    font-size: ${makeRem(32)};
-    font-weight: ${makeFontWeight("bold")};
-    letter-spacing: -0.02em;
-    color: ${makeColor("neutral-900")};
-  }
-
-  span {
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: ${makeSpace(12)};
+    margin-bottom: ${makeSpace(8)};
     font-size: ${makeRem(15)};
+    color: ${makeColor("neutral-800")};
+
+    small {
+      margin-left: ${makeSpace(8)};
+      font-size: ${makeRem(13)};
+      color: ${makeColor("neutral-600")};
+    }
+
+    b {
+      flex: none;
+      font-weight: ${makeFontWeight("semi-bold")};
+      font-variant-numeric: tabular-nums;
+      color: ${makeColor("neutral-900")};
+    }
+  }
+
+  .track {
+    height: ${makeRem(8)};
+    border-radius: 999px;
+    background: ${makeColor("neutral-100")};
+    overflow: hidden;
+  }
+
+  .bar {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, ${makeColor("primary-500")}, ${makeColor("primary-700")});
+  }
+
+  .note {
+    margin: ${makeSpace(20)} 0 0;
+    font-size: ${makeRem(13)};
     color: ${makeColor("neutral-600")};
   }
 `;
 
-export function Stats({ items }: { items: { value: string; label: string }[] }) {
+export type Size = {
+  label: string;
+  /** A short qualifier after the label, such as "JS" or "CSS". */
+  kind?: string;
+  /** The size as shown, e.g. "3.1 KB". */
+  value: string;
+  /** The size in bytes, to draw the bar to scale. */
+  bytes: number;
+};
+
+/**
+ * The bundle-size card: a total, then a bar per piece, drawn to scale
+ * against the largest. A 0-byte piece gets an empty track, which is the point.
+ */
+export function Sizes({
+  total,
+  items,
+  note
+}: {
+  total: { value: string; label: string };
+  items: Size[];
+  note?: ReactNode;
+}) {
+  const largest = Math.max(...items.map((item) => item.bytes));
   return (
-    <div className={statsStyles}>
-      {items.map((item) => (
-        <div key={item.label}>
-          <strong>{item.value}</strong>
-          <span>{item.label}</span>
-        </div>
-      ))}
+    <div className={sizesStyles}>
+      <p className="total">
+        <strong>{total.value}</strong>
+        <span>{total.label}</span>
+      </p>
+      <ul className="items">
+        {items.map((item) => (
+          <li key={item.label}>
+            <div className="row">
+              <span>
+                {item.label}
+                {item.kind && <small>{item.kind}</small>}
+              </span>
+              <b>{item.value}</b>
+            </div>
+            <div className="track" aria-hidden="true">
+              <div className="bar" style={{ width: `${(item.bytes / largest) * 100}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      {note && <p className="note">{note}</p>}
     </div>
   );
 }
