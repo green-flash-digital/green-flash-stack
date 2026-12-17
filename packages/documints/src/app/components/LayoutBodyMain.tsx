@@ -206,6 +206,13 @@ const layoutBodyMainStyles = css`
       z-index: 9;
     }
 
+    /* Lines in a list sit a little tighter than in a paragraph: with 28px
+       lines, the leading alone put ~12px between items before any margin. */
+    ul > li,
+    ol > li {
+      line-height: ${makeRem(24)};
+    }
+
     /* links read as links wherever prose goes, tables included */
     p,
     ul > li,
@@ -229,7 +236,7 @@ const layoutBodyMainStyles = css`
     li + li,
     li > ul,
     li > ol {
-      margin-top: ${makeRem(8)};
+      margin-top: ${makeRem(4)};
     }
     li > p {
       margin: 0;

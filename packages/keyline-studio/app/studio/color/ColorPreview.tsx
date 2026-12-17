@@ -39,20 +39,9 @@ function defaultBackground(tokens: Swatch[]): string {
 }
 
 const styles = css`
+  /* No name column: each color's name is on its own base swatch. */
   .row {
-    display: grid;
-    grid-template-columns: ${makeRem(120)} 1fr;
-    gap: ${makeSpace(16)};
-    align-items: start;
     margin-bottom: ${makeSpace(24)};
-  }
-
-  .row-name {
-    padding-top: ${makeSpace(8)};
-    font-family: ${makeFontFamily("mono")};
-    font-size: ${makeRem(13)};
-    font-weight: ${makeFontWeight("bold")};
-    overflow-wrap: anywhere;
   }
 
   /* One box per color: the base across the top, the variants edge to edge below it. */
@@ -203,18 +192,27 @@ function Cell({
   swatch,
   background,
   text,
-  base
+  base,
+  linkTo
 }: {
   swatch: Swatch;
   background: string;
   text: TextSample;
   base: boolean;
+  /** Make the name a link that selects this item: the keyboard path to it. */
+  linkTo?: string;
 }) {
   const grade: ContrastGrade | null = gradeContrast(swatch.value, background, text);
   const onChip = bestTextColor(swatch.value);
   const label = (
     <>
-      <span className="token">{swatch.variant || swatch.token}</span>
+      <span className="token">
+        {linkTo ? (
+          <ItemLink id={linkTo}>{swatch.variant || swatch.token}</ItemLink>
+        ) : (
+          swatch.variant || swatch.token
+        )}
+      </span>
       {onChip && (
         <span
           className="on-chip"
@@ -306,11 +304,16 @@ export function ColorPreview() {
       </p>
       {palette.map((color) => (
         <PreviewItem key={color.name} id={`color.palette.${color.name}`} className="row">
-          <div className="row-name">
-            <ItemLink id={`color.palette.${color.name}`}>{color.name}</ItemLink>
-          </div>
           <div className="group">
-            {color.base && <Cell swatch={color.base} background={background} text={text} base />}
+            {color.base && (
+              <Cell
+                swatch={color.base}
+                background={background}
+                text={text}
+                base
+                linkTo={`color.palette.${color.name}`}
+              />
+            )}
             {color.variants.length > 0 && (
               <div
                 className="variants"
@@ -318,13 +321,15 @@ export function ColorPreview() {
                   gridTemplateColumns: `repeat(${color.variants.length}, minmax(0, 1fr))`
                 }}
               >
-                {color.variants.map((swatch) => (
+                {color.variants.map((swatch, i) => (
                   <Cell
                     key={swatch.token}
                     swatch={swatch}
                     background={background}
                     text={text}
                     base={false}
+                    // a color with no base swatch links from its first variant
+                    linkTo={!color.base && i === 0 ? `color.palette.${color.name}` : undefined}
                   />
                 ))}
               </div>

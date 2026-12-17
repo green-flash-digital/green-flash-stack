@@ -6,6 +6,7 @@ import {
   type CreateMake,
   type UtilDefinition
 } from "../define.js";
+import { contrastProblem } from "./contrast-check.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
 
@@ -92,6 +93,8 @@ export const focusRing: UtilDefinition<CSSVars, MakeFocusRing> = {
         path: "focusRing.width"
       });
     }
+    const strictness = contrastProblem(config);
+    if (!strictness) return problems;
     for (const surface of surfaceRoles(config.semantic)) {
       const surfaceToken = tokenOf(surface);
       const grade = gradeContrast(
@@ -100,9 +103,9 @@ export const focusRing: UtilDefinition<CSSVars, MakeFocusRing> = {
       );
       if (grade && grade.ratio < FOCUS_RING_MIN_CONTRAST) {
         problems.push({
-          level: "warning",
+          level: strictness.level,
           code: "focus-ring-contrast",
-          message: `${mode} mode: the focus ring (${ringToken}) on ${surface} (${surfaceToken}) is ${grade.ratio}:1; it needs ${FOCUS_RING_MIN_CONTRAST}:1 (WCAG 1.4.11).`,
+          message: `${mode} mode: the focus ring (${ringToken}) on ${surface} (${surfaceToken}) is ${grade.ratio}:1; it needs ${FOCUS_RING_MIN_CONTRAST}:1 (WCAG 1.4.11).${strictness.hint}`,
           path: "focusRing.color"
         });
       }

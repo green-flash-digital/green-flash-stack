@@ -88,7 +88,7 @@ Each section has a built-in util:
 {
   "$schema": "./_generated/tokens.schema.json",
   "prefix": "ds", // --ds-color-primary
-  "base": { "fontSize": 16, "grid": 4, "gridCheck": "error" },
+  "base": { "fontSize": 16, "grid": 4, "gridCheck": "error", "contrastCheck": "warn" },
   "color": {
     "vibe": { "type": "jewel", "lightness": 0.65, "chroma": 0.14 },
     "palette": {
@@ -136,6 +136,7 @@ Each section has a built-in util:
 - **Motion respects reduced motion for you.** Under `prefers-reduced-motion: reduce`, root.css drops every duration to 0.01ms (not 0, which would never fire `transitionend`), so anything built with `makeDuration` or `makeTransition` stops moving. Fades stop too. Keyframe animations take `makeDuration` the same way: `animation: fade-in ${makeDuration("slow")} ${makeEasing("enter")}`.
 - **The focus ring is an outline,** so it follows `border-radius`, takes no space, and still shows in forced-colors mode (Windows High Contrast), where box-shadow rings vanish. Its color names a semantic role, so it can change with light and dark mode. The build warns when the ring is under 3:1 against any surface role (WCAG 1.4.11) or thinner than 2px (2.4.13). `makeFocusRing({ inset: true })` draws it inside the element, for ones a container clips.
 - **The grid.** Space steps are multiples of `base.grid`. Size values and exact space values must be too: a size of 11 on a 4px grid fails the build. Set `base.gridCheck` to `"warn"` to only warn, or to `"off"`.
+- **Contrast can fail the build.** Both contrast checks (semantic roles and the focus ring) warn by default. Set `base.contrastCheck` to `"error"` to fail the build instead, or `"off"` to skip them.
 - **Semantic colors and contrast.** A semantic role picks a color per mode. Give a role `on` to say what it's drawn on, and the build warns when the pair drops below 4.5:1 (WCAG AA) in either mode:
 
   ```json

@@ -34,14 +34,15 @@ const styles = css`
   }
 `;
 
-type GridCheck = "error" | "warn" | "off";
+type Check = "error" | "warn" | "off";
 
 export function FoundationsEditor() {
   const { draft, update, theme } = useStudio();
   const { edit } = useSection("base");
   const prefixLocked = useSection("prefix").locked;
   const { grid, fontSize } = baseOf(draft, theme);
-  const gridCheck = edit.get<GridCheck>("base.gridCheck") ?? "error";
+  const gridCheck = edit.get<Check>("base.gridCheck") ?? "error";
+  const contrastCheck = edit.get<Check>("base.contrastCheck") ?? "warn";
 
   return (
     <div className={classes(editorStyles, styles)}>
@@ -136,6 +137,34 @@ export function FoundationsEditor() {
             <option value="off">Not checked</option>
           </InputSelect>
           <FieldProblems at="base.gridCheck" />
+        </div>
+      </section>
+
+      <section>
+        <h2>
+          Contrast{" "}
+          <InfoTip label="Contrast">
+            The build checks every semantic role against what it&apos;s drawn on (4.5:1, WCAG
+            1.4.3) and the focus ring against every surface (3:1, WCAG 1.4.11), in light and dark
+            mode. Choose whether falling short fails the build.
+          </InfoTip>
+        </h2>
+        <div className="field">
+          <span className="field-label">
+            Too low
+            <FieldOverride path="base.contrastCheck" />
+          </span>
+          <InputSelect
+            dxSize="dense"
+            value={contrastCheck}
+            aria-label="What the build does when contrast is too low"
+            onChange={(e) => edit.set("base.contrastCheck", e.target.value)}
+          >
+            <option value="error">Error: the build fails</option>
+            <option value="warn">Warning</option>
+            <option value="off">Not checked</option>
+          </InputSelect>
+          <FieldProblems at="base.contrastCheck" />
         </div>
       </section>
     </div>

@@ -39,6 +39,16 @@
             "off"
           ],
           "description": "What happens when a size or space value isn't a multiple of `grid`: fail the build, warn, or nothing."
+        },
+        "contrastCheck": {
+          "default": "warn",
+          "type": "string",
+          "enum": [
+            "error",
+            "warn",
+            "off"
+          ],
+          "description": "What happens when a semantic role or the focus ring is under its WCAG contrast (4.5:1 for text, 3:1 for the ring): fail the build, warn, or nothing."
         }
       },
       "additionalProperties": false

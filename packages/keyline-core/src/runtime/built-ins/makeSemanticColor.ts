@@ -6,6 +6,7 @@ import {
   type CreateMake,
   type UtilDefinition
 } from "../define.js";
+import { contrastProblem } from "./contrast-check.js";
 import { withOpacity, type OpacityOptions } from "./shared.js";
 
 // ---- in apps: what the generated make*.ts calls ----------------------------
@@ -37,6 +38,7 @@ export const semanticColor: UtilDefinition<CSSVars, MakeSemanticColor> = {
   check: ({ config, all, mode }) => {
     const diagnostics: UtilProblem[] = [];
     const color = all.color ?? {};
+    const strictness = contrastProblem(config);
     for (const [role, entry] of Object.entries(config.semantic)) {
       for (const mode of ["light", "dark"] as const) {
         if (!(entry[mode] in color)) {
@@ -64,11 +66,11 @@ export const semanticColor: UtilDefinition<CSSVars, MakeSemanticColor> = {
         String(color[entry[mode]] ?? ""),
         String(color[surface[mode]] ?? "")
       );
-      if (grade && !grade.aa) {
+      if (grade && !grade.aa && strictness) {
         diagnostics.push({
-          level: "warning",
+          level: strictness.level,
           code: "semantic-contrast",
-          message: `${mode} mode: ${role} (${entry[mode]}) on ${entry.on} (${surface[mode]}) is ${grade.ratio}:1; text needs ${grade.aaTarget}:1 (WCAG AA).`,
+          message: `${mode} mode: ${role} (${entry[mode]}) on ${entry.on} (${surface[mode]}) is ${grade.ratio}:1; text needs ${grade.aaTarget}:1 (WCAG AA).${strictness.hint}`,
           path: `semantic.${role}`
         });
       }
