@@ -149,7 +149,29 @@ export const documintsConfigSchema = z.object({
    * "Edit this page" link built from this plus its real path - omit to
    * leave those links out entirely.
    */
-  editUrl: z.string().optional()
+  editUrl: z.string().optional(),
+  /**
+   * Draws a social card (the image a shared link's preview shows) for every
+   * page at build: its logo, section and title. `true` uses the defaults;
+   * an object overrides any of them. Needs `siteUrl`, since the cards' URLs
+   * must be absolute. A page can use its own image instead with an `image`
+   * field in its frontmatter (e.g. `image: /og.png`).
+   */
+  socialCards: z
+    .union([
+      z.boolean(),
+      z.object({
+        /** A color or a CSS gradient. Defaults to white. */
+        background: z.string().optional(),
+        /** The title's color. Defaults to near-black. */
+        foreground: z.string().optional(),
+        /** The section path and the bar along the bottom. Defaults to documints green. */
+        accent: z.string().optional(),
+        /** A file in `.documints/public`, SVG or PNG. Defaults to `header.logo.src`. */
+        logo: z.string().optional()
+      })
+    ])
+    .optional()
 });
 
 export type DocumintsConfig = Omit<z.infer<typeof documintsConfigSchema>, "order"> & {

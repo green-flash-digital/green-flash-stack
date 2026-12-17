@@ -5,6 +5,14 @@ import { defineDocumintsOrdering } from "./.generated/order.js";
 export default defineDocumintsConfig({
   docs: "../docs/**/*.doc.{md,mdx,tsx}",
   siteUrl: "https://keyline.greenflash.digital",
+  // The home page uses its own card (image in its frontmatter, drawn by
+  // `yarn og`); every other page gets one drawn at build.
+  socialCards: {
+    background: "radial-gradient(circle at 88% 45%, #2a2545 0%, #141a19 60%)",
+    foreground: "#f2f5f4",
+    accent: "#2dd4bf",
+    logo: "/keyline-wordmark-dark.svg"
+  },
   editUrl:
     "https://github.com/green-flash-digital/green-flash-stack/edit/main/packages/keyline-docs",
   header: {

@@ -35,6 +35,8 @@ export type DocumintRouteManifestEntry = {
    * `undefined` for a `.doc.tsx` page, which has no raw-Markdown equivalent.
    */
   markdownHref?: string;
+  /** The frontmatter's `image`: a file in `.documints/public` used as this page's social card. */
+  image?: string;
 };
 export type DocumintRouteManifestEntryDoc = DocumintRouteManifestEntry & {
   importComponent: () => Promise<{

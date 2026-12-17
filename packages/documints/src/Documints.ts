@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { readFile, rm, access } from "node:fs/promises";
 import http from "node:http";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -53,6 +54,13 @@ import {
 } from "./utils/util.build-reporter.js";
 import { LOG } from "./utils/util.logger.js";
 import { slugify, unslugify } from "./utils/util.slugify.js";
+import {
+  createSocialCardRenderer,
+  getSocialCardHref,
+  renderSocialCardMeta,
+  SOCIAL_CARD_HEIGHT,
+  SOCIAL_CARD_WIDTH
+} from "./utils/util.social-cards.js";
 import type {
   DocumintRouteManifest,
   DocumintRouteManifestEntry,
@@ -120,6 +128,8 @@ type DocumintsFrontmatter = {
   slug?: string;
   /** Marks this doc as the home page, served at "/" and left out of the nav tree. */
   home?: boolean;
+  /** A file in `.documints/public` to use as this page's social card instead of a drawn one. */
+  image?: string;
 };
 
 const TSX_FRONTMATTER_COMMENT = /^\s*\/\*\*\s*\r?\n---\r?\n([\s\S]*?)\r?\n---\s*\r?\n\*\/\s*/;
@@ -444,7 +454,8 @@ nav comes from their \`title\` frontmatter (e.g. "Guides/Deployment"), not where
       return {
         title: data.title,
         slug: data.slug,
-        home: data.home ?? false
+        home: data.home ?? false,
+        image: data.image
       };
     } catch (error) {
       throw LOG.fatal(
@@ -636,7 +647,8 @@ nav comes from their \`title\` frontmatter (e.g. "Guides/Deployment"), not where
         editHref: this.#config.editUrl
           ? Documints.getEditHref(this.#config.editUrl, aliasPath)
           : undefined,
-        markdownHref: Documints.getMarkdownHref(routePath, direntFullPath)
+        markdownHref: Documints.getMarkdownHref(routePath, direntFullPath),
+        image: frontmatter.image
       };
     }
 
@@ -1254,6 +1266,82 @@ Sitemap: ${siteUrl}/sitemap.xml
     }
   }
 
+  /**
+   * Draws each page's social card into the static output (see
+   * `config.socialCards`), or uses the page's frontmatter `image`. Returns
+   * each route's `og:`/`twitter:` tags, keyed by route path - empty when
+   * cards are off.
+   */
+  private async writeSocialCards(
+    routes: DocumintRouteManifestEntry[],
+    reporter: BuildReporter,
+    warnings: string[]
+  ): Promise<Map<string, string>> {
+    const meta = new Map<string, string>();
+    const option = this.#config.socialCards;
+    if (!option) return meta;
+    if (!this.#config.siteUrl) {
+      warnings.push("config.socialCards needs config.siteUrl - skipping social cards.");
+      return meta;
+    }
+
+    reporter.start("cards");
+    const siteUrl = this.#config.siteUrl.replace(/\/$/, "");
+    const custom = option === true ? {} : option;
+    const render = await createSocialCardRenderer(
+      {
+        background: custom.background ?? "#ffffff",
+        foreground: custom.foreground ?? "#111816",
+        accent: custom.accent ?? "#0f9b8e",
+        logo: custom.logo ?? this.#config.header?.logo?.src
+      },
+      this.#dirs.docsPublicDir
+    );
+
+    let drawn = 0;
+    let finished = 0;
+    const drawCard = async (entry: DocumintRouteManifestEntry) => {
+      const segments = Documints.getDocumentConfigFromFrontmatter(entry.aliasPath, entry.fullPath)
+        .title.split("/")
+        .map((segment) => segment.trim())
+        .filter(Boolean);
+      const title = entry.root
+        ? (this.#config.header?.title ?? entry.fileNameFormatted)
+        : entry.fileNameFormatted;
+      const section = entry.root ? [] : segments.slice(0, -1);
+
+      let href = entry.image;
+      if (!href) {
+        href = getSocialCardHref(entry.routePath);
+        const png = await render({ title, section, site: new URL(siteUrl).host });
+        await writeFileRecursive(path.resolve(this.#dirs.staticOutputDir, `.${href}`), png);
+        drawn++;
+      }
+      meta.set(
+        entry.routePath,
+        renderSocialCardMeta({
+          url: `${siteUrl}${entry.routePath}`,
+          image: `${siteUrl}${href}`,
+          alt: [...section, title].join(" / ")
+        })
+      );
+      finished++;
+      reporter.progress(`Drawing ${finished}/${routes.length} social cards…`);
+    };
+
+    // Drawing is CPU-bound in resvg's thread pool: one card per core at a time.
+    const queue = [...routes];
+    await Promise.all(
+      Array.from({ length: Math.min(availableParallelism(), queue.length) }, async () => {
+        for (let entry = queue.shift(); entry; entry = queue.shift()) await drawCard(entry);
+      })
+    );
+    reporter.done(
+      `${drawn} image${drawn === 1 ? "" : "s"} · ${SOCIAL_CARD_WIDTH}×${SOCIAL_CARD_HEIGHT}`
+    );
+    return meta;
+  }
+
   /** The step-by-step build output: live in a terminal at `info`, plain at `debug`, off when quieter. */
   private static createBuildReporter(): BuildReporter {
     const level = LOG.getLogLevel();
@@ -1319,6 +1407,8 @@ Sitemap: ${siteUrl}/sitemap.xml
       const server = await measureDir(this.#dirs.serverBundleDir, (file) => file.endsWith(".js"));
       reporter.done(`server.js · ${formatBytes(server.bytes)}`);
 
+      const socialMeta = await this.writeSocialCards(routes, reporter, warnings);
+
       reporter.start("render");
       const viteManifestPath = path.resolve(this.#dirs.staticOutputDir, "./.vite/manifest.json");
       const viteManifest = JSON.parse(await readFile(viteManifestPath, "utf8"));
@@ -1336,7 +1426,7 @@ Sitemap: ${siteUrl}/sitemap.xml
           vManifest: viteManifest,
           contentRoot: this.#dirs.docsContentDir,
           viteRoot: this.#dirs.appShellDir,
-          head: this.#dirs.headHtml,
+          head: `${this.#dirs.headHtml}\n${socialMeta.get(entry.routePath) ?? ""}`,
           markdownHref: entry.markdownHref
         });
 

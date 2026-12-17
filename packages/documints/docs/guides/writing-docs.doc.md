@@ -62,6 +62,21 @@ home: true
 There should be exactly one of these per site. It's excluded from the nav tree, matching
 how most docs sites treat their landing page as separate from the sidebar.
 
+## `image` - optional
+
+A file in `.documints/public` to use as this page's social card, in place of the one
+`socialCards` draws:
+
+```md
+---
+title: Welcome
+home: true
+image: /og.png
+---
+```
+
+It's most useful on the home page, where a hand-made card usually beats a generated one.
+
 ## MDX
 
 Anything that needs interactivity beyond Markdown can use `.doc.mdx` instead - it supports
