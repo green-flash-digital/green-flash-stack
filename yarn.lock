@@ -2187,7 +2187,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@keylinejs/core@npm:1.0.1, @keylinejs/core@workspace:*, @keylinejs/core@workspace:packages/keyline-core":
+"@keylinejs/core@npm:1.1.0, @keylinejs/core@workspace:*, @keylinejs/core@workspace:packages/keyline-core":
   version: 0.0.0-use.local
   resolution: "@keylinejs/core@workspace:packages/keyline-core"
   dependencies:
@@ -2236,7 +2236,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@keylinejs/studio@npm:0.4.1, @keylinejs/studio@workspace:packages/keyline-studio":
+"@keylinejs/studio@npm:0.5.0, @keylinejs/studio@workspace:packages/keyline-studio":
   version: 0.0.0-use.local
   resolution: "@keylinejs/studio@workspace:packages/keyline-studio"
   dependencies:
@@ -7733,8 +7733,8 @@ __metadata:
   resolution: "keylinejs@workspace:packages/keyline"
   dependencies:
     "@gfdigital/tsconfig": "npm:0.3.1"
-    "@keylinejs/core": "npm:1.0.1"
-    "@keylinejs/studio": "npm:0.4.1"
+    "@keylinejs/core": "npm:1.1.0"
+    "@keylinejs/studio": "npm:0.5.0"
     "@types/node": "npm:26.1.1"
     fizmoo: "workspace:*"
     typescript: "npm:6.0.3"

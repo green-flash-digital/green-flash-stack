@@ -1,5 +1,20 @@
 # @keylinejs/studio
 
+## 0.5.0
+
+### Minor Changes
+
+- 072096c: Adds `base.contrastCheck` (`"error"`, `"warn"` or `"off"`, default `"warn"`), so low contrast can fail the build. It sets the level of both contrast checks: `semantic-contrast` (a role under 4.5:1 on what it's drawn on) and `focus-ring-contrast` (the ring under 3:1 on a surface). Studio's Foundations page has a matching Contrast setting.
+
+### Patch Changes
+
+- 072096c: Studio uses the new Keyline mark (crop marks around a token) in its nav, home page, favicons and app icons, and names itself in its web manifest. The mark follows Studio's dark mode.
+- 072096c: The Overview lists sections line by line instead of in boxes: each section's name and overall health (a status, how many pass, and a bar of the split) on the left, and every check on the right.
+- 072096c: The Color preview drops the name column beside each palette: the name is already on the color's base swatch, which is now the link that selects it. Each palette gets the full width.
+- Updated dependencies [072096c]
+- Updated dependencies [072096c]
+  - @keylinejs/core@1.1.0
+
 ## 0.4.1
 
 ### Patch Changes

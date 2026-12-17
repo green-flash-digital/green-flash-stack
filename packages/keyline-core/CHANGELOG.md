@@ -1,5 +1,15 @@
 # @buttery/core
 
+## 1.1.0
+
+### Minor Changes
+
+- 072096c: Adds `base.contrastCheck` (`"error"`, `"warn"` or `"off"`, default `"warn"`), so low contrast can fail the build. It sets the level of both contrast checks: `semantic-contrast` (a role under 4.5:1 on what it's drawn on) and `focus-ring-contrast` (the ring under 3:1 on a surface). Studio's Foundations page has a matching Contrast setting.
+
+### Patch Changes
+
+- 072096c: `makeReset("input")` no longer drops its range-slider rule (a stray comma made browsers discard it), and `makeText` now ends with `;` like the other declaration utils.
+
 ## 1.0.1
 
 ### Patch Changes
