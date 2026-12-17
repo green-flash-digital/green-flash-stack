@@ -12,13 +12,7 @@
  */
 import type { ReactNode } from "react";
 
-import {
-  makeColor,
-  makeFontFamily,
-  makeFontWeight,
-  makeRem,
-  makeSpace,
-} from "@documints/tokens";
+import { makeColor, makeFontFamily, makeFontWeight, makeRem, makeSpace } from "@documints/tokens";
 import { css } from "@linaria/core";
 
 export type LoopSide = {
@@ -322,19 +316,9 @@ const loopStyles = css`
   }
 `;
 
-function Arrow({
-  kind,
-  arrow,
-}: {
-  kind: "handoff" | "feedback";
-  arrow: LoopArrow;
-}) {
+function Arrow({ kind, arrow }: { kind: "handoff" | "feedback"; arrow: LoopArrow }) {
   return (
-    <div
-      className={["arrow", kind, arrow.broken && "broken"]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <div className={["arrow", kind, arrow.broken && "broken"].filter(Boolean).join(" ")}>
       <span className="line" aria-hidden="true">
         <span className="seg" />
         {arrow.broken && <span className="cut">✕</span>}
@@ -371,7 +355,7 @@ export function Loop({
   build,
   handoff,
   middle,
-  feedback,
+  feedback
 }: {
   label: string;
   summary?: ReactNode;

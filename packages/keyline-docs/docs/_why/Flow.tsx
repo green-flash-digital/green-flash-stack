@@ -9,13 +9,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 
-import {
-  makeColor,
-  makeFontFamily,
-  makeFontWeight,
-  makeRem,
-  makeSpace,
-} from "@documints/tokens";
+import { makeColor, makeFontFamily, makeFontWeight, makeRem, makeSpace } from "@documints/tokens";
 import { css } from "@linaria/core";
 
 export type FlowTone = "plain" | "manual" | "risk" | "keyline" | "safe";
@@ -211,13 +205,7 @@ const flowStyles = css`
   }
 `;
 
-export function Flow({
-  lanes,
-  caption,
-}: {
-  lanes: FlowLane[];
-  caption?: ReactNode;
-}) {
+export function Flow({ lanes, caption }: { lanes: FlowLane[]; caption?: ReactNode }) {
   const steps = Math.max(...lanes.map((lane) => lane.steps.length));
   return (
     <figure
@@ -226,16 +214,13 @@ export function Flow({
         {
           "--lanes": lanes.length,
           "--steps": steps,
-          "--rows": steps + 1,
+          "--rows": steps + 1
         } as CSSProperties
       }
     >
       <div className="lanes">
         {lanes.map((lane) => (
-          <section
-            key={lane.label}
-            className={["lane", lane.tone].filter(Boolean).join(" ")}
-          >
+          <section key={lane.label} className={["lane", lane.tone].filter(Boolean).join(" ")}>
             <div className="lane-head">
               <h3 className="lane-label">{lane.label}</h3>
               {lane.summary && <p className="lane-summary">{lane.summary}</p>}

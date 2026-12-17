@@ -109,10 +109,7 @@ npx keyline build
 
 ```ts
 import "./.keyline/_generated/root.css";
-import {
-  makeColor,
-  makeSpace,
-} from "./.keyline/_generated/index.js";
+import { makeColor, makeSpace } from "./.keyline/_generated/index.js";
 
 makeColor("primary-700");
 // var(--acme-color-primary-700)
@@ -338,7 +335,10 @@ export const Card = styled.div`
 >
 
 <Sizes
-  total={{ value: "4.2 KB", label: "a whole design system, gzipped: every util, every token, and its CSS" }}
+  total={{
+    value: "4.2 KB",
+    label: "a whole design system, gzipped: every util, every token, and its CSS"
+  }}
   items={[
     { label: "Every util and token", kind: "JS", value: "3.1 KB", bytes: 3120 },
     { label: "root.css, 91 tokens", kind: "CSS", value: "1.1 KB", bytes: 1145 },

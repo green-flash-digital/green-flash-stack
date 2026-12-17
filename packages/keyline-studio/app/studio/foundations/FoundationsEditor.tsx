@@ -144,9 +144,9 @@ export function FoundationsEditor() {
         <h2>
           Contrast{" "}
           <InfoTip label="Contrast">
-            The build checks every semantic role against what it&apos;s drawn on (4.5:1, WCAG
-            1.4.3) and the focus ring against every surface (3:1, WCAG 1.4.11), in light and dark
-            mode. Choose whether falling short fails the build.
+            The build checks every semantic role against what it&apos;s drawn on (4.5:1, WCAG 1.4.3)
+            and the focus ring against every surface (3:1, WCAG 1.4.11), in light and dark mode.
+            Choose whether falling short fails the build.
           </InfoTip>
         </h2>
         <div className="field">

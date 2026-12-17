@@ -42,18 +42,18 @@ Design and engineering are supposed to work as a feedback loop. Design hands off
     items: [
       "Brand guidelines",
       "A pattern library: colors, type, spacing",
-      "Changes as the product grows",
-    ],
+      "Changes as the product grows"
+    ]
   }}
   handoff={{
     label: "Handoff",
     body: "Exported by hand: hex codes, specs, screenshots.",
-    broken: true,
+    broken: true
   }}
   middle={{
     tag: "The gap",
     title: "Copied by hand",
-    body: "Nothing connects the design to the code, so nothing checks that they still match.",
+    body: "Nothing connects the design to the code, so nothing checks that they still match."
   }}
   build={{
     tag: "Code",
@@ -61,13 +61,13 @@ Design and engineering are supposed to work as a feedback loop. Design hands off
     items: [
       "Rebuilds the tokens as hex values, token files or theme providers",
       "Maintains the app as the design changes",
-      "Finds regressions by looking at screens",
-    ],
+      "Finds regressions by looking at screens"
+    ]
   }}
   feedback={{
     label: "Design changes",
     body: "Arrive as another handoff. What they break is found by eye, or by users.",
-    broken: true,
+    broken: true
   }}
 />
 
@@ -85,21 +85,19 @@ keyline was built to close that gap and make it bulletproof. The design lives in
     items: [
       "Brand guidelines",
       <>
-        Tokens edited in{" "}
-        <a href="/guides/studio/keyline-studio">Keyline Studio</a> or
-        tokens.json
+        Tokens edited in <a href="/guides/studio/keyline-studio">Keyline Studio</a> or tokens.json
       </>,
-      "Contrast graded as values are picked",
-    ],
+      "Contrast graded as values are picked"
+    ]
   }}
   handoff={{
     label: "Every change is a build",
-    body: "Change a token, and the code is rebuilt from it.",
+    body: "Change a token, and the code is rebuilt from it."
   }}
   middle={{
     tag: "keyline build",
     title: "keyline",
-    body: "Checks the grid and contrast, then writes CSS variables and typed utils that only accept tokens that exist.",
+    body: "Checks the grid and contrast, then writes CSS variables and typed utils that only accept tokens that exist."
   }}
   build={{
     tag: "Code",
@@ -109,12 +107,12 @@ keyline was built to close that gap and make it bulletproof. The design lives in
         Styles with <code>makeColor</code>, <code>makeSpace</code> and the rest
       </>,
       "Never copies a value: they all come from the build",
-      "Gets a compile error for every call a change breaks",
-    ],
+      "Gets a compile error for every call a change breaks"
+    ]
   }}
   feedback={{
     label: "What broke, listed",
-    body: "The compiler names every file and line, and failing contrast names the token to fix.",
+    body: "The compiler names every file and line, and failing contrast names the token to fix."
   }}
 />
 
@@ -162,19 +160,19 @@ With keyline, the agent doesn't have to infer anything. It runs the build, reads
         { title: "Change the design", body: "Rename a color, adjust a scale." },
         {
           title: "Screenshot every screen",
-          body: "Before and after, in every theme and mode.",
+          body: "Before and after, in every theme and mode."
         },
         {
           title: "Diff the pictures",
           body: "Guess which pixel change came from which token, and which are intended.",
-          tone: "risk",
+          tone: "risk"
         },
         {
           title: "Hope nothing was missed",
           body: "There's no list to check off, so there's no clear point where you're done.",
-          tone: "risk",
-        },
-      ],
+          tone: "risk"
+        }
+      ]
     },
     {
       label: "Finding regressions with keyline",
@@ -183,26 +181,26 @@ With keyline, the agent doesn't have to infer anything. It runs the build, reads
         {
           tag: "tokens.json",
           title: "Change the design",
-          body: "Rename a color, adjust a scale.",
+          body: "Rename a color, adjust a scale."
         },
         {
           tag: "keyline build && tsc",
           title: "Build",
           body: "The compiler lists every call that no longer matches the design.",
-          tone: "keyline",
+          tone: "keyline"
         },
         {
           title: "Fix each error",
           body: "Each one names the file, the line and the tokens that are allowed.",
-          tone: "keyline",
+          tone: "keyline"
         },
         {
           title: "Build passes",
           body: "Every call matches the design again, and the work is done.",
-          tone: "safe",
-        },
-      ],
-    },
+          tone: "safe"
+        }
+      ]
+    }
   ]}
 />
 

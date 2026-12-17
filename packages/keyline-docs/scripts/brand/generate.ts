@@ -54,9 +54,21 @@ const appleIcon = appIcon({ mark: 0.56, radius: 0 });
 
 /** [svg, size in px, files to write] */
 const pngs: [svg: string, size: number, out: string[]][] = [
-  [mark, 16, [path.join(studioPublic, "favicon-16x16.png"), path.join(docsPublic, "favicon-16x16.png")]],
-  [mark, 32, [path.join(studioPublic, "favicon-32x32.png"), path.join(docsPublic, "favicon-32x32.png")]],
-  [appleIcon, 180, [path.join(studioPublic, "apple-touch-icon.png"), path.join(docsPublic, "apple-touch-icon.png")]],
+  [
+    mark,
+    16,
+    [path.join(studioPublic, "favicon-16x16.png"), path.join(docsPublic, "favicon-16x16.png")]
+  ],
+  [
+    mark,
+    32,
+    [path.join(studioPublic, "favicon-32x32.png"), path.join(docsPublic, "favicon-32x32.png")]
+  ],
+  [
+    appleIcon,
+    180,
+    [path.join(studioPublic, "apple-touch-icon.png"), path.join(docsPublic, "apple-touch-icon.png")]
+  ],
   [anyIcon, 192, [path.join(studioPublic, "android-chrome-192x192.png")]],
   [anyIcon, 512, [path.join(studioPublic, "android-chrome-512x512.png")]],
   [maskableIcon, 512, [path.join(studioPublic, "android-chrome-maskable-512x512.png")]]

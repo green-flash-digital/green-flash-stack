@@ -38,7 +38,8 @@ export const SECTIONS: Section[] = [
   {
     id: "foundations",
     title: "Foundations",
-    description: "The prefix, the root font size, the grid everything sits on, and how strict the build is.",
+    description:
+      "The prefix, the root font size, the grid everything sits on, and how strict the build is.",
     Icon: IconSettings05
   },
   {

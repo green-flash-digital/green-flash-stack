@@ -65,11 +65,21 @@ for (const { name, code } of cases) {
     .filter(([file]) => file.includes("node_modules/") && !file.includes("@keylinejs/core"))
     .filter(([file]) => !file.includes("keyline-core"))
     .reduce((sum, [, input]) => sum + input.bytesInOutput, 0);
-  rows.push({ name, minified: output.byteLength, gzipped: gzipSync(output, { level: 9 }).byteLength, thirdParty });
+  rows.push({
+    name,
+    minified: output.byteLength,
+    gzipped: gzipSync(output, { level: 9 }).byteLength,
+    thirdParty
+  });
 }
 
 const css = readFileSync(path.join(generated, "root.css"));
-const tokens = new Set(css.toString().match(/^\s*--[\w-]+(?=:)/gm)?.map((name) => name.trim())).size;
+const tokens = new Set(
+  css
+    .toString()
+    .match(/^\s*--[\w-]+(?=:)/gm)
+    ?.map((name) => name.trim())
+).size;
 rows.push({
   name: `root.css (${tokens} tokens)`,
   minified: css.byteLength,
@@ -78,7 +88,9 @@ rows.push({
 });
 
 const width = Math.max(...rows.map((row) => row.name.length));
-console.log(`${"".padEnd(width)}   ${"size".padStart(8)}  ${"gzipped".padStart(8)}  ${"3rd-party".padStart(9)}`);
+console.log(
+  `${"".padEnd(width)}   ${"size".padStart(8)}  ${"gzipped".padStart(8)}  ${"3rd-party".padStart(9)}`
+);
 for (const row of rows) {
   console.log(
     `${row.name.padEnd(width)}   ${kb(row.minified).padStart(8)}  ${kb(row.gzipped).padStart(8)}  ${kb(row.thirdParty).padStart(9)}`

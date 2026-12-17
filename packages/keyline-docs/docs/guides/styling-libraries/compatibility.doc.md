@@ -18,17 +18,17 @@ call a function, so they can't use the utils as they are today.
 Every library below was tested by building the same component with that library's own tooling
 and checking the CSS it produced.
 
-| Library               | Works | Notes                                                                                                                                                                    |
-| --------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Linaria**           | ✅    | Every util. Evaluated at build time, so the CSS has your variables in it and nothing runs in the browser.                                                                |
-| **Pigment CSS**       | ✅    | Every util. Evaluated at build time, like Linaria.                                                                                                                       |
-| **Emotion**           | ✅    | Every util. Styles are made in the browser (or during server rendering).                                                                                                 |
-| **styled-components** | ✅    | Every util. Styles are made in the browser (or during server rendering).                                                                                                 |
-| **Vanilla Extract**   | ✅    | Value utils. `.css.ts` files run at build time. Style objects take one value per property, so `makeText` and `makeFocusRing` don't fit; see below.                       |
+| Library               | Works | Notes                                                                                                                                                                                          |
+| --------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Linaria**           | ✅    | Every util. Evaluated at build time, so the CSS has your variables in it and nothing runs in the browser.                                                                                      |
+| **Pigment CSS**       | ✅    | Every util. Evaluated at build time, like Linaria.                                                                                                                                             |
+| **Emotion**           | ✅    | Every util. Styles are made in the browser (or during server rendering).                                                                                                                       |
+| **styled-components** | ✅    | Every util. Styles are made in the browser (or during server rendering).                                                                                                                       |
+| **Vanilla Extract**   | ✅    | Value utils. `.css.ts` files run at build time. Style objects take one value per property, so `makeText` and `makeFocusRing` don't fit; see below.                                             |
 | **Plain CSS**         | ✅    | The variables in `root.css`, used directly (`var(--ds-color-primary)`). No functions, so no type checking, but every value, theme and dark mode works. CSS Modules and Sass work the same way. |
-| **Compiled**          | ⚠️    | Value utils only, and they're called in the browser on every render rather than at build time. `makeText` and other utils that return declarations break its CSS parser. |
-| **StyleX**            | ❌    | `stylex.create` only accepts values written in place, or imported from its own `.stylex.ts` files.                                                                       |
-| **Panda CSS**         | ❌    | `css()` only accepts values it can read statically; a util call gets _"received a dynamic argument, so no static CSS was generated"_.                                    |
+| **Compiled**          | ⚠️    | Value utils only, and they're called in the browser on every render rather than at build time. `makeText` and other utils that return declarations break its CSS parser.                       |
+| **StyleX**            | ❌    | `stylex.create` only accepts values written in place, or imported from its own `.stylex.ts` files.                                                                                             |
+| **Panda CSS**         | ❌    | `css()` only accepts values it can read statically; a util call gets _"received a dynamic argument, so no static CSS was generated"_.                                                          |
 
 ## Plain CSS
 

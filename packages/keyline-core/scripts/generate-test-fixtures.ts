@@ -157,7 +157,10 @@ const contrastLevels = (contrastCheck?: "error" | "warn" | "off") => {
   );
 };
 const contrastCases: [Parameters<typeof contrastLevels>[0], string[]][] = [
-  [undefined, ["focus-ring-thin:warning", "focus-ring-contrast:warning", "semantic-contrast:warning"]],
+  [
+    undefined,
+    ["focus-ring-thin:warning", "focus-ring-contrast:warning", "semantic-contrast:warning"]
+  ],
   ["error", ["focus-ring-thin:warning", "focus-ring-contrast:error", "semantic-contrast:error"]],
   ["off", ["focus-ring-thin:warning"]]
 ];

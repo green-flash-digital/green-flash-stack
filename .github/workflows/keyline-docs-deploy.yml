@@ -57,10 +57,32 @@ jobs:
       - name: Build Site
         run: npx turbo run build --filter=@keylinejs/docs
 
+      # Every doc file produced a page and every internal link resolves;
+      # otherwise nothing is deployed.
+      - name: Check Site
+        run: yarn workspace @keylinejs/docs check:build
+
       # Uses the wrangler pinned in package.json; it reads both from env.
       - name: Deploy
         working-directory: packages/keyline-docs
         run: yarn deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.GREEN_FLASH_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.GREEN_FLASH_CLOUDFLARE_ACCOUNT_ID }}
+
+      # The live site answers on its custom domain. Retries for a couple of
+      # minutes, since a custom domain's certificate can take a moment on the
+      # very first deploy.
+      - name: Smoke Test
+        run: |
+          for url in \
+            https://keyline.greenflash.digital/ \
+            https://keyline.greenflash.digital/guides/introduction/why-keyline; do
+            for attempt in $(seq 1 12); do
+              status=$(curl -s -o /dev/null -w "%{http_code}" "$url" || true)
+              if [ "$status" = "200" ]; then echo "✓ $url"; break; fi
+              if [ "$attempt" = "12" ]; then echo "✗ $url returned $status"; exit 1; fi
+              echo "$url returned $status, retrying in 10s..."
+              sleep 10
+            done
+          done

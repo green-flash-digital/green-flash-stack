@@ -11,7 +11,8 @@
     "deploy": "wrangler deploy",
     "screenshots:studio": "node scripts/studio-screenshots/screenshot.ts",
     "brand": "node scripts/brand/generate.ts",
-    "size": "node scripts/bundle-size/measure.ts"
+    "size": "node scripts/bundle-size/measure.ts",
+    "check:build": "node scripts/check-build/check.ts"
   },
   "devDependencies": {
     "@documints/tokens": "workspace:*",
