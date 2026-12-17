@@ -1,7 +1,8 @@
 name: CI - Build, Test & Release Check
 
-# On every PR to main: the repo builds, typechecks and passes its tests, and
-# the pending changesets would release packages that install and work
+# On every PR to main: the repo builds, typechecks and passes its tests, the
+# keyline docs site builds with every page and no broken links, and the
+# pending changesets would release packages that install and work
 # (`yarn release:check`: packs them, installs the tarballs into a blank npm
 # project, imports every entry point and runs every CLI).
 #
@@ -52,6 +53,15 @@ jobs:
 
       - name: Build
         run: yarn build
+
+      # `yarn build` already built the docs site (turbo builds every
+      # workspace), so this build is a cache hit. It's here so a docs failure
+      # shows up as its own step. check:build then makes sure every doc file
+      # produced a page and every internal link resolves.
+      - name: Build & Check Docs
+        run: |
+          npx turbo run build --filter=@keylinejs/docs
+          yarn workspace @keylinejs/docs check:build
 
       - name: Typecheck
         run: yarn typecheck

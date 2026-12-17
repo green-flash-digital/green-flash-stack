@@ -61,11 +61,6 @@ function resetCss(element: ResetElement): string {
           margin: 0;
         }
 
-        &[type="range"]::-ms-track {
-          background: transparent;
-          border-color: transparent;
-          color: transparent;
-        },
         &[type="range"]::-webkit-slider-thumb {
           appearance: none;
           -webkit-appearance: none;

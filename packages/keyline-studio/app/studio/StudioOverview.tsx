@@ -11,7 +11,7 @@ import { css } from "@linaria/core";
 import type { ItemStatus } from "./editor/item-status";
 import { problemLocation } from "./editor/item-status";
 import { useProblems } from "./editor/Problems";
-import { collectChecks, type CheckedItem } from "./overview-checks";
+import { collectChecks, type CheckedItem, type SectionChecks } from "./overview-checks";
 import { useStudio } from "./studio.context";
 import { useFontAvailability } from "./typography/StudioFonts";
 import { typographyOf } from "./typography/typography";
@@ -20,6 +20,10 @@ const styles = css`
   grid-area: body;
   overflow: auto;
   padding: ${makeSpace(24)};
+
+  & > * {
+    max-width: ${makeRem(960)};
+  }
 
   h1 {
     margin: 0 0 ${makeSpace(4)};
@@ -46,55 +50,115 @@ const styles = css`
     gap: ${makeSpace(8)};
   }
 
+  /* One row per section: name and overall health on the left, every check on the right. */
+  container-type: inline-size;
+
   .sections {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid ${makeColor("neutral", { opacity: 0.15 })};
+  }
+
+  .sections > li {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(${makeRem(320)}, 1fr));
-    gap: ${makeSpace(16)};
-    align-items: start;
+    grid-template-columns: ${makeRem(200)} minmax(0, 1fr);
+    gap: ${makeSpace(24)};
+    padding: ${makeSpace(16)} ${makeSpace(8)};
+    border-bottom: 1px solid ${makeColor("neutral", { opacity: 0.15 })};
   }
 
-  .section {
-    border: 1px solid ${makeColor("neutral", { opacity: 0.2 })};
-    border-radius: ${makeRem(8)};
-    overflow: hidden;
-  }
-
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+  .summary {
+    display: grid;
+    align-content: start;
     gap: ${makeSpace(8)};
-    padding: ${makeSpace(12)} ${makeSpace(16)};
-    border-bottom: 1px solid ${makeColor("neutral", { opacity: 0.12 })};
+  }
+
+  .title {
+    width: fit-content;
     color: inherit;
+    font-size: ${makeRem(15)};
+    font-weight: 600;
     text-decoration: none;
 
-    &:hover strong {
+    &:hover {
       text-decoration: underline;
     }
+  }
 
-    strong {
-      font-size: ${makeRem(15)};
+  .health {
+    display: flex;
+    align-items: center;
+    gap: ${makeSpace(8)};
+  }
+
+  .tally {
+    font-size: ${makeRem(12)};
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* how the section's checks split, at a glance; the text says the same */
+  .bar {
+    display: flex;
+    width: 100%;
+    max-width: ${makeRem(160)};
+    height: ${makeRem(6)};
+    border-radius: 999px;
+    overflow: hidden;
+    background: ${makeColor("neutral", { opacity: 0.12 })};
+
+    span[data-status="ok"] {
+      background: ${makeColor("success-600")};
     }
-
-    span {
-      font-size: ${makeRem(12)};
-      opacity: 0.7;
+    span[data-status="warning"] {
+      background: ${makeColor("warning")};
+    }
+    span[data-status="error"] {
+      background: ${makeColor("danger")};
+    }
+    span[data-status="unchecked"] {
+      background: ${makeColor("neutral", { opacity: 0.3 })};
     }
   }
 
-  ul {
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: ${makeSpace(4)};
+    padding: 0 ${makeSpace(8)};
+    border-radius: 999px;
+    font-size: ${makeRem(12)};
+    font-weight: 600;
+    line-height: 1.7;
+
+    &[data-status="ok"] {
+      background: ${makeColor("success-600", { opacity: 0.14 })};
+    }
+    &[data-status="warning"] {
+      background: ${makeColor("warning", { opacity: 0.16 })};
+    }
+    &[data-status="error"] {
+      background: ${makeColor("danger", { opacity: 0.14 })};
+    }
+    &[data-status="unchecked"] {
+      background: ${makeColor("neutral", { opacity: 0.1 })};
+    }
+  }
+
+  .checks {
     list-style: none;
     margin: 0;
-    padding: ${makeSpace(4)} 0;
+    padding: 0;
   }
 
-  li a {
+  .checks li a {
     display: grid;
-    grid-template-columns: ${makeRem(8)} minmax(${makeRem(72)}, auto) minmax(0, 1fr);
+    grid-template-columns: ${makeRem(8)} ${makeRem(128)} minmax(0, 1fr);
     align-items: baseline;
-    gap: ${makeSpace(8)};
-    padding: ${makeSpace(4)} ${makeSpace(16)};
+    gap: ${makeSpace(12)};
+    padding: ${makeSpace(4)} ${makeSpace(8)};
+    border-radius: ${makeRem(4)};
     color: inherit;
     text-decoration: none;
     font-size: ${makeRem(13)};
@@ -105,19 +169,20 @@ const styles = css`
     }
   }
 
+  .empty {
+    margin: 0;
+    padding: ${makeSpace(4)} ${makeSpace(8)};
+    font-size: ${makeRem(13)};
+    opacity: 0.7;
+  }
+
   .name {
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   .label {
     opacity: 0.75;
-  }
-
-  .empty {
-    margin: 0;
-    padding: ${makeSpace(12)} ${makeSpace(16)};
-    font-size: ${makeRem(13)};
-    opacity: 0.7;
   }
 
   .dot {
@@ -128,7 +193,7 @@ const styles = css`
   }
 
   /* In a row that wraps, the dot stays on the first line. */
-  li .dot {
+  li a .dot {
     align-self: start;
     margin-top: 0.45em;
   }
@@ -168,6 +233,14 @@ const styles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* narrow: the checks drop under the name */
+  @container (max-width: ${makeRem(640)}) {
+    .sections > li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: ${makeSpace(12)};
+    }
+  }
 `;
 
 const ORDER: Record<ItemStatus, number> = { error: 0, warning: 1, unchecked: 2, ok: 3 };
@@ -184,6 +257,77 @@ const count = (items: CheckedItem[], status: ItemStatus) =>
 
 function Dot({ status }: { status: ItemStatus }) {
   return <span className="dot" data-status={status} aria-hidden="true" />;
+}
+
+function ItemRow({ item }: { item: CheckedItem }) {
+  return (
+    <li>
+      <Link to={item.href} title={item.label}>
+        <Dot status={item.status} />
+        <span className="name">{item.name}</span>
+        <span className="label">
+          <span className="sr-only">{STATUS_TEXT[item.status]}: </span>
+          {item.label}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** The worst status in a section, and how to say it in a few words. */
+function sectionStatus(items: CheckedItem[]): [ItemStatus, string] {
+  const errors = count(items, "error");
+  const warnings = count(items, "warning");
+  if (errors > 0) return ["error", `${errors} ${errors === 1 ? "error" : "errors"}`];
+  if (warnings > 0) return ["warning", `${warnings} ${warnings === 1 ? "warning" : "warnings"}`];
+  if (items.length === 0) return ["unchecked", "Nothing yet"];
+  if (count(items, "ok") === 0) return ["unchecked", "Not checked"];
+  // some checks didn't run (a role with no On), so "All pass" would overstate it
+  if (count(items, "unchecked") > 0) return ["ok", "No problems"];
+  return ["ok", "All pass"];
+}
+
+/** One section: its name and overall health on the left, every check on the right. */
+function SectionHealth({ section }: { section: SectionChecks }) {
+  const items = [...section.items].sort(byWorst);
+  const [status, summary] = sectionStatus(items);
+  return (
+    <li>
+      <div className="summary">
+        <Link to={`/config/${section.route}`} className="title">
+          {section.title}
+        </Link>
+        <span className="health">
+          <span className="pill" data-status={status}>
+            <Dot status={status} />
+            {summary}
+          </span>
+          {items.length > 0 && (
+            <span className="tally">
+              {count(items, "ok")} of {items.length} pass
+            </span>
+          )}
+        </span>
+        {items.length > 0 && (
+          <span className="bar" aria-hidden="true">
+            {(["error", "warning", "unchecked", "ok"] as const).map((s) => {
+              const n = count(items, s);
+              return n > 0 ? <span key={s} data-status={s} style={{ flexGrow: n }} /> : null;
+            })}
+          </span>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <p className="empty">Nothing to check yet.</p>
+      ) : (
+        <ul className="checks" aria-label={`${section.title} checks`}>
+          {items.map((i) => (
+            <ItemRow key={i.id} item={i} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
 }
 
 export function StudioOverview() {
@@ -221,51 +365,17 @@ export function StudioOverview() {
         ))}
       </p>
 
-      <div className="sections">
-        {sections.map((section) => {
-          const problemCount = section.items.filter(
-            (i) => i.status === "error" || i.status === "warning"
-          ).length;
-          return (
-            <section key={section.route} className="section" aria-label={section.title}>
-              <Link to={`/config/${section.route}`} className="section-head">
-                <strong>{section.title}</strong>
-                <span>
-                  {section.items.length === 0
-                    ? "Nothing yet"
-                    : problemCount === 0
-                      ? `${count(section.items, "ok")} of ${section.items.length} pass`
-                      : `${problemCount} of ${section.items.length} with problems`}
-                </span>
-              </Link>
-              {section.items.length === 0 ? (
-                <p className="empty">Nothing to check yet.</p>
-              ) : (
-                <ul>
-                  {[...section.items].sort(byWorst).map((i) => (
-                    <li key={i.id}>
-                      <Link to={i.href} title={i.label}>
-                        <Dot status={i.status} />
-                        <span className="name">{i.name}</span>
-                        <span className="label">
-                          <span className="sr-only">{STATUS_TEXT[i.status]}: </span>
-                          {i.label}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          );
-        })}
-      </div>
+      <ul className="sections">
+        {sections.map((section) => (
+          <SectionHealth key={section.route} section={section} />
+        ))}
+      </ul>
 
       {other.length > 0 && (
         <>
           <h2>Other problems</h2>
-          <div className="section">
-            <ul>
+          <div>
+            <ul className="checks">
               {other.map((d, i) => {
                 const href = problemLocation(d.path)?.href;
                 const body = (

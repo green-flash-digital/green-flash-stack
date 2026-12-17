@@ -1,6 +1,6 @@
 import { type FC, type SVGProps, useCallback, useEffect, useRef, useState } from "react";
 
-import { makeColor, makeFontFamily, makeRem, makeReset } from "@documints/tokens";
+import { makeColor, makeFontFamily, makeRem, makeReset, makeResponsive } from "@documints/tokens";
 import { css } from "@linaria/core";
 import type { PagefindUI } from "@pagefind/default-ui";
 
@@ -19,7 +19,10 @@ const triggerStyles = css`
   align-items: center;
   gap: ${makeRem(8)};
   height: ${makeRem(32)};
+  min-width: ${makeRem(32)};
+  justify-content: center;
   padding: 0 ${makeRem(10)};
+  flex-shrink: 0;
   border-radius: ${makeRem(6)};
   border: ${makeRem(1)} solid ${makeColor("neutral-100")};
   background: ${makeColor("neutral-50", { opacity: 0.5 })};
@@ -32,6 +35,15 @@ const triggerStyles = css`
   &:hover {
     border-color: ${makeColor("neutral-200")};
     color: ${makeColor("neutral-800")};
+  }
+
+  /* icon-only on phones - there's no keyboard for the shortcut */
+  ${makeResponsive({ to: "tablet" })} {
+    padding: 0;
+
+    & > :not(svg) {
+      display: none;
+    }
   }
 `;
 
@@ -59,7 +71,7 @@ const backdropStyles = css`
 `;
 
 const panelStyles = css`
-  width: min(90vw, ${makeRem(640)});
+  width: min(92vw, ${makeRem(640)});
   max-height: 70vh;
   overflow: auto;
   background: ${makeColor("background")};
@@ -122,9 +134,10 @@ export const LayoutHeaderSearch: FC = () => {
         className={triggerStyles}
         onClick={() => setIsOpen(true)}
         title="Search"
+        aria-label="Search"
       >
         <IconSearch />
-        Search
+        <span>Search</span>
         <kbd className={kbdStyles}>⌘K</kbd>
       </button>
       {isOpen && (

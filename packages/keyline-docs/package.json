@@ -1,0 +1,27 @@
+{
+  "name": "@keylinejs/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The keyline documentation site, built with documints and served at keyline.greenflash.digital.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "documints dev",
+    "build": "documints build",
+    "deploy": "wrangler deploy",
+    "screenshots:studio": "node scripts/studio-screenshots/screenshot.ts",
+    "brand": "node scripts/brand/generate.ts",
+    "size": "node scripts/bundle-size/measure.ts",
+    "check:build": "node scripts/check-build/check.ts"
+  },
+  "devDependencies": {
+    "@documints/tokens": "workspace:*",
+    "@linaria/core": "8.0.0",
+    "documints": "workspace:*",
+    "esbuild": "0.28.1",
+    "playwright": "1.61.1",
+    "react": "19.2.7",
+    "react-router": "8.2.0",
+    "wrangler": "4.110.0"
+  }
+}

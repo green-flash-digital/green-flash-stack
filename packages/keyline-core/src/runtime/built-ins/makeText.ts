@@ -20,9 +20,7 @@ export type MakeText<T extends TokenMap = TokenMap> = (style: StyleOf<T["text"]>
 export const createMakeText: CreateMake<MakeText> =
   (_vars, { cssVar }) =>
   (style) =>
-    [`font: ${cssVar(style)}`, `letter-spacing: ${cssVar(`${style}-letter-spacing`)}`].join(
-      ";\n  "
-    );
+    `font: ${cssVar(style)};\n  letter-spacing: ${cssVar(`${style}-letter-spacing`)};`;
 
 // ---- at build time: the definition (a plain object, so apps drop it) ---------
 

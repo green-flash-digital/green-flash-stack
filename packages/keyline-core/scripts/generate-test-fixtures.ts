@@ -7,6 +7,7 @@ import { build as bundle } from "esbuild";
 
 import { addUtil, Keyline, TokensFileSchema } from "../src/Keyline.js";
 import { focusRing } from "../src/runtime/built-ins/makeFocusRing.js";
+import { semanticColor } from "../src/runtime/built-ins/makeSemanticColor.js";
 import { utilFileContents, writeProject } from "../src/scaffold.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -136,6 +137,38 @@ const unknown = focusRing.check!({
   mode: "light"
 });
 if (unknown[0]?.code !== "focus-ring-unknown-color") fail("focus ring accepted an unknown color");
+
+// base.contrastCheck sets how strict both contrast checks are: warn (the
+// default), error (the build fails) or off. Ring thickness isn't contrast.
+const contrastLevels = (contrastCheck?: "error" | "warn" | "off") => {
+  const config = TokensFileSchema.parse({
+    ...ringConfig,
+    base: contrastCheck ? { contrastCheck } : {},
+    semantic: { ...ringConfig.semantic, faint: { light: "mist", dark: "ink", on: "page" } }
+  });
+  const args = {
+    config,
+    vars: {},
+    all: { color: { ink: "#111111", paper: "#ffffff", mist: "#eeeeee" } },
+    mode: "light" as const
+  };
+  return [...focusRing.check!(args), ...semanticColor.check!(args)].map(
+    (p) => `${p.code}:${p.level}`
+  );
+};
+const contrastCases: [Parameters<typeof contrastLevels>[0], string[]][] = [
+  [
+    undefined,
+    ["focus-ring-thin:warning", "focus-ring-contrast:warning", "semantic-contrast:warning"]
+  ],
+  ["error", ["focus-ring-thin:warning", "focus-ring-contrast:error", "semantic-contrast:error"]],
+  ["off", ["focus-ring-thin:warning"]]
+];
+for (const [contrastCheck, expected] of contrastCases) {
+  const found = contrastLevels(contrastCheck);
+  if (JSON.stringify(found) !== JSON.stringify(expected))
+    fail(`contrastCheck ${contrastCheck ?? "(default)"} found ${JSON.stringify(found)}`);
+}
 
 // Apps bundle only the utils they use: each built-in's runtime half, never
 // its build half (toVars, checks) or what that imports (zod, chroma). This

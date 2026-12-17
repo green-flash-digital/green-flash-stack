@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { readFile, readdir, rm, access } from "node:fs/promises";
+import { readFile, rm, access } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +45,12 @@ import {
 import { rehypeCopyCode } from "./plugins/rehype-copy-code.js";
 import { handleRequestDev } from "./server.dev/index.js";
 import { renderRouteToHTML } from "./server.static/index.js";
+import {
+  BuildReporter,
+  formatBytes,
+  measureDir,
+  SilentBuildReporter
+} from "./utils/util.build-reporter.js";
 import { LOG } from "./utils/util.logger.js";
 import { slugify, unslugify } from "./utils/util.slugify.js";
 import type {
@@ -1132,7 +1138,12 @@ Sitemap: ${siteUrl}/sitemap.xml
 
   async dev(options?: { port?: number; host?: string; open?: boolean }) {
     process.env.NODE_ENV = "development";
-    LOG.info("Starting documints DevServer...");
+    const devStart = performance.now();
+    const reporter = Documints.createBuildReporter();
+    reporter.header(Documints.projectName(this.#dirs.docsContentDir), {
+      command: "documints dev",
+      verb: "Serving"
+    });
 
     const viteConfig = this.getViteConfig();
     const PORT = options?.port ?? 3000;
@@ -1188,54 +1199,89 @@ Sitemap: ${siteUrl}/sitemap.xml
     });
 
     server.listen(PORT, () => {
-      LOG.watch(`documints DevServer running on ${HOSTNAME_AND_PORT}`);
+      reporter.ready(HOSTNAME_AND_PORT, performance.now() - devStart);
       if (options?.open) open(HOSTNAME_AND_PORT);
     });
   }
 
   /**
-   * Indexes the already-prerendered HTML in `staticOutputDir` with Pagefind
-   * (must run after every route has been written to disk, not before) and
-   * writes the resulting index to `staticOutputDir/pagefind` - a self-hosted
-   * search index, no external service or API key involved. Failures are
-   * logged, not thrown - a docs site should still ship without search rather
-   * than fail the whole build over it.
+   * Builds a static search index (Pagefind) from the prerendered HTML in
+   * staticOutputDir, written alongside it so the site can search itself - no
+   * search index, no external service or API key involved. Problems are
+   * returned as warnings, not thrown - a docs site should still ship without
+   * search rather than fail the whole build over it.
    */
-  private async writeSearchIndex(): Promise<void> {
+  private async writeSearchIndex(): Promise<{ pages: number; warnings: string[] }> {
+    const warnings: string[] = [];
     const { index, errors: createErrors } = await pagefind.createIndex();
     if (createErrors.length > 0 || !index) {
-      LOG.warn(`Pagefind failed to start - skipping search index:${printAsBullets(createErrors)}`);
-      return;
+      warnings.push(
+        `Pagefind failed to start - skipping search index:${printAsBullets(createErrors)}`
+      );
+      return { pages: 0, warnings };
     }
 
-    const { errors: addErrors } = await index.addDirectory({ path: this.#dirs.staticOutputDir });
+    const { errors: addErrors, page_count } = await index.addDirectory({
+      path: this.#dirs.staticOutputDir
+    });
     if (addErrors.length > 0) {
-      LOG.warn(`Pagefind reported errors while indexing:${printAsBullets(addErrors)}`);
+      warnings.push(`Pagefind reported errors while indexing:${printAsBullets(addErrors)}`);
     }
 
     const { errors: writeErrors } = await index.writeFiles({
       outputPath: path.resolve(this.#dirs.staticOutputDir, Documints.FILE_NAMES.pagefindDir)
     });
     if (writeErrors.length > 0) {
-      LOG.warn(
+      warnings.push(
         `Pagefind reported errors while writing the search index:${printAsBullets(writeErrors)}`
       );
     }
 
     await pagefind.close();
+    return { pages: page_count, warnings };
+  }
+
+  /** The `name` of the nearest package.json above `dir`, or the folder's name if there isn't one. */
+  private static projectName(dir: string): string {
+    for (let at = path.resolve(dir); ; at = path.dirname(at)) {
+      try {
+        const pkg = JSON.parse(readFileSync(path.join(at, "package.json"), "utf8"));
+        if (typeof pkg.name === "string" && pkg.name) return pkg.name;
+        return path.basename(at);
+      } catch {
+        if (path.dirname(at) === at) return path.basename(path.resolve(dir));
+      }
+    }
+  }
+
+  /** The step-by-step build output: live in a terminal at `info`, plain at `debug`, off when quieter. */
+  private static createBuildReporter(): BuildReporter {
+    const level = LOG.getLogLevel();
+    if (level === "info") return new BuildReporter();
+    if (level === "debug" || level === "trace")
+      return new BuildReporter(process.stdout, { live: false });
+    return new SilentBuildReporter();
   }
 
   async build() {
     process.env.NODE_ENV = "production";
-    LOG.checkpointStart("Building documints");
-
-    const viteConfig = this.getViteConfig();
-    const routeManifest = this.getRouteManifest();
-    // Explicitly awaited (unlike the dev-watcher's fire-and-forget call) since
-    // build() calls process.exit() right after finishing.
-    await this.writeOrderTypesFile(routeManifest);
+    const buildStart = performance.now();
+    const reporter = Documints.createBuildReporter();
+    const warnings: string[] = [];
+    const relative = (to: string) => path.relative(process.cwd(), to) || ".";
+    reporter.header(Documints.projectName(this.#dirs.docsContentDir));
 
     try {
+      reporter.start("routes");
+      const viteConfig = this.getViteConfig();
+      const routeManifest = this.getRouteManifest();
+      const routes = Object.values(routeManifest);
+      // Explicitly awaited (unlike the dev-watcher's fire-and-forget call) since
+      // build() calls process.exit() right after finishing.
+      await this.writeOrderTypesFile(routeManifest);
+      reporter.done(`${routes.length} page${routes.length === 1 ? "" : "s"}`);
+
+      reporter.start("client");
       await viteBuild({
         logLevel: "silent",
         root: this.#dirs.appShellDir,
@@ -1249,7 +1295,14 @@ Sitemap: ${siteUrl}/sitemap.xml
           }
         }
       });
+      const client = await measureDir(this.#dirs.staticOutputDir, (file) =>
+        /\.(js|css)$/.test(file)
+      );
+      reporter.done(
+        `${client.files} files · ${formatBytes(client.bytes)} · ${formatBytes(client.gzip)} gzip`
+      );
 
+      reporter.start("server");
       await viteBuild({
         logLevel: "silent",
         root: this.#dirs.appShellDir,
@@ -1263,7 +1316,10 @@ Sitemap: ${siteUrl}/sitemap.xml
           }
         }
       });
+      const server = await measureDir(this.#dirs.serverBundleDir, (file) => file.endsWith(".js"));
+      reporter.done(`server.js · ${formatBytes(server.bytes)}`);
 
+      reporter.start("render");
       const viteManifestPath = path.resolve(this.#dirs.staticOutputDir, "./.vite/manifest.json");
       const viteManifest = JSON.parse(await readFile(viteManifestPath, "utf8"));
       const { render } = await import(
@@ -1272,7 +1328,8 @@ Sitemap: ${siteUrl}/sitemap.xml
 
       const brokenLinks: string[] = [];
 
-      for (const entry of Object.values(routeManifest)) {
+      for (const [i, entry] of routes.entries()) {
+        reporter.progress(`Prerendering ${i + 1}/${routes.length} pages…`);
         const html = await renderRouteToHTML(render, {
           routePath: entry.routePath,
           aliasPath: entry.aliasPath,
@@ -1326,7 +1383,10 @@ Sitemap: ${siteUrl}/sitemap.xml
           `Found ${brokenLinks.length} broken internal link(s):${printAsBullets(brokenLinks)}`
         );
       }
+      reporter.done(`${routes.length} pages · ${Documints.FILE_NAMES.notFoundPage}`);
 
+      reporter.start("extras");
+      const extras: string[] = [];
       if (this.#config.siteUrl) {
         const siteUrl = this.#config.siteUrl.replace(/\/$/, "");
         await writeFileRecursive(
@@ -1341,8 +1401,13 @@ Sitemap: ${siteUrl}/sitemap.xml
           path.resolve(this.#dirs.staticOutputDir, Documints.FILE_NAMES.llmsTxt),
           Documints.renderLlmsTxt(routeManifest, siteUrl, this.#config.header?.title)
         );
+        extras.push(
+          Documints.FILE_NAMES.sitemap,
+          Documints.FILE_NAMES.robotsTxt,
+          Documints.FILE_NAMES.llmsTxt
+        );
       } else {
-        LOG.warn(
+        warnings.push(
           "config.siteUrl is not set - skipping sitemap.xml/robots.txt/llms.txt generation."
         );
       }
@@ -1351,28 +1416,38 @@ Sitemap: ${siteUrl}/sitemap.xml
         path.resolve(this.#dirs.staticOutputDir, Documints.FILE_NAMES.llmsFullTxt),
         Documints.renderLlmsFullTxt(routeManifest)
       );
+      extras.push(Documints.FILE_NAMES.llmsFullTxt);
+      // "sitemap.xml · robots.txt · 2 llms files", short enough to stay in its column.
+      const llms = extras.filter((file) => file.startsWith("llms"));
+      const others = extras.filter((file) => !file.startsWith("llms"));
+      reporter.done(
+        [...others, llms.length === 1 ? llms[0] : `${llms.length} llms files`].join(" · ")
+      );
 
       // Every route's HTML must already be on disk - Pagefind indexes the
       // built output directly, not the route manifest.
-      await this.writeSearchIndex();
+      reporter.start("search");
+      const search = await this.writeSearchIndex();
+      warnings.push(...search.warnings);
+      reporter.done(`${search.pages} page${search.pages === 1 ? "" : "s"} indexed`);
 
       // The SSR bundle was only needed to prerender the routes above - it's
       // never part of the deployed static output.
       await rm(this.#dirs.serverBundleDir, { recursive: true, force: true });
 
-      LOG.checkpointEnd();
-
-      const filesAndDirs = await readdir(this.#dirs.staticOutputDir, {
-        recursive: true,
-        withFileTypes: true
+      const output = await measureDir(this.#dirs.staticOutputDir);
+      reporter.summary({
+        output: relative(this.#dirs.staticOutputDir),
+        files: output.files,
+        bytes: output.bytes,
+        ms: performance.now() - buildStart,
+        warnings: warnings.length
       });
-      const files = filesAndDirs.filter((dirent) => dirent.isFile());
-      LOG.success(`Successfully built documentation app!
-
-      Location: ${this.#dirs.staticOutputDir}
-      Total Files: ${files.length}
-    `);
+      for (const warning of warnings) LOG.warn(warning);
     } catch (error) {
+      reporter.failed();
+      reporter.break();
+      for (const warning of warnings) LOG.warn(warning);
       throw LOG.fatal(new Error(String(error)));
     }
   }

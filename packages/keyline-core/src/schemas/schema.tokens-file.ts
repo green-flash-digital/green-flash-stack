@@ -37,6 +37,13 @@ export const GridCheckSchema = z
   );
 export type GridCheck = z.infer<typeof GridCheckSchema>;
 
+export const ContrastCheckSchema = z
+  .enum(["error", "warn", "off"])
+  .describe(
+    "What happens when a semantic role or the focus ring is under its WCAG contrast (4.5:1 for text, 3:1 for the ring): fail the build, warn, or nothing."
+  );
+export type ContrastCheck = z.infer<typeof ContrastCheckSchema>;
+
 const BaseSchema = z
   .strictObject({
     fontSize: z
@@ -52,7 +59,8 @@ const BaseSchema = z
       .describe(
         "The baseline grid in px. Space steps are multiples of it, and sizes and space values are checked against it (see gridCheck). 4 suits dense tools; 8 suits roomier sites."
       ),
-    gridCheck: GridCheckSchema.default("error")
+    gridCheck: GridCheckSchema.default("error"),
+    contrastCheck: ContrastCheckSchema.default("warn")
   })
   .prefault({});
 

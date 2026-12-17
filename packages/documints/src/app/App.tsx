@@ -18,6 +18,7 @@ import { LayoutBodyMain } from "./components/LayoutBodyMain.js";
 import { LayoutBodyNav } from "./components/LayoutBodyNav.js";
 import { LayoutBodyTOC } from "./components/LayoutBodyTOC.js";
 import { LayoutHeader } from "./components/LayoutHeader.js";
+import { LayoutPage } from "./components/LayoutPage.js";
 import { NotFoundPage } from "./components/NotFoundPage.js";
 import { DocumintRouteManifestGraphUtils } from "./utils/RouteGraph.js";
 
@@ -38,10 +39,10 @@ function createRoute(route: DocumintRouteManifestEntryDoc, options: { isDocs: bo
     if (!options.isDocs) {
       return {
         default: () => (
-          <>
+          <LayoutPage>
             <DocumintsMetaComponent title={route.fileNameFormatted} />
             <DocumentComponent />
-          </>
+          </LayoutPage>
         )
       };
     }

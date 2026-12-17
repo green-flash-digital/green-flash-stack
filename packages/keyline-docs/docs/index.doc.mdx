@@ -1,0 +1,602 @@
+---
+title: Welcome
+home: true
+---
+
+import {
+  Band,
+  Bento,
+  CallToAction,
+  Gone,
+  Hero,
+  Page,
+  Section,
+  Sizes,
+  Split,
+  Stages,
+  Step,
+  Steps,
+  Tab,
+  Tabs,
+  ThemePreview,
+  Tile,
+  Window
+} from "./_home/Home.tsx";
+
+<Page>
+
+<Band tone="hero">
+
+<Hero
+  eyebrow="Typed CSS design tokens"
+  title="Let your design evolve."
+  highlight="Without the regressions."
+  lede="keyline turns your design tokens into CSS variables and typed utils for any styling library. When a token gets renamed, removed or falls off your grid, the build fails and tells you exactly where... long before anything ships."
+  install="npx keylinejs init"
+  file="button.ts"
+  links={[
+    { to: "/guides/introduction/getting-started", label: "Get started", primary: true },
+    { to: "/guides/introduction/why-keyline", label: "Why keyline" },
+    { to: "https://github.com/green-flash-digital/green-flash-stack", label: "GitHub", external: true }
+  ]}
+>
+
+```tsx
+import { css } from "@linaria/core";
+import {
+  makeColor,
+  makeFocusRing,
+  makeResponsive,
+  makeSpace
+} from "./.keyline/_generated/index.js";
+
+const button = css`
+  padding: ${makeSpace(8)} ${makeSpace(16)};
+  background: ${makeColor("primary")};
+  &:focus-visible {
+    ${makeFocusRing()}
+  }
+  ${makeResponsive({ from: "tablet" })} {
+    padding: ${makeSpace(12)};
+  }
+`;
+
+makeColor("tertiary");
+// ✖ Argument of type '"tertiary"' is not assignable
+//   to a color in this design system
+```
+
+</Hero>
+
+</Band>
+
+<Band>
+
+<Section kicker="How it works" title="From tokens.json to typed CSS in three steps">
+
+<Steps>
+
+<Step title="Describe your tokens" body="One file holds every value in your design system: colors, space, type, breakpoints, motion, etc... Your editor validates it as you type.">
+
+```json
+{
+  "prefix": "acme",
+  "color": {
+    "palette": {
+      "primary": { "hex": "#0d9488", "variants": 10 }
+    }
+  },
+  "space": { "steps": 10 }
+}
+```
+
+</Step>
+
+<Step title="Build" body="keyline writes a CSS variable for every token and a typed util for every section, and keyline dev rebuilds on every save.">
+
+```sh
+npx keyline build
+
+# .keyline/_generated/
+#   index.ts    every util
+#   root.css    every token, as CSS variables
+#   tokens.ts   your token names, as types
+```
+
+</Step>
+
+<Step title="Use the utils" body="Import them into any styling library. Each one only accepts your tokens, so autocomplete only ever shows what actually exists.">
+
+```ts
+import "./.keyline/_generated/root.css";
+import { makeColor, makeSpace } from "./.keyline/_generated/index.js";
+
+makeColor("primary-700");
+// var(--acme-color-primary-700)
+makeSpace(16);
+// var(--acme-space-16-rem)
+```
+
+</Step>
+
+</Steps>
+
+</Section>
+
+</Band>
+
+<Band tone="tint">
+
+<Split
+  kicker="Refactor without fear"
+  title="No more find-and-replace exercises"
+  body={<>Token drift usually means hunting through the entire codebase for every place an old name was used. keyline writes your token names as TypeScript types, so when you rename <code>primary</code> to <code>brand</code> and rebuild, the compiler points at every call that still uses the old name... before anything ships.</>}
+  points={[
+    "A typo is a type error instead of a style that silently never applies",
+    "Themes can't add or drop tokens, so a call that type-checks works in every theme",
+    "An invalid tokens.json stops the build and nothing gets written"
+  ]}
+  more={{ to: "/guides/introduction/why-keyline", label: "Why keyline" }}
+>
+
+<Window file="tokens.json">
+
+```diff
+  "palette": {
+-   "primary": { "hue": 172, "variants": 10 },
++   "brand": { "hue": 172, "variants": 10 },
+```
+
+</Window>
+
+<Window file="Terminal">
+
+```text
+$ npx keyline build && npx tsc
+src/button.ts(5,27): error TS2345: Argument of type '"primary"'
+  is not assignable to parameter of type '"brand" | "brand-50" | … | "surface"'.
+src/button.ts(6,29): error TS2345: Argument of type '"primary-700"'
+  is not assignable to parameter of type '"brand" | "brand-50" | … | "surface"'.
+```
+
+</Window>
+
+</Split>
+
+</Band>
+
+<Band>
+
+<Section
+  kicker="Any styling library"
+  title="Works with the styling library you already use"
+  intro={<>Every util returns a plain string, whether that's a CSS variable, a value or a few declarations. Each sample below was built and tested with that library's own tooling. See <a href="/guides/styling-libraries/compatibility">Styling libraries</a> for the full list.</>}
+>
+
+<Tabs>
+
+<Tab label="Linaria">
+
+```tsx
+import { css } from "@linaria/core";
+import {
+  makeColor,
+  makeRadius,
+  makeSemanticColor,
+  makeSpace,
+  makeText
+} from "./.keyline/_generated/index.js";
+
+export const card = css`
+  ${makeText("heading")}
+  color: ${makeSemanticColor("text")};
+  background: ${makeColor("primary", { opacity: 0.2 })};
+  padding: ${makeSpace(16)};
+  border-radius: ${makeRadius("md")};
+`;
+```
+
+</Tab>
+
+<Tab label="Pigment CSS">
+
+```tsx
+import { css } from "@pigment-css/react";
+import {
+  makeColor,
+  makeRadius,
+  makeSemanticColor,
+  makeSpace,
+  makeText
+} from "./.keyline/_generated/index.js";
+
+export const card = css`
+  ${makeText("heading")}
+  color: ${makeSemanticColor("text")};
+  background: ${makeColor("primary", { opacity: 0.2 })};
+  padding: ${makeSpace(16)};
+  border-radius: ${makeRadius("md")};
+`;
+```
+
+</Tab>
+
+<Tab label="Vanilla Extract" note={<>Style objects take one value per property, so set the font with <code>makeFontFamily</code>, <code>makeFontWeight</code> and <code>makeRem</code> instead of <code>makeText</code>.</>}>
+
+```ts
+// card.css.ts
+import { style } from "@vanilla-extract/css";
+import {
+  makeColor,
+  makeFontFamily,
+  makeFontWeight,
+  makeRadius,
+  makeRem,
+  makeSemanticColor,
+  makeSpace
+} from "./.keyline/_generated/index.js";
+
+export const card = style({
+  fontFamily: makeFontFamily("sans"),
+  fontWeight: makeFontWeight("bold"),
+  fontSize: makeRem(32),
+  color: makeSemanticColor("text"),
+  background: makeColor("primary", { opacity: 0.2 }),
+  padding: makeSpace(16),
+  borderRadius: makeRadius("md")
+});
+```
+
+</Tab>
+
+<Tab label="Emotion">
+
+```tsx
+import styled from "@emotion/styled";
+import {
+  makeColor,
+  makeRadius,
+  makeSemanticColor,
+  makeSpace,
+  makeText
+} from "./.keyline/_generated/index.js";
+
+export const Card = styled.div`
+  ${makeText("heading")}
+  color: ${makeSemanticColor("text")};
+  background: ${makeColor("primary", { opacity: 0.2 })};
+  padding: ${makeSpace(16)};
+  border-radius: ${makeRadius("md")};
+`;
+```
+
+</Tab>
+
+<Tab label="styled-components">
+
+```tsx
+import styled from "styled-components";
+import {
+  makeColor,
+  makeRadius,
+  makeSemanticColor,
+  makeSpace,
+  makeText
+} from "./.keyline/_generated/index.js";
+
+export const Card = styled.div`
+  ${makeText("heading")}
+  color: ${makeSemanticColor("text")};
+  background: ${makeColor("primary", { opacity: 0.2 })};
+  padding: ${makeSpace(16)};
+  border-radius: ${makeRadius("md")};
+`;
+```
+
+</Tab>
+
+<Tab label="Plain CSS" note={<>No functions, so no type checking, but every value, theme and dark mode still works. Import <code>root.css</code> once and use the variables directly.</>}>
+
+```css
+/* card.css */
+@import "./.keyline/_generated/root.css";
+
+.card {
+  font: var(--acme-text-heading);
+  letter-spacing: var(--acme-text-heading-letter-spacing);
+  color: var(--acme-semantic-text);
+  background: color-mix(in oklch, var(--acme-color-primary), transparent 80%);
+  padding: var(--acme-space-16-rem);
+  border-radius: var(--acme-radius-md);
+}
+```
+
+</Tab>
+
+</Tabs>
+
+</Section>
+
+</Band>
+
+<Band tone="tint">
+
+<Split
+  kicker="Small by design"
+  title="An entire design system in about 4 KB"
+  body="keyline does all of the heavy lifting at build time, not when your app loads. What actually ships to the browser is a handful of plain functions and a stylesheet of CSS variables... and that's it."
+  points={[
+    "Each util is its own module, so you only ship the ones you import",
+    "Validation, color generation and contrast checks all stay in the build",
+    "No providers, theme objects or style engine running in the browser",
+    "Zero third-party code in your bundle"
+  ]}
+  more={{ to: "/reference/bundle-size", label: "How it's measured" }}
+>
+
+<Sizes
+  total={{
+    value: "4.2 KB",
+    label: "a whole design system, gzipped: every util, every token, and its CSS"
+  }}
+  items={[
+    { label: "Every util and token", kind: "JS", value: "3.1 KB", bytes: 3120 },
+    { label: "root.css, 91 tokens", kind: "CSS", value: "1.1 KB", bytes: 1145 },
+    { label: "An app that only uses makeSpace", kind: "JS", value: "256 B", bytes: 256 },
+    { label: "Third-party code", value: "0 B", bytes: 0 }
+  ]}
+  note="Measured on this site's design system: minified, tree-shaken and gzipped."
+/>
+
+</Split>
+
+</Band>
+
+<Band tone="brand">
+
+<Split
+  kicker="Keyline Studio"
+  title="See every token, graded as you edit"
+  body={<>Picking colors out of a JSON file is a guessing game. Run <code>keyline studio</code> and edit tokens.json visually instead. Every preview is drawn with the CSS your build produces, so what you see is exactly what your app gets.</>}
+  points={[
+    "Every color graded for contrast, at the text size and weight you pick",
+    "Type specimens, tap targets and your breakpoints at 400% zoom",
+    "Themes and dark mode side by side, saved straight to tokens.json"
+  ]}
+  more={{ to: "/guides/studio/keyline-studio", label: "Explore Keyline Studio" }}
+>
+
+<img
+  src="/studio/color-palette.png"
+  alt="Keyline Studio: the palette editor beside every color, graded for contrast"
+/>
+
+</Split>
+
+</Band>
+
+<Band>
+
+<Split
+  kicker="Accessible by default"
+  title="Accessibility, without the afterthought"
+  body="Accessibility is usually checked after the colors have already shipped, if it gets checked at all. Contrast, focus, text size and motion all come from your tokens, so keyline checks them right there, once, instead of leaving it up to every component."
+  points={[
+    "Seven WCAG 2.2 success criteria: five at AA, two at AAA",
+    "Contrast is checked in light and dark mode",
+    <>Set <code>contrastCheck</code> to <code>"error"</code> and low contrast fails the build</>,
+    "Text resizing and reduced motion are built into the CSS"
+  ]}
+  more={{ to: "/guides/studio/keyline-studio", label: "See the checks in Studio" }}
+>
+
+<Window file="Terminal">
+
+```text
+$ npx keyline build
+
+  ✓ Load      tokens.json
+  ✗ Compile   21 utils · 130 tokens · 1 theme
+
+[ERROR] semantic.muted: light mode: muted (neutral-300)
+        on surface (background) is 2.84:1;
+        text needs 4.5:1 (WCAG AA). Fix the color,
+        or set base.contrastCheck to "warn".
+[ERROR] Build failed with 1 error(s).
+        No files were written.
+```
+
+</Window>
+
+</Split>
+
+<Stages
+  stages={[
+    {
+      tool: "keyline build",
+      title: "Caught before you ship",
+      body: "The build checks the colors and focus ring you defined and names the exact token to fix. It warns by default, or fails if you ask it to.",
+      checks: [
+        {
+          sc: "1.4.3",
+          level: "AA",
+          title: "Text contrast",
+          body: "Every semantic role is checked against what it's drawn on, at 4.5:1, in light and dark mode."
+        },
+        {
+          sc: "1.4.11",
+          level: "AA",
+          title: "A visible focus ring",
+          body: "The ring needs 3:1 against every surface. It's an outline, so it survives Windows High Contrast."
+        },
+        {
+          sc: "2.4.13",
+          level: "AAA",
+          title: "A thick enough ring",
+          body: "The build warns when the focus ring is thinner than 2px."
+        }
+      ]
+    },
+    {
+      tool: "root.css",
+      title: "Built into the CSS",
+      body: "Some things don't need a check at all. The CSS keyline writes already handles them, without any code from you.",
+      checks: [
+        {
+          sc: "1.4.4",
+          level: "AA",
+          title: "Text that resizes",
+          body: "Space, sizes and type are written in rem, so they grow with the browser's text size."
+        },
+        {
+          sc: "2.3.3",
+          level: "AAA",
+          title: "Reduced motion",
+          body: "When people ask for less motion, every duration drops to 0.01ms."
+        }
+      ]
+    },
+    {
+      tool: "keyline studio",
+      title: "Shown as you edit",
+      body: "Studio grades the things the build can't decide on its own, so you can see them before you pick a value.",
+      checks: [
+        {
+          sc: "1.4.11",
+          level: "AA",
+          title: "Colors for icons",
+          body: "Every color and variant is graded for text, along with borders and icons at 3:1."
+        },
+        {
+          sc: "2.5.8",
+          level: "AA",
+          title: "Tap targets",
+          body: "Each size is checked as something people tap, with 24px as the minimum and 44px to aim for."
+        },
+        {
+          sc: "1.4.10",
+          level: "AA",
+          title: "Reflow at 400% zoom",
+          body: "See which layout and container width people get when they zoom in."
+        }
+      ]
+    }
+  ]}
+/>
+
+</Band>
+
+<Band tone="tint">
+
+<Section
+  kicker="Everything else"
+  title="A small API with room to grow"
+  intro="There's no framework to adopt and nothing to wire up... just your tokens, written out as CSS and typed functions."
+>
+
+<Bento>
+
+<Tile
+  size="wide"
+  title="Nothing at runtime"
+  body="A util returns a string with your token already in it. There's no theme object to pass around, no provider to wrap your app in and no setup."
+>
+
+<Gone label="Not needed" items={["<ThemeProvider>", "useTheme()", "theme.ts", "createTheme()"]} />
+
+```ts
+makeSpace(16); // "var(--acme-space-16-rem)"
+makeRadius("md"); // "var(--acme-radius-md)"
+```
+
+</Tile>
+
+<Tile
+  size="tall"
+  title="Themes and dark mode"
+  body={<>A theme only lists what it changes. Switch it with <code>data-theme</code> and dark mode follows <code>color-scheme</code>. Every util works in all of them.</>}
+>
+
+<ThemePreview theme="glass" />
+
+</Tile>
+
+<Tile
+  title="Plain CSS underneath"
+  body={<>Every util is a <code>var()</code> pointing at <code>root.css</code>, so devtools show real, readable names.</>}
+>
+
+```css
+:root {
+  --acme-space-16-rem: 1rem;
+  --acme-radius-md: 8px;
+  --acme-duration-fast: 120ms;
+}
+```
+
+</Tile>
+
+<Tile
+  title="Your own utils"
+  body={<>One concept to learn, <code>defineUtil</code>. Values go in tokens.json and your util is typed exactly like the built-ins.</>}
+>
+
+```ts
+makeBorder("thin");
+// var(--acme-border-thin)
+makeBorder("xl");
+// ✖ type error
+```
+
+</Tile>
+
+<Tile
+  size="half"
+  title="Publish a tokens package"
+  body={<><code>keyline build --dist</code> compiles the utils to JavaScript and types, ready for npm. Bundlers drop the ones an app doesn't use.</>}
+>
+
+```text
+dist/_generated/
+├── index.js, index.d.ts
+├── makeColor.js, makeColor.d.ts
+├── tokens.js, tokens.d.ts
+└── root.css
+```
+
+</Tile>
+
+<Tile
+  size="half"
+  title="More than one design system"
+  body="Each design system has its own prefix and its own types, so two of them can share an app without ever mixing."
+>
+
+```ts
+import { makeColor } from "@acme/tokens";
+import { makeColor as makeBetaColor } from "@beta/tokens";
+
+makeColor("primary"); // var(--acme-color-primary)
+makeBetaColor("primary"); // var(--beta-color-primary)
+```
+
+</Tile>
+
+</Bento>
+
+</Section>
+
+</Band>
+
+<Band tone="dark">
+
+<CallToAction
+  title="Start in under a minute"
+  body="Create tokens.json, build it and import your first typed util."
+  install="npx keylinejs init"
+  link={{ to: "/guides/introduction/getting-started", label: "Read Getting Started" }}
+/>
+
+</Band>
+
+</Page>

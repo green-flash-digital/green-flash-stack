@@ -12,9 +12,11 @@ export const bodyStyles = css`
   display: grid;
   min-height: 100vh;
   margin: 0 auto;
-  // desktop
   grid-template-rows: ${makeLayout("header-height")} auto;
-  grid-template-columns: 1fr;
+  /* minmax(0, ...) rather than 1fr (= minmax(auto, 1fr)): otherwise the
+  track grows to the content's min-content width - a long code line or the
+  docs body's fixed sidebar columns - and widens the header with it */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "layout-header"
     "layout-body";

@@ -1,11 +1,19 @@
 import type { FC } from "react";
 import { NavLink } from "react-router";
 
-import { makeColor, makeFontWeight, makeLayout, makeRem, makeSpace } from "@documints/tokens";
+import {
+  makeColor,
+  makeFontWeight,
+  makeLayout,
+  makeRem,
+  makeResponsive,
+  makeSpace
+} from "@documints/tokens";
 import { css } from "@linaria/core";
 
 import type { DocumintResolvedHeader } from "../../config/config.utils.js";
 import { LayoutHeaderLinks } from "./LayoutHeaderLinks.js";
+import { LayoutHeaderMenu } from "./LayoutHeaderMenu.js";
 import { LayoutHeaderSearch } from "./LayoutHeaderSearch.js";
 
 const layoutHeaderStyles = css`
@@ -14,7 +22,8 @@ const layoutHeaderStyles = css`
   top: 0;
   display: flex;
   align-items: center;
-  padding: 0 ${makeSpace(32)};
+  min-width: 0;
+  padding: 0 ${makeSpace(16)};
   border-bottom: 1px solid ${makeColor("neutral-100")};
   background: ${makeColor("background")};
   z-index: 10;
@@ -23,11 +32,16 @@ const layoutHeaderStyles = css`
     flex: 1;
     height: 100%;
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: 100%;
     gap: ${makeRem(16)};
     max-width: ${makeLayout("max-width")};
+    min-width: 0;
     margin: 0 auto;
+  }
+
+  ${makeResponsive({ from: "tablet" })} {
+    padding: 0 ${makeSpace(32)};
   }
 `;
 
@@ -35,7 +49,12 @@ const rightGroupStyles = css`
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: ${makeRem(16)};
+  gap: ${makeRem(8)};
+  min-width: 0;
+
+  ${makeResponsive({ from: "tablet" })} {
+    gap: ${makeRem(16)};
+  }
 `;
 
 const anchorCSS = css`
@@ -84,6 +103,7 @@ export const LayoutHeader: FC<LayoutHeaderProps> = ({ header }) => {
         <div className={rightGroupStyles}>
           <LayoutHeaderSearch />
           <LayoutHeaderLinks links={header?.links} />
+          <LayoutHeaderMenu links={header?.links} />
         </div>
       </div>
     </header>

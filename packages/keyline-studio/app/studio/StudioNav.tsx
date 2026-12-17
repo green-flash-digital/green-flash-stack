@@ -9,6 +9,7 @@ import { Link, NavLink } from "react-router";
 import { makeColor, makeFontWeight, makeRem, makeReset, makeSpace } from "@keylinejs/studio-tokens";
 import { css } from "@linaria/core";
 
+import { KeylineMark } from "./KeylineMark";
 import { SECTIONS } from "./sections";
 
 export const NAV_COOKIE = "studio-nav";
@@ -59,7 +60,7 @@ const styles = css`
     font-size: ${makeRem(14)};
     white-space: nowrap;
 
-    img {
+    svg {
       width: ${makeRem(32)};
       height: ${makeRem(32)};
       flex-shrink: 0;
@@ -146,7 +147,7 @@ export function StudioNav({ initialCollapsed }: { initialCollapsed: boolean }) {
   return (
     <nav className={styles} data-collapsed={collapsed} aria-label="Studio sections">
       <Link className="home" to="/" title="Keyline Studio">
-        <img alt="" src="/images/keyline-logo.png" />
+        <KeylineMark size={32} />
         <span className="label">Keyline Studio</span>
       </Link>
       <ul>

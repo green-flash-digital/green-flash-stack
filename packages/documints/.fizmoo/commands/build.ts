@@ -1,11 +1,17 @@
 import { defineCommand } from "fizmoo";
 
 import { Documints } from "../../src/Documints.js";
+import { applyLogLevel } from "../../src/utils/util.apply-log-level.js";
 
 export default defineCommand({
   name: "build",
   description: "Build the documints site for production",
   options: {
+    "log-level": {
+      type: "string",
+      alias: "l",
+      description: "How much to print: trace, debug, info (the default), warn, error or fatal"
+    },
     "auto-init": {
       type: "boolean",
       description: "Automatically bootstrap .documints/ if it's missing",
@@ -13,6 +19,7 @@ export default defineCommand({
     }
   },
   action: async ({ options }) => {
+    applyLogLevel(options["log-level"]);
     // Must be set before Documints.create() resolves directories, since which
     // server entry file gets picked (entry.server.static.tsx vs
     // entry.server.tsx) depends on NODE_ENV at that point.

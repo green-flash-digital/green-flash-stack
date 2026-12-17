@@ -10,6 +10,8 @@ import {
 } from "@keylinejs/studio-tokens";
 import { css } from "@linaria/core";
 
+import { KeylineMark } from "~/studio/KeylineMark";
+
 export const meta: MetaFunction = () => {
   return [
     { title: "Keyline Studio" },
@@ -31,22 +33,21 @@ const styles = css`
     display: flex;
     justify-content: center;
     align-items: center;
-    position: relative;
+    gap: ${makeSpace(16)};
     text-align: center;
+    color: ${makeColor("neutral-dark")};
 
-    img {
-      height: ${makeRem(100)};
-      width: auto;
+    svg {
+      width: ${makeRem(64)};
+      height: ${makeRem(64)};
     }
 
     span {
-      position: relative;
       font-family: ${makeFontFamily("display")};
       font-weight: ${makeFontWeight("bold")};
       font-size: ${makeRem(64)};
       letter-spacing: -0.02em;
       color: ${makeColor("neutral-dark")};
-      left: -${makeRem(16)};
     }
   }
 
@@ -74,7 +75,7 @@ export default function Index() {
   return (
     <div className={styles}>
       <div className="wordmark">
-        <img src="/images/keyline-logo.png" alt="Keyline logo" />
+        <KeylineMark size={64} />
         <span>keyline</span>
       </div>
       <p className="intro">

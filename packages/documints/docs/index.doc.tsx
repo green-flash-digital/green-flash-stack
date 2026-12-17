@@ -7,7 +7,14 @@ home: true
 import type { ReactNode, SVGProps } from "react";
 import { Link } from "react-router";
 
-import { makeColor, makeFontFamily, makeFontWeight, makeLayout, makeRem } from "@documints/tokens";
+import {
+  makeColor,
+  makeFontFamily,
+  makeFontWeight,
+  makeLayout,
+  makeRem,
+  makeResponsive
+} from "@documints/tokens";
 import { css } from "@linaria/core";
 
 function cx(...names: (string | false | undefined)[]): string {
@@ -207,35 +214,61 @@ const features: {
 const pageStyles = css`
   max-width: ${makeLayout("max-width")};
   margin: 0 auto;
-  padding: ${makeRem(64)} ${makeRem(24)} ${makeRem(96)};
+  padding: ${makeRem(40)} ${makeRem(16)} ${makeRem(64)};
+
+  ${makeResponsive({ from: "tablet" })} {
+    padding: ${makeRem(64)} ${makeRem(24)} ${makeRem(96)};
+  }
 `;
 
 const heroStyles = css`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: ${makeRem(48)};
-  margin-bottom: ${makeRem(80)};
+  gap: ${makeRem(40)};
+  margin-bottom: ${makeRem(56)};
+
+  ${makeResponsive({ from: "laptop" })} {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: ${makeRem(48)};
+    margin-bottom: ${makeRem(80)};
+  }
   max-width: ${makeRem(1152)};
   margin-left: auto;
   margin-right: auto;
 
   img.wordmark {
-    height: ${makeRem(100)};
+    height: ${makeRem(72)};
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left;
+
+    ${makeResponsive({ from: "tablet" })} {
+      height: ${makeRem(100)};
+    }
     margin-bottom: ${makeRem(24)};
   }
 
   h1 {
     font-family: ${makeFontFamily("sans")};
     font-weight: ${makeFontWeight("bold")};
-    font-size: ${makeRem(42)};
+    font-size: ${makeRem(32)};
     line-height: 1.15;
     margin: 0 0 ${makeRem(16)};
+
+    ${makeResponsive({ from: "tablet" })} {
+      font-size: ${makeRem(42)};
+    }
   }
 
   p {
     font-family: ${makeFontFamily("sans")};
-    font-size: ${makeRem(20)};
+    font-size: ${makeRem(18)};
+
+    ${makeResponsive({ from: "tablet" })} {
+      font-size: ${makeRem(20)};
+    }
+
     line-height: 1.6;
     color: ${makeColor("neutral-600")};
     margin: 0 0 ${makeRem(32)};
@@ -251,6 +284,7 @@ const heroStyles = css`
 
 const ctaGroupStyles = css`
   display: flex;
+  flex-wrap: wrap;
   gap: ${makeRem(12)};
 `;
 
@@ -335,9 +369,18 @@ const snippetCardStyles = css`
 
 const gridStyles = css`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: ${makeRem(16)};
   max-width: ${makeRem(1152)};
+  margin: 0 auto;
+
+  ${makeResponsive({ from: "tablet" })} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  ${makeResponsive({ from: "laptop" })} {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 `;
 
 const cardStyles = css`
