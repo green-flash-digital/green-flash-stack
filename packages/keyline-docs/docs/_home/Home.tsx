@@ -111,8 +111,8 @@ const bandStyles = css`
   }
 
   &.dark {
-    border-image: linear-gradient(${makeColor("neutral-900")}, ${makeColor("neutral-900")})
-      fill 0 / 0 / 0 100vmax;
+    border-image: linear-gradient(${makeColor("neutral-900")}, ${makeColor("neutral-900")}) fill 0 /
+      0 / 0 100vmax;
 
     &::before {
       border-image: radial-gradient(
@@ -327,7 +327,6 @@ export function Hero({
 // ---- sections -------------------------------------------------------------------
 
 const sectionStyles = css`
-
   .kicker {
     margin: 0 0 ${makeSpace(8)};
     font-size: ${makeRem(14)};
@@ -552,7 +551,11 @@ const bentoStyles = css`
       position: absolute;
       inset: 0 0 auto;
       height: 3px;
-      background: linear-gradient(90deg, ${makeColor("primary-500")}, ${makeColor("secondary-500")});
+      background: linear-gradient(
+        90deg,
+        ${makeColor("primary-500")},
+        ${makeColor("secondary-500")}
+      );
       opacity: 0;
       transition: opacity 160ms ease;
     }
@@ -739,27 +742,54 @@ const themePreviewStyles = css`
   .light {
     background: white;
     color: ${makeColor("neutral-700")};
-    .avatar { background: ${makeColor("primary-200")}; }
-    .lines span { background: ${makeColor("neutral-100")}; }
-    .button { background: ${makeColor("primary-700")}; color: white; }
+    .avatar {
+      background: ${makeColor("primary-200")};
+    }
+    .lines span {
+      background: ${makeColor("neutral-100")};
+    }
+    .button {
+      background: ${makeColor("primary-700")};
+      color: white;
+    }
   }
 
   .dark {
     background: #18181b;
     border-color: #27272a;
     color: #a1a1aa;
-    .avatar { background: ${makeColor("primary-700")}; }
-    .lines span { background: #3f3f46; }
-    .button { background: ${makeColor("primary-300")}; color: #18181b; }
+    .avatar {
+      background: ${makeColor("primary-700")};
+    }
+    .lines span {
+      background: #3f3f46;
+    }
+    .button {
+      background: ${makeColor("primary-300")};
+      color: #18181b;
+    }
   }
 
   .theme {
-    background: linear-gradient(135deg, ${makeColor("secondary-50")}, ${makeColor("secondary-100")});
+    background: linear-gradient(
+      135deg,
+      ${makeColor("secondary-50")},
+      ${makeColor("secondary-100")}
+    );
     border-color: ${makeColor("secondary-200")};
     color: ${makeColor("secondary-800")};
-    .avatar { background: ${makeColor("secondary-400")}; border-radius: ${makeRem(8)}; }
-    .lines span { background: ${makeColor("secondary", { opacity: 0.25 })}; }
-    .button { background: ${makeColor("secondary-700")}; color: white; border-radius: 999px; }
+    .avatar {
+      background: ${makeColor("secondary-400")};
+      border-radius: ${makeRem(8)};
+    }
+    .lines span {
+      background: ${makeColor("secondary", { opacity: 0.25 })};
+    }
+    .button {
+      background: ${makeColor("secondary-700")};
+      color: white;
+      border-radius: 999px;
+    }
   }
 `;
 
