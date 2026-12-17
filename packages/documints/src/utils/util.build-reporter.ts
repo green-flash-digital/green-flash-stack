@@ -28,12 +28,13 @@ import path from "node:path";
 import { styleText } from "node:util";
 import { gzipSync } from "node:zlib";
 
-export type BuildStep = "routes" | "client" | "server" | "render" | "extras" | "search";
+export type BuildStep = "routes" | "client" | "server" | "cards" | "render" | "extras" | "search";
 
 const STEPS: Record<BuildStep, { title: string; doing: string }> = {
   routes: { title: "Routes", doing: "Reading your docs and their frontmatter" },
   client: { title: "Client", doing: "Bundling the client with Vite" },
   server: { title: "Server", doing: "Bundling the server renderer" },
+  cards: { title: "Cards", doing: "Drawing each page's social card" },
   render: { title: "Render", doing: "Prerendering every page" },
   extras: { title: "Extras", doing: "Writing the sitemap, robots.txt and llms.txt" },
   search: { title: "Search", doing: "Indexing every page for search" }

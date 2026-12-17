@@ -11,6 +11,7 @@
     "deploy": "wrangler deploy",
     "screenshots:studio": "node scripts/studio-screenshots/screenshot.ts",
     "brand": "node scripts/brand/generate.ts",
+    "og": "node scripts/brand/og.ts",
     "size": "node scripts/bundle-size/measure.ts",
     "check:build": "node scripts/check-build/check.ts"
   },

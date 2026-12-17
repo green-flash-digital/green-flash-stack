@@ -62,6 +62,36 @@ Every doc page gets an "Edit this page" link built from this plus its real, on-d
 this site's own `.documints/config.ts` uses its GitHub repo, so every page links straight to
 its source file there. Omit `editUrl` to leave those links out entirely.
 
+## `socialCards`
+
+Draws a social card for every page at build: the image a link preview shows in Slack, X,
+LinkedIn, iMessage, etc... Each card has your logo, the page's section and its title, so a
+shared link shows which page it is. `true` uses the defaults, or pass any of these:
+
+```ts
+export default defineDocumintsConfig({
+  siteUrl: "https://your-docs-site.com",
+  socialCards: {
+    background: "#141a19",
+    foreground: "#f2f5f4",
+    accent: "#2dd4bf",
+    logo: "/logo-dark.svg"
+  }
+});
+```
+
+- **`background`** - a color or a CSS gradient. Defaults to white.
+- **`foreground`** - the title's color. Defaults to near-black.
+- **`accent`** - the section above the title and the bar along the bottom.
+- **`logo`** - a file in `.documints/public`, SVG or PNG. Defaults to `header.logo.src`.
+
+Cards are written to `/og/<route>.png` (the home page's is `/og/index.png`) and each page gets
+the `og:image`, `og:url` and `twitter:card` tags that point at its card. Needs `siteUrl`,
+since those URLs have to be absolute; without it the cards are skipped with a warning.
+
+> To use your own image for a page instead, set `image` in its frontmatter (see
+> [Writing Docs](/guides/writing/writing-docs)).
+
 ## Markdown routes and AI-agent discoverability
 
 None of this needs configuring - it's on by default for every `.doc.md`/`.doc.mdx` page

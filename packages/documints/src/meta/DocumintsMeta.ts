@@ -11,7 +11,26 @@ export class DocumintsMeta {
     this.title = title;
   }
 
+  /**
+   * The `<title>`, plus the same title as `og:title` / `twitter:title` so a
+   * shared link's preview card names the page. Images and the rest of the
+   * card's tags are site-wide, so they belong in `.documints/head.html`.
+   */
   renderNodesToString(): string {
-    return this.title ? `<title>${this.title}</title>` : "";
+    if (!this.title) return "";
+    const title = escapeHtml(this.title);
+    return [
+      `<title>${title}</title>`,
+      `<meta property="og:title" content="${title}" />`,
+      `<meta name="twitter:title" content="${title}" />`
+    ].join("\n    ");
   }
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
