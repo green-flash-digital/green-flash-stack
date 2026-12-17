@@ -63,6 +63,15 @@ const layoutBodyMainStyles = css`
     }
   }
 
+  /* screenshots are often 2x: fit them to the column, keeping their shape */
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: ${makeRem(1)} solid ${makeColor("neutral-50")};
+    border-radius: ${makeRem(8)};
+  }
+
   table {
     --bd-table-border: ${makeRem(1)} solid ${makeColor("neutral-50")};
     border-spacing: 0;
@@ -125,18 +134,38 @@ const layoutBodyMainStyles = css`
       padding: 0 ${makeRem(32)} ${makeRem(48)} ${makeRem(32)};
     }
 
+    /*
+     * Vertical rhythm. Body text is 16px on a 28px line, and every gap is on
+     * the 4px grid. Spacing follows proximity: things that belong together sit
+     * closer than things that don't. So list items are closer than paragraphs,
+     * and a heading has much more space above it than below, which ties it to
+     * the section it starts. The general rules use :where() so they carry no
+     * weight of their own: the heading rules below always win.
+     */
+    & > :where(*) {
+      margin-block: 0;
+    }
+    & > :where(*) + :where(*) {
+      margin-top: ${makeRem(20)};
+    }
+    /* code, tables and quotes are boxes: give them a little more room */
+    & > :where(*) + :where(.code-block, table, blockquote),
+    & > :where(.code-block, table, blockquote) + :where(*) {
+      margin-top: ${makeRem(24)};
+    }
+    .code-block > pre {
+      margin: 0;
+    }
+
     h1,
     h2,
     h3 {
       background: ${makeColor("background")};
       margin: 0;
     }
-    h1,
-    h2 {
-      padding: 0.83em 0;
-    }
 
     h1 {
+      padding-top: 0.83em;
       font-size: ${makeRem(32)};
       overflow-wrap: anywhere;
 
@@ -144,18 +173,26 @@ const layoutBodyMainStyles = css`
         font-size: ${makeRem(40)};
       }
     }
+    & > h1 + * {
+      margin-top: ${makeRem(24)};
+    }
 
     h2 {
       border-bottom: 1px solid ${makeColor("neutral-100")};
-      padding-bottom: ${makeRem(6)};
-
-      & + p {
-        margin: ${makeRem(16)} 0;
-      }
+      padding-bottom: ${makeRem(8)};
+    }
+    & > * + h2 {
+      margin-top: ${makeRem(48)};
+    }
+    & > h2 + * {
+      margin-top: ${makeRem(16)};
     }
 
-    h3 {
-      padding: 1em 0;
+    & > * + h3 {
+      margin-top: ${makeRem(32)};
+    }
+    & > h3 + * {
+      margin-top: ${makeRem(12)};
     }
 
     a {
@@ -167,7 +204,12 @@ const layoutBodyMainStyles = css`
       font-size: ${makeRem(16)};
       line-height: ${makeRem(28)};
       z-index: 9;
+    }
 
+    /* links read as links wherever prose goes, tables included */
+    p,
+    ul > li,
+    td {
       a {
         background-color: ${makeColor("secondary-50", {
           opacity: 0.2
@@ -183,11 +225,14 @@ const layoutBodyMainStyles = css`
       }
     }
 
-    ul li,
-    ol li {
-      & + li {
-        margin-top: ${makeRem(32)};
-      }
+    /* list items sit closer than paragraphs, so a list reads as one block */
+    li + li,
+    li > ul,
+    li > ol {
+      margin-top: ${makeRem(8)};
+    }
+    li > p {
+      margin: 0;
     }
   }
 `;
