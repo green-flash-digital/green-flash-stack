@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/green-flash-digital/green-flash-stack/issues"
   },
-  "license": "Apache-2.0",
+  "license": "MIT",
   "author": "Drew DeCarme (drew@greenflash.digital)",
   "repository": {
     "type": "git",
