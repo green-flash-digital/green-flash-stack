@@ -1,6 +1,6 @@
 {
   "name": "@keylinejs/studio-tokens",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "private": true,
   "description": "A standalone package to test the APIs in @keylinejs/core and to establish the tokens for the @keylinejs/studio",
   "homepage": "https://github.com/green-flash-digital/green-flash-stack#readme",

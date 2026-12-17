@@ -1,5 +1,18 @@
 # keyline
 
+## 0.4.2
+
+### Patch Changes
+
+- 072096c: License `keylinejs` under MIT, matching `@keylinejs/core` and the README.
+- Updated dependencies [072096c]
+- Updated dependencies [072096c]
+- Updated dependencies [072096c]
+- Updated dependencies [072096c]
+- Updated dependencies [072096c]
+  - @keylinejs/core@1.1.0
+  - @keylinejs/studio@0.5.0
+
 ## 0.4.1
 
 ### Patch Changes

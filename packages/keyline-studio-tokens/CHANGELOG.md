@@ -1,5 +1,13 @@
 # @keylinejs/studio-tokens
 
+## 0.3.9
+
+### Patch Changes
+
+- Updated dependencies [072096c]
+- Updated dependencies [072096c]
+  - @keylinejs/core@1.1.0
+
 ## 0.3.8
 
 ### Patch Changes
