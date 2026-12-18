@@ -128,7 +128,6 @@ const layoutBodyMainStyles = css`
 
   & > div {
     padding: 0 ${makeRem(16)} ${makeRem(48)} ${makeRem(16)};
-    max-width: ${makeRem(668)};
 
     ${makeResponsive({ from: "tablet" })} {
       padding: 0 ${makeRem(32)} ${makeRem(48)} ${makeRem(32)};
