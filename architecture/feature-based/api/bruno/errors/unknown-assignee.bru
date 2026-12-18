@@ -1,0 +1,21 @@
+meta {
+  name: 400 unknown assignee
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/issues/{{issueId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "assignee_person_id": "per_missing"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

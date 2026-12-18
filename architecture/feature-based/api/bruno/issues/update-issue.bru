@@ -1,0 +1,22 @@
+meta {
+  name: Update an issue
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/issues/{{issueId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "IN_REVIEW",
+    "priority": "URGENT"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

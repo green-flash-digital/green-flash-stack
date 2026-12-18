@@ -1,0 +1,25 @@
+meta {
+  name: Create an issue
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/issues
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Created from Bruno",
+    "body_markdown": "Testing the API by hand.",
+    "issue_type": "BUG",
+    "priority": "HIGH",
+    "assignee_person_id": "per_marcus"
+  }
+}
+
+assert {
+  res.status: eq 201
+}

@@ -1,0 +1,21 @@
+meta {
+  name: 401 create issue when signed out
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/issues
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Should not be created"
+  }
+}
+
+assert {
+  res.status: eq 401
+}

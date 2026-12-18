@@ -1,0 +1,19 @@
+meta {
+  name: 400 invalid status filter
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/issues?status=NOPE
+  body: none
+  auth: none
+}
+
+params:query {
+  status: NOPE
+}
+
+assert {
+  res.status: eq 400
+}

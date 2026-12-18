@@ -1,0 +1,19 @@
+meta {
+  name: Search
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/search?q=web
+  body: none
+  auth: none
+}
+
+params:query {
+  q: web
+}
+
+assert {
+  res.status: eq 200
+}

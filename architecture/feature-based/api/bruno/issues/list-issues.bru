@@ -1,0 +1,22 @@
+meta {
+  name: List issues
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/issues?project_id={{projectId}}
+  body: none
+  auth: none
+}
+
+params:query {
+  project_id: {{projectId}}
+  ~assignee_person_id: {{personId}}
+  ~status: TODO
+  ~priority: HIGH
+}
+
+assert {
+  res.status: eq 200
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Sign up (new person)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/sign-up/email
+  body: json
+  auth: none
+}
+
+headers {
+  origin: {{baseUrl}}
+}
+
+body:json {
+  {
+    "name": "New Person",
+    "email": "new-person@example.com",
+    "password": "password1234"
+  }
+}
+
+docs {
+  Creates a user and its matching person. Runs once per seed: a second run fails because the email exists. `yarn db:seed` resets it.
+  Signing up also signs in as the new person, so the run signs back in as Ada next.
+}
+
+assert {
+  res.status: eq 200
+}

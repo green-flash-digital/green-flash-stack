@@ -1,0 +1,21 @@
+meta {
+  name: Create a comment
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/issues/{{issueId}}/comments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "body_markdown": "Looks good from here."
+  }
+}
+
+assert {
+  res.status: eq 201
+}

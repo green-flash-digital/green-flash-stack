@@ -1,0 +1,16 @@
+meta {
+  name: Get session
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/auth/get-session
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.user.id: eq per_ada
+}
