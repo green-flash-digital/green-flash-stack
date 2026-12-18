@@ -1,0 +1,22 @@
+/**
+ * The Boundary-Driven Architecture docs site: Vite's static build, served as
+ * Worker static assets.
+ * https://developers.cloudflare.com/workers/static-assets/binding/
+ */
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "boundary-driven-docs",
+  "compatibility_date": "2026-07-15",
+  "observability": {
+    "enabled": true
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "boundary-driven.greenflash.digital", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    // The site is one page; sections are #hash links. Any other path gets
+    // index.html rather than a bare 404.
+    "not_found_handling": "single-page-application"
+  }
+}

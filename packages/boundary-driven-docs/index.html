@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Boundary-Driven Architecture</title>
+    <meta
+      name="description"
+      content="How a front-end app is laid out with Boundary-Driven Architecture, and why."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#07080b" media="(prefers-color-scheme: dark)" />
+    <!-- Applies the saved theme before first paint, so a light-theme visitor
+         on a dark system never sees a dark flash. platform/theme owns the key. -->
+    <script>
+      try {
+        var theme = localStorage.getItem("bda-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Boundary-Driven Architecture" />
+    <meta
+      property="og:description"
+      content="Every dependency crosses a boundary, and every boundary has exactly one door."
+    />
+    <meta property="og:url" content="https://boundary-driven.greenflash.digital/" />
+    <!-- Crawlers need an absolute URL for the image. -->
+    <meta property="og:image" content="https://boundary-driven.greenflash.digital/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/routes/main.tsx"></script>
+  </body>
+</html>

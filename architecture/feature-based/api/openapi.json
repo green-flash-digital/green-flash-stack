@@ -1,5 +1,0 @@
-{
-  "status": 500,
-  "message": "Cannot read properties of undefined (reading 'split')",
-  "error_type": "unknown"
-}

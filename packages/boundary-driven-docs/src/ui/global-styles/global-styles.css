@@ -1,0 +1,72 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Every token is a light-dark() pair, so the color scheme picks the theme:
+     the system's by default, or the one chosen in the header (data-theme,
+     set before first paint by the script in index.html). */
+  color-scheme: light dark;
+  scroll-padding-top: calc(var(--fd-layout-header-height) + 1.5rem);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background-color: var(--fd-semantic-page);
+  background-image:
+    radial-gradient(
+      1100px 560px at 85% -8%,
+      color-mix(in oklab, var(--fd-semantic-layer-routes) 16%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      900px 520px at -12% 24%,
+      color-mix(in oklab, var(--fd-semantic-layer-domain) 10%, transparent),
+      transparent 62%
+    );
+  background-repeat: no-repeat;
+  color: var(--fd-semantic-text);
+  font: var(--fd-text-body);
+  letter-spacing: var(--fd-text-body-letter-spacing);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--fd-semantic-layer-routes) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

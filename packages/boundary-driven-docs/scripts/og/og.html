@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  The social card (Open Graph image), rendered to public/og.png by
+  `yarn og`. The placeholders below are filled in by scripts/render-og.ts:
+  the mark from public/favicon.svg, and the bundled Geist font files.
+-->
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: Geist;
+        font-weight: 400;
+        src: url("{{GEIST_400}}") format("woff2");
+      }
+      @font-face {
+        font-family: Geist;
+        font-weight: 600;
+        src: url("{{GEIST_600}}") format("woff2");
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+      }
+      body {
+        position: relative;
+        overflow: hidden;
+        background-color: #07080b;
+        background-image:
+          radial-gradient(900px 520px at 88% -10%, rgb(139 124 246 / 0.3), transparent 65%),
+          radial-gradient(700px 480px at -8% 108%, rgb(52 211 153 / 0.16), transparent 62%);
+        color: #eceef3;
+        font-family: Geist, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mark {
+        position: absolute;
+      }
+      .mark svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .small {
+        top: 72px;
+        left: 80px;
+        width: 72px;
+        height: 72px;
+      }
+      .big {
+        top: 80px;
+        right: 56px;
+        width: 440px;
+        height: 440px;
+        opacity: 0.95;
+      }
+      .copy {
+        position: absolute;
+        left: 80px;
+        top: 212px;
+        width: 580px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 76px;
+        line-height: 1.06;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+      }
+      h1 span {
+        color: rgb(236 238 243 / 0.55);
+      }
+      p {
+        margin: 32px 0 0;
+        font-size: 28px;
+        line-height: 1.4;
+        color: #a3a9b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mark small">{{MARK}}</div>
+    <div class="mark big">{{MARK}}</div>
+    <div class="copy">
+      <h1>Boundary-Driven<br /><span>Architecture</span></h1>
+      <p>Every dependency crosses a boundary, and every boundary has exactly one door.</p>
+    </div>
+  </body>
+</html>

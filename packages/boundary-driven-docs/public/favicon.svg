@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Boundary-Driven Architecture: three boundaries, each a ring around its core, joined by dotted paths. -->
+  <g stroke="#8a91a3" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 5.5">
+    <line x1="26.0" y1="21.9" x2="17.0" y2="38.1"/>
+    <line x1="23.5" y1="49.0" x2="40.5" y2="49.0"/>
+    <line x1="47.0" y1="38.1" x2="38.0" y2="21.9"/>
+  </g>
+  <circle cx="32" cy="11" r="6.75" fill="none" stroke="#8b7cf6" stroke-width="3.5"/>
+  <circle cx="32" cy="11" r="3" fill="#8b7cf6"/>
+  <circle cx="11" cy="49" r="6.75" fill="none" stroke="#e879c9" stroke-width="3.5"/>
+  <circle cx="11" cy="49" r="3" fill="#e879c9"/>
+  <circle cx="53" cy="49" r="6.75" fill="none" stroke="#34d399" stroke-width="3.5"/>
+  <circle cx="53" cy="49" r="3" fill="#34d399"/>
+</svg>

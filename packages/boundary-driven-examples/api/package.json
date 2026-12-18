@@ -1,0 +1,38 @@
+{
+  "name": "@boundary-driven/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The issue-tracker backend the Boundary-Driven Architecture showcase apps talk to: a Hono Worker on D1 via Drizzle. Its OpenAPI spec is generated from the route definitions.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./openapi.json": "./openapi.json"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "node scripts/write-openapi.ts",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types --strict-vars=false",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply boundary-driven-api --local",
+    "db:seed": "node scripts/write-seed.ts && wrangler d1 execute boundary-driven-api --local --file seed.sql --yes",
+    "db:setup": "yarn db:migrate && yarn db:seed",
+    "auth:generate": "auth generate --config scripts/auth.cli.ts --output src/db/auth-schema.ts --yes"
+  },
+  "dependencies": {
+    "@green-flash/http-errors": "workspace:*",
+    "@hono/zod-openapi": "1.6.4",
+    "better-auth": "1.7.30",
+    "better-call": "1.4.6",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.3",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.1",
+    "auth": "1.7.30",
+    "drizzle-kit": "0.31.11",
+    "typescript": "6.0.3",
+    "wrangler": "4.110.0"
+  }
+}
