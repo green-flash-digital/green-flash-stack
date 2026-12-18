@@ -1,5 +1,11 @@
 # documints
 
+## 0.3.1
+
+### Patch Changes
+
+- a6d0179: Removes the 668px cap on the main content column, so page content fills the space beside the navigation instead of stopping at a fixed width.
+
 ## 0.3.0
 
 ### Minor Changes
