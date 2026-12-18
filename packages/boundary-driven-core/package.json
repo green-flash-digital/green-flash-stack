@@ -1,6 +1,6 @@
 {
   "name": "@boundary-driven/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Enforces Boundary-Driven Architecture: one-way layers, barrel-only units, no relative escapes, no cycles.",
   "keywords": [
     "architecture",

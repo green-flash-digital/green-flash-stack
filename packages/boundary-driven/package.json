@@ -1,6 +1,6 @@
 {
   "name": "boundary-driven",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The Boundary-Driven Architecture CLI: scaffold an app with `create`, enforce its boundaries with `check`.",
   "keywords": [
     "architecture",
