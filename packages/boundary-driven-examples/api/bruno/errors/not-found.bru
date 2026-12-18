@@ -1,0 +1,15 @@
+meta {
+  name: 404 unknown issue
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/issues/iss_missing
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

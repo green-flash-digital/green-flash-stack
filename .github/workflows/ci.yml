@@ -5,6 +5,8 @@ name: CI - Build, Test & Release Check
 # pending changesets would release packages that install and work
 # (`yarn release:check`: packs them, installs the tarballs into a blank npm
 # project, imports every entry point and runs every CLI).
+# The app `boundary-driven create` scaffolds is checked too
+# (`check:template`): it must pass its own check, typecheck and build.
 #
 # Not yet: `yarn lint`. It has errors from before this workflow existed; add
 # it once `yarn lint` passes.
@@ -65,6 +67,13 @@ jobs:
 
       - name: Typecheck
         run: yarn typecheck
+
+      # Uses the CLI and core that `yarn build` just built: packs both,
+      # scaffolds an app with `boundary-driven create`, and checks it passes
+      # its own architecture check, typechecks, builds, and that the check
+      # still catches a planted violation.
+      - name: Check Boundary-Driven Template
+        run: yarn workspace boundary-driven check:template
 
       - name: Test
         run: yarn test:ci

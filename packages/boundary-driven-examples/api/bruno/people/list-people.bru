@@ -1,0 +1,15 @@
+meta {
+  name: List people
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/people
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

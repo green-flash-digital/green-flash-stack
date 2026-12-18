@@ -1,0 +1,49 @@
+{
+  "name": "@boundary-driven/core",
+  "version": "0.0.0",
+  "description": "Enforces Boundary-Driven Architecture: one-way layers, barrel-only units, no relative escapes, no cycles.",
+  "keywords": [
+    "architecture",
+    "boundary-driven",
+    "frontend",
+    "lint",
+    "react",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Drew DeCarme (drew@greenflash.digital)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/green-flash-digital/green-flash-stack.git",
+    "directory": "packages/boundary-driven-core"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.1"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

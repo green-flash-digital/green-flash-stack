@@ -1,0 +1,58 @@
+{
+  "name": "@boundary-driven/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Boundary-Driven Architecture docs site, built with the architecture it documents. Its content is content/frontend.md.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#features/*": "./src/features/*/index.ts",
+    "#domain/*": "./src/domain/*/index.ts",
+    "#platform/*": "./src/platform/*/index.ts",
+    "#ui/*": "./src/ui/*/index.ts",
+    "#shared/*": "./src/shared/*/index.ts",
+    "#tokens": "./.keyline/_generated/index.ts",
+    "#tokens/root.css": "./.keyline/_generated/root.css"
+  },
+  "scripts": {
+    "dev": "keyline build && vite",
+    "build": "keyline build && vite build",
+    "preview": "vite preview",
+    "tokens": "keyline dev",
+    "studio": "keyline studio",
+    "typecheck": "keyline build && tsc --noEmit",
+    "check:architecture": "boundary-driven check",
+    "og": "node scripts/render-og.ts",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource/geist": "5.3.1",
+    "@fontsource/geist-mono": "5.3.1",
+    "@green-flash/ts-utils": "workspace:*",
+    "@keylinejs/core": "workspace:*",
+    "@linaria/core": "8.0.0",
+    "highlight.js": "11.11.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-markdown": "10.1.0",
+    "rehype-highlight": "7.0.2",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@babel/core": "8.0.1",
+    "@babel/preset-react": "8.0.1",
+    "@babel/preset-typescript": "8.0.1",
+    "@boundary-driven/core": "workspace:*",
+    "@types/node": "26.1.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.3",
+    "@wyw-in-js/vite": "2.1.4",
+    "boundary-driven": "workspace:*",
+    "keylinejs": "workspace:*",
+    "playwright": "1.61.1",
+    "typescript": "6.0.3",
+    "vite": "8.1.4",
+    "wrangler": "4.110.0"
+  }
+}

@@ -1,0 +1,1101 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Issue tracker API",
+    "version": "1.0.0",
+    "description": "Backend for the Boundary-Driven Architecture showcase apps."
+  },
+  "components": {
+    "schemas": {
+      "Person": {
+        "type": "object",
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "example": "per_ada"
+          },
+          "display_name": {
+            "type": "string",
+            "example": "Ada Kim"
+          },
+          "email_address": {
+            "type": "string",
+            "format": "email"
+          },
+          "job_title": {
+            "type": ["string", "null"]
+          },
+          "avatar_hue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "person_id",
+          "display_name",
+          "email_address",
+          "job_title",
+          "avatar_hue",
+          "created_at"
+        ]
+      },
+      "ErrorResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["unknown"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["unauthenticated"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["unauthorized"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["method_not_allowed"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["server_error"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["service_unavailable"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["not_found"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["conflict"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["bad_request"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["too_many_requests"]
+              }
+            },
+            "required": ["status", "message", "error_type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number"
+              },
+              "message": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string",
+                "enum": ["validation"]
+              },
+              "fieldErrors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "formErrors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["status", "message", "error_type", "fieldErrors", "formErrors"]
+          }
+        ]
+      },
+      "PersonList": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        },
+        "required": ["results", "total_count"]
+      },
+      "ProjectList": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        },
+        "required": ["results", "total_count"]
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "example": "prj_web"
+          },
+          "project_key": {
+            "type": "string",
+            "example": "WEB"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "lead_person_id": {
+            "type": ["string", "null"]
+          },
+          "open_issue_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "project_id",
+          "project_key",
+          "project_name",
+          "description",
+          "lead_person_id",
+          "open_issue_count",
+          "created_at"
+        ]
+      },
+      "IssueList": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            }
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        },
+        "required": ["results", "total_count"]
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "issue_id": {
+            "type": "string",
+            "example": "iss_web_100"
+          },
+          "issue_number": {
+            "type": "integer",
+            "example": 100
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body_markdown": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "$ref": "#/components/schemas/IssueStatus"
+          },
+          "issue_type": {
+            "$ref": "#/components/schemas/IssueType"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/IssuePriority"
+          },
+          "assignee_person_id": {
+            "type": ["string", "null"]
+          },
+          "reporter_person_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "issue_id",
+          "issue_number",
+          "project_id",
+          "title",
+          "body_markdown",
+          "status",
+          "issue_type",
+          "priority",
+          "assignee_person_id",
+          "reporter_person_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "IssueStatus": {
+        "type": "string",
+        "enum": ["BACKLOG", "TODO", "IN_PROGRESS", "IN_REVIEW", "DONE", "CANCELED"]
+      },
+      "IssueType": {
+        "type": "string",
+        "enum": ["BUG", "TASK", "FEATURE"]
+      },
+      "IssuePriority": {
+        "type": "string",
+        "enum": ["NONE", "LOW", "MEDIUM", "HIGH", "URGENT"]
+      },
+      "CreateIssueBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body_markdown": {
+            "type": ["string", "null"]
+          },
+          "issue_type": {
+            "$ref": "#/components/schemas/IssueType"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/IssuePriority"
+          },
+          "assignee_person_id": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["title"]
+      },
+      "UpdateIssueBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body_markdown": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "$ref": "#/components/schemas/IssueStatus"
+          },
+          "issue_type": {
+            "$ref": "#/components/schemas/IssueType"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/IssuePriority"
+          },
+          "assignee_person_id": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "CommentList": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            }
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        },
+        "required": ["results", "total_count"]
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "comment_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "author_person_id": {
+            "type": "string"
+          },
+          "body_markdown": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["comment_id", "issue_id", "author_person_id", "body_markdown", "created_at"]
+      },
+      "CreateCommentBody": {
+        "type": "object",
+        "properties": {
+          "body_markdown": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "required": ["body_markdown"]
+      },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          }
+        },
+        "required": ["issues", "projects", "people"]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/me": {
+      "get": {
+        "tags": ["people"],
+        "summary": "The signed-in person",
+        "responses": {
+          "200": {
+            "description": "The signed-in person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people": {
+      "get": {
+        "tags": ["people"],
+        "summary": "List people",
+        "responses": {
+          "200": {
+            "description": "People",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people/{person_id}": {
+      "get": {
+        "tags": ["people"],
+        "summary": "Get a person",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "person_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects": {
+      "get": {
+        "tags": ["projects"],
+        "summary": "List projects",
+        "responses": {
+          "200": {
+            "description": "Projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{project_id}": {
+      "get": {
+        "tags": ["projects"],
+        "summary": "Get a project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "project_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/issues": {
+      "get": {
+        "tags": ["issues"],
+        "summary": "List issues",
+        "description": "Filters combine with AND. Sorted by updated_at, newest first.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "project_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "assignee_person_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/IssueStatus"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/IssuePriority"
+            },
+            "required": false,
+            "name": "priority",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{project_id}/issues": {
+      "post": {
+        "tags": ["issues"],
+        "summary": "Create an issue",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "project_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIssueBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Issue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/issues/{issue_id}": {
+      "get": {
+        "tags": ["issues"],
+        "summary": "Get an issue",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "issue_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Issue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["issues"],
+        "summary": "Update an issue",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "issue_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIssueBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Issue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/issues/{issue_id}/comments": {
+      "get": {
+        "tags": ["comments"],
+        "summary": "List an issue's comments",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "issue_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comments, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["comments"],
+        "summary": "Comment on an issue",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "issue_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created comment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "tags": ["search"],
+        "summary": "Search issues, projects and people",
+        "description": "Case-insensitive for ASCII letters. Up to 10 of each.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matches, up to 10 of each",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

@@ -1,0 +1,21 @@
+meta {
+  name: 400 empty title
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/issues
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": ""
+  }
+}
+
+assert {
+  res.status: eq 400
+}

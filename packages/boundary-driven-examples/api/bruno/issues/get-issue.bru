@@ -1,0 +1,15 @@
+meta {
+  name: Get an issue
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/issues/{{issueId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
